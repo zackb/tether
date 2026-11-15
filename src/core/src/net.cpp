@@ -437,6 +437,7 @@ namespace tether {
         status["desktop_popups_enabled"] = config.desktop_popups_enabled;
         status["popup_previews_enabled"] = config.popup_previews_enabled;
         status["dismiss_clears_phone"] = config.dismiss_clears_phone;
+        status["missed_message_popups"] = config.missed_message_popups;
         status["clipboard_auto_share"] = config.clipboard_auto_share;
         status["doorbell_subscribed"] = doorbell_subscribed();
         status["hide_unknown_senders"] = config.hide_unknown_senders;
@@ -1752,6 +1753,11 @@ namespace tether {
                                (j["command"] == "set_lan_scope" || j["command"] == "trust_network" ||
                                 j["command"] == "untrust_network" || j["command"] == "decline_network")) {
                         update_lan_trust(j);
+                    } else if (j.contains("command") && j["command"] == "set_missed_message_popups") {
+                        auto config = bluetooth::load_config();
+                        config.missed_message_popups = j.value("enabled", true);
+                        bluetooth::save_config(config);
+                        broadcast_local_event(build_bt_status().dump());
                     } else if (j.contains("command") && j["command"] == "set_hide_unknown_senders") {
                         auto config = bluetooth::load_config();
                         config.hide_unknown_senders = j.value("enabled", false);

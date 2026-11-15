@@ -2,6 +2,7 @@ add_executable(tetherd
     airpods_handoff.cpp
     main.cpp
     notification.cpp
+    message_popups.cpp
 )
 
 pkg_check_modules(LIBNOTIFY REQUIRED IMPORTED_TARGET libnotify)
