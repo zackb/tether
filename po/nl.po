@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-05 11:30-0800\n"
+"POT-Creation-Date: 2026-12-06 00:54+0100\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Dutch\n"
@@ -3684,6 +3684,10 @@ msgstr "Apparaten koppelen en het klembord over het netwerk synchroniseren"
 #: src/gtk/tether-gtk.desktop.in
 msgid "iPhone;iOS;SMS;Messages;Clipboard;Files;Notifications;Calls;AirPods;"
 msgstr "iPhone;iOS;SMS;Berichten;Klembord;Bestanden;Meldingen;Gesprekken;AirPods;"
+
+#: src/gtk/tether-nautilus.py
+msgid "Send with Tether"
+msgstr "Versturen met Tether"
 
 #, c++-format
 #~ msgid "Mute {}"
