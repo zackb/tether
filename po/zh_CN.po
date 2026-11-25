@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-04 13:24-0800\n"
+"POT-Creation-Date: 2026-12-05 12:59+0100\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Simplified Chinese\n"
@@ -3497,6 +3497,10 @@ msgstr "配对设备并通过网络同步剪贴板"
 msgid "iPhone;iOS;SMS;Messages;Clipboard;Files;Notifications;Calls;AirPods;"
 msgstr "iPhone;iOS;SMS;信息;剪贴板;文件;通知;通话;AirPods;"
 
+#: src/gtk/tether-nautilus.py
+msgid "Send to iPhone"
+msgstr "发送到 iPhone"
+
 #, c++-format
 #~ msgid "Mute {}"
 #~ msgstr "静音 {}"
@@ -3567,9 +3571,6 @@ msgstr "iPhone;iOS;SMS;信息;剪贴板;文件;通知;通话;AirPods;"
 #~ "New calls will stay on the iPhone. A call already playing here does not "
 #~ "move back."
 #~ msgstr "新通话将保留在 iPhone 上。已经在本机播放的通话不会转回。"
-
-#~ msgid "Move audio to iPhone"
-#~ msgstr "将音频转到 iPhone"
 
 #, fuzzy
 #~ msgid "Tether version"

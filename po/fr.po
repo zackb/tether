@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-04 13:24-0800\n"
+"POT-Creation-Date: 2026-12-05 12:59+0100\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: French\n"
@@ -3689,6 +3689,10 @@ msgid "iPhone;iOS;SMS;Messages;Clipboard;Files;Notifications;Calls;AirPods;"
 msgstr ""
 "iPhone;iOS;SMS;Messages;Presse-papiers;Fichiers;Notifications;Appels;AirPods;"
 
+#: src/gtk/tether-nautilus.py
+msgid "Send to iPhone"
+msgstr "Envoyer vers l’iPhone"
+
 #, c++-format
 #~ msgid "Mute {}"
 #~ msgstr "Mettre {} en sourdine"
@@ -3773,9 +3777,6 @@ msgstr ""
 #~ msgstr ""
 #~ "Les nouveaux appels resteront sur l'iPhone. Un appel déjà diffusé ici "
 #~ "n'est pas renvoyé."
-
-#~ msgid "Move audio to iPhone"
-#~ msgstr "Transférer l'audio vers l'iPhone"
 
 #, fuzzy
 #~ msgid "Tether version"

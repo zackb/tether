@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-04 13:24-0800\n"
+"POT-Creation-Date: 2026-12-05 12:59+0100\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Japanese\n"
@@ -3633,6 +3633,10 @@ msgstr "デバイスをペアリングし、ネットワーク越しにクリッ
 msgid "iPhone;iOS;SMS;Messages;Clipboard;Files;Notifications;Calls;AirPods;"
 msgstr "iPhone;iOS;SMS;メッセージ;クリップボード;ファイル;通知;通話;AirPods;"
 
+#: src/gtk/tether-nautilus.py
+msgid "Send to iPhone"
+msgstr "iPhoneに送信"
+
 #, c++-format
 #~ msgid "Mute {}"
 #~ msgstr "{} をミュート"
@@ -3715,9 +3719,6 @@ msgstr "iPhone;iOS;SMS;メッセージ;クリップボード;ファイル;通知
 #~ "move back."
 #~ msgstr ""
 #~ "新しい通話は iPhone に残ります。すでにここで再生中の通話は戻りません。"
-
-#~ msgid "Move audio to iPhone"
-#~ msgstr "音声を iPhone に移す"
 
 #, fuzzy
 #~ msgid "Tether version"
