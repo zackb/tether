@@ -4,6 +4,7 @@
 #include "tether/event_loop.hpp"
 #include "tether/log.hpp"
 
+#include <algorithm>
 #include <arpa/inet.h>
 #include <cstdlib>
 #include <cstring>
@@ -319,6 +320,10 @@ namespace tether {
             networks = interface_networks();
             apply_wifi_networks(networks, iwd_wifi_networks());
         }
+        // Clients offer the first hidden network, so put the one with the default route first
+        const std::string uplink = default_route_ifname();
+        std::stable_partition(
+            networks.begin(), networks.end(), [&uplink](const LanNetwork& net) { return net.ifname == uplink; });
 
         const auto config = bluetooth::load_config();
         const bool trust_all =
