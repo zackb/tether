@@ -51,6 +51,7 @@ with lib;
       defaultText = literalExpression "pkgs.callPackage ./nix/package.nix { }";
       description = "The Tether package to install and integrate.";
     };
+    service.enable = mkEnableOption "the tetherd systemd user service, started at login for every user";
     wifi.enable = mkEnableOption "Tether Wi-Fi discovery through Avahi";
     wifi.openFirewall = mkEnableOption "the mDNS and TCP firewall ports required by Tether";
     bluetooth.enable = mkEnableOption "Tether Bluetooth integration";
@@ -101,6 +102,24 @@ with lib;
           nativeMessagingHosts = [ cfg.package ];
         }
       );
+    })
+
+    (mkIf (cfg.enable && cfg.service.enable) {
+      # The package's own unit, and only that one: the btclass template is the
+      # bluetooth option's business. NixOS ignores its [Install], so want it here.
+      systemd.packages = [
+        (pkgs.runCommand "tetherd-user-unit" { } ''
+          mkdir -p $out/lib/systemd/user
+          ln -s ${cfg.package}/lib/systemd/user/tetherd.service $out/lib/systemd/user/
+        '')
+      ];
+      systemd.user.services.tetherd = {
+        wantedBy = [ "default.target" ];
+        # Keep the user's PATH, so tetherd can open links and run a lock command
+        enableDefaultPath = false;
+        # Not for the login screen's or root's user manager: only one user can hold the port
+        unitConfig.ConditionUser = "!@system";
+      };
     })
 
     (mkIf (cfg.enable && cfg.wifi.enable) {

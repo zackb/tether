@@ -221,6 +221,9 @@ imports = [ inputs.tether.nixosModules.default ];
 programs.tether = {
   enable = true;
 
+  # start tetherd at login
+  service.enable = true;
+
   wifi = {
     enable = true;
     openFirewall = true;
@@ -240,9 +243,15 @@ programs.tether = {
 ```
 
 Base enablement installs Tether and registers its native messaging hosts; it
-does not start a daemon. Firewall opening is opt-in. Bluetooth experimental
-mode and adapter class changes are also opt-in. If your system uses another
-adapter or multiple adapters, change `bluetooth.adapters` accordingly.
+does not start a daemon. Starting tetherd at login is opt-in, and a client
+starts it on demand otherwise. With `service.enable`, a rebuild does not
+restart a running daemon: the new one starts at the next login, or after
+`systemctl --user restart tetherd`. If you ran `tether --install-service`
+before, run `tether --uninstall-service` first, as that copy overrides the
+module's. Firewall opening is opt-in. Bluetooth
+experimental mode and adapter class changes are also opt-in. If your system
+uses another adapter or multiple adapters, change `bluetooth.adapters`
+accordingly.
 
 ### Container (local build)
 

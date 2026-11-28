@@ -13,6 +13,7 @@ let
       {
         programs.tether = {
           enable = true;
+          service.enable = true;
           wifi.enable = true;
           wifi.openFirewall = true;
           bluetooth.enable = true;
@@ -31,6 +32,7 @@ let
   };
   config = evaluated.config;
   tether = config.programs.tether.package;
+  tetherdUnit = lib.findFirst (p: p.name == "tetherd-user-unit") null config.systemd.packages;
   thunderbird = config.programs.thunderbird.package;
   baseOnlyConfig =
     (lib.nixosSystem {
@@ -48,6 +50,7 @@ let
         {
           programs.tether = {
             enable = false;
+            service.enable = true;
             wifi.enable = true;
             wifi.openFirewall = true;
             bluetooth.enable = true;
@@ -138,9 +141,22 @@ assert config.hardware.bluetooth.enable;
 assert config.hardware.bluetooth.settings.General.Experimental;
 assert config.systemd.services ? "tether-btclass@hci0";
 assert config.systemd.services ? "tether-btclass@hci1";
+assert !lib.elem tether config.systemd.packages;
+assert lib.any (p: p.name == "tetherd-user-unit") config.systemd.packages;
+assert lib.elem "default.target" config.systemd.user.services.tetherd.wantedBy;
+assert !config.systemd.user.services.tetherd.enableDefaultPath;
+assert config.systemd.user.services.tetherd.unitConfig.ConditionUser == "!@system";
+assert !baseOnlyConfig.systemd.user.services ? tetherd;
+assert !lib.any (p: p.name == "tetherd-user-unit") baseOnlyConfig.systemd.packages;
+assert !masterDisabledConfig.systemd.user.services ? tetherd;
 pkgs.runCommand "tether-module-test" { } ''
   export HOME="$TMPDIR/home"
   export MOZ_HOME="$TMPDIR/mozilla"
+
+  # service.enable hands NixOS the package's own user unit, and nothing else
+  test -f ${tetherdUnit}/lib/systemd/user/tetherd.service
+  test "$(cd ${tetherdUnit} && find . -mindepth 1 | sort | tr '\n' ' ')" = \
+    "./lib ./lib/systemd ./lib/systemd/user ./lib/systemd/user/tetherd.service "
 
   ${thunderbird}/bin/thunderbird --version
 
