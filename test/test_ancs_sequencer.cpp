@@ -303,7 +303,7 @@ TEST(AncsNotifications, WithdrawsRemovedNotifications) {
     EXPECT_EQ(registry.classify(added), Decision::Fetch) << "the UID is free to be seen again";
 }
 
-TEST(AncsNotifications, DismissingClearsOnThePhoneExceptForIncomingCalls) {
+TEST(AncsNotifications, DismissingClearsOnThePhoneExceptForCalls) {
     Notification reminder;
     reminder.category = CategoryId::Schedule;
     reminder.has_negative_action = true;
@@ -312,6 +312,10 @@ TEST(AncsNotifications, DismissingClearsOnThePhoneExceptForIncomingCalls) {
     Notification call = reminder;
     call.category = CategoryId::IncomingCall;
     EXPECT_FALSE(clears_on_dismiss(call)) << "the negative action would decline the call";
+
+    Notification connected = reminder;
+    connected.category = CategoryId::ActiveCall;
+    EXPECT_FALSE(clears_on_dismiss(connected)) << "the negative action would hang up the call";
 
     Notification missed = reminder;
     missed.category = CategoryId::MissedCall;
