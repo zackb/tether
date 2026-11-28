@@ -16,6 +16,7 @@ namespace tether::bluetooth::ancs {
         std::vector<const char*> category_icons(CategoryId category) {
             switch (category) {
             case CategoryId::IncomingCall:
+            case CategoryId::ActiveCall:
                 return {"call-start", "call-incoming"};
             case CategoryId::MissedCall:
                 return {"call-stop", "call-missed"};
@@ -214,7 +215,8 @@ namespace tether::bluetooth::ancs {
     }
 
     bool clears_on_dismiss(const Notification& notification) {
-        return notification.has_negative_action && notification.category != CategoryId::IncomingCall;
+        return notification.has_negative_action && notification.category != CategoryId::IncomingCall &&
+               notification.category != CategoryId::ActiveCall;
     }
 
     std::vector<std::string> icon_candidates(const Notification& notification) {

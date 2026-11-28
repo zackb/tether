@@ -43,6 +43,9 @@ namespace tether::bluetooth::ancs {
         BusinessAndFinance = 9,
         Location = 10,
         Entertainment = 11,
+        // Not in Apple's published spec, which reserves 12-255, but iOS sends it for a connected call
+        // (com.apple.mobilephone) and Apple's forums acknowledge it. Its negative action hangs up.
+        ActiveCall = 12,
     };
 
     enum class CommandId : uint8_t {

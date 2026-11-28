@@ -134,8 +134,8 @@ namespace tether::bluetooth::ancs {
     // phone is muted or in a Focus mode, which means "make no noise", not "hide".
     bool should_show_desktop_popup(const Notification& notification);
 
-    // Whether dismissing the desktop popup should clear the notification on the phone. Never for an incoming call,
-    // where the negative action declines it.
+    // Whether dismissing the desktop popup should clear the notification on the phone. Never for an incoming or
+    // connected call, where the negative action declines it or hangs up.
     bool clears_on_dismiss(const Notification& notification);
 
     // The order to ask the phone about events that arrived together. A session starts with iOS replaying all of
