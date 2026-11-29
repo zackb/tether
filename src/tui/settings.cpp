@@ -318,10 +318,14 @@ namespace tether::tui {
                     return available && bonded && bt_on;
                 if (id == "content" || id == "app_icons")
                     return available && bonded && bt_on && status_.value("ancs_enabled", true);
+                // Only mirrored iPhone popups can be cleared there.
+                if (id == "dismiss_clears")
+                    return available && bonded && bt_on && status_.value("ancs_enabled", true) &&
+                           status_.value("desktop_popups_enabled", true);
                 if (id == "retention")
                     return available && bonded;
                 // Popups cover Wi-Fi file transfers too, so they never depend on a bond.
-                if (id == "previews" || id == "dismiss_clears")
+                if (id == "previews")
                     return status_.value("desktop_popups_enabled", true);
                 return true;
             }

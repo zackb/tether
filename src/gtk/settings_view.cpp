@@ -334,7 +334,8 @@ namespace tether::ui {
             set_switch(g_settings.sw_previews,
                        reinterpret_cast<gpointer>(on_previews_toggled),
                        status.value("popup_previews_enabled", true));
-            gtk_widget_set_sensitive(g_settings.row_dismiss_clears, popups_on);
+            // Only mirrored iPhone popups can be cleared there.
+            gtk_widget_set_sensitive(g_settings.row_dismiss_clears, popups_on && usable && ancs_on);
             set_switch(g_settings.sw_dismiss_clears,
                        reinterpret_cast<gpointer>(on_dismiss_clears_toggled),
                        status.value("dismiss_clears_phone", false));
