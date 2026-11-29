@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-11-29 00:10-0500\n"
+"POT-Creation-Date: 2026-11-29 00:31-0500\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Dutch\n"
@@ -3149,6 +3149,15 @@ msgid "Disabled when pairing cannot support LE."
 msgstr "Uitgeschakeld wanneer koppelen geen LE ondersteunt."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Dismissing a popup clears it on the iPhone"
+msgstr "Een melding sluiten wist hem op de iPhone"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off leaves it there. Notifications can still dismiss it."
+msgstr ""
+"Uit laat hem daar staan. Via Meldingen kan hij nog steeds worden gesloten."
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Include the notification text"
 msgstr "De meldingstekst meesturen"
 
@@ -3192,14 +3201,6 @@ msgstr "Berichtvoorbeeld tonen"
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Off shows only the sender."
 msgstr "Uit toont alleen de afzender."
-
-#: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Dismissing a popup clears it on the iPhone"
-msgstr "Een melding sluiten wist hem op de iPhone"
-
-#: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Off leaves it there. Notifications can still dismiss it."
-msgstr "Uit laat hem daar staan. Via Meldingen kan hij nog steeds worden gesloten."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Security"

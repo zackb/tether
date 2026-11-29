@@ -457,6 +457,14 @@ namespace tether::ui {
                                           _("Disabled when pairing cannot support LE."),
                                           g_settings.sw_ancs);
 
+            g_settings.sw_dismiss_clears = new_switch();
+            g_signal_connect(
+                g_settings.sw_dismiss_clears, "notify::active", G_CALLBACK(on_dismiss_clears_toggled), nullptr);
+            g_settings.row_dismiss_clears = add_row(ancs,
+                                                    _("Dismissing a popup clears it on the iPhone"),
+                                                    _("Off leaves it there. Notifications can still dismiss it."),
+                                                    g_settings.sw_dismiss_clears);
+
             g_settings.sw_content = new_switch();
             g_signal_connect(g_settings.sw_content, "notify::active", G_CALLBACK(on_content_toggled), nullptr);
             g_settings.row_content = add_row(ancs,
@@ -488,14 +496,6 @@ namespace tether::ui {
             g_signal_connect(g_settings.sw_previews, "notify::active", G_CALLBACK(on_previews_toggled), nullptr);
             g_settings.row_previews =
                 add_row(popups, _("Show message previews"), _("Off shows only the sender."), g_settings.sw_previews);
-
-            g_settings.sw_dismiss_clears = new_switch();
-            g_signal_connect(
-                g_settings.sw_dismiss_clears, "notify::active", G_CALLBACK(on_dismiss_clears_toggled), nullptr);
-            g_settings.row_dismiss_clears = add_row(popups,
-                                                    _("Dismissing a popup clears it on the iPhone"),
-                                                    _("Off leaves it there. Notifications can still dismiss it."),
-                                                    g_settings.sw_dismiss_clears);
             g_settings.list_popups = popups;
 
             // Security

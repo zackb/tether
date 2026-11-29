@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-11-29 00:10-0500\n"
+"POT-Creation-Date: 2026-11-29 00:31-0500\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: German\n"
@@ -3191,6 +3191,15 @@ msgid "Disabled when pairing cannot support LE."
 msgstr "Deaktiviert, wenn das Koppeln kein LE unterstützt."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Dismissing a popup clears it on the iPhone"
+msgstr "Benachrichtigung schließen entfernt sie auf dem iPhone"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off leaves it there. Notifications can still dismiss it."
+msgstr ""
+"Aus lässt sie dort. Unter Mitteilungen lässt sie sich weiter schließen."
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Include the notification text"
 msgstr "Mitteilungstext einbeziehen"
 
@@ -3234,14 +3243,6 @@ msgstr "Nachrichtenvorschau anzeigen"
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Off shows only the sender."
 msgstr "Aus zeigt nur den Absender."
-
-#: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Dismissing a popup clears it on the iPhone"
-msgstr "Benachrichtigung schließen entfernt sie auf dem iPhone"
-
-#: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Off leaves it there. Notifications can still dismiss it."
-msgstr "Aus lässt sie dort. Unter Mitteilungen lässt sie sich weiter schließen."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Security"

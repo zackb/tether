@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-11-29 00:10-0500\n"
+"POT-Creation-Date: 2026-11-29 00:31-0500\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Italian\n"
@@ -3157,6 +3157,14 @@ msgid "Disabled when pairing cannot support LE."
 msgstr "Disattivata quando l'associazione non supporta LE."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Dismissing a popup clears it on the iPhone"
+msgstr "Ignorare un avviso lo cancella sull'iPhone"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off leaves it there. Notifications can still dismiss it."
+msgstr "Se disattivato resta lì. Si può ancora ignorare da Notifiche."
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Include the notification text"
 msgstr "Includi il testo della notifica"
 
@@ -3201,14 +3209,6 @@ msgstr "Mostra anteprima dei messaggi"
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Off shows only the sender."
 msgstr "Se disattivato mostra solo il mittente."
-
-#: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Dismissing a popup clears it on the iPhone"
-msgstr "Ignorare un avviso lo cancella sull'iPhone"
-
-#: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Off leaves it there. Notifications can still dismiss it."
-msgstr "Se disattivato resta lì. Si può ancora ignorare da Notifiche."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Security"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-11-29 00:10-0500\n"
+"POT-Creation-Date: 2026-11-29 00:31-0500\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Russian\n"
@@ -3148,6 +3148,15 @@ msgid "Disabled when pairing cannot support LE."
 msgstr "Отключается, если сопряжение не поддерживает LE."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Dismissing a popup clears it on the iPhone"
+msgstr "Закрытие уведомления убирает его на iPhone"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off leaves it there. Notifications can still dismiss it."
+msgstr ""
+"Если выключено, оно остаётся там. Его можно убрать в разделе «Уведомления»."
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Include the notification text"
 msgstr "Включать текст уведомления"
 
@@ -3192,14 +3201,6 @@ msgstr "Показывать текст сообщений"
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Off shows only the sender."
 msgstr "Если выключено, показывается только отправитель."
-
-#: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Dismissing a popup clears it on the iPhone"
-msgstr "Закрытие уведомления убирает его на iPhone"
-
-#: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Off leaves it there. Notifications can still dismiss it."
-msgstr "Если выключено, оно остаётся там. Его можно убрать в разделе «Уведомления»."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Security"
