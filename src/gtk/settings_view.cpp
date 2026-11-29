@@ -338,7 +338,7 @@ namespace tether::ui {
             gtk_widget_set_sensitive(g_settings.row_dismiss_clears, popups_on && usable && ancs_on);
             set_switch(g_settings.sw_dismiss_clears,
                        reinterpret_cast<gpointer>(on_dismiss_clears_toggled),
-                       status.value("dismiss_clears_phone", false));
+                       status.value("dismiss_clears_phone", true));
             update_muted_rows(status.value("muted_apps", nlohmann::json::array()));
 
             set_switch(g_settings.sw_lock_away,

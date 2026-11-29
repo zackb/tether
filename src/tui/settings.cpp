@@ -32,7 +32,7 @@ namespace tether::tui {
              N_("Off leaves it there. Notifications can still dismiss it."),
              "set_dismiss_clears_phone",
              "dismiss_clears_phone",
-             false},
+             true},
             {"content",
              N_("iPhone notifications"),
              N_("Include the notification text"),

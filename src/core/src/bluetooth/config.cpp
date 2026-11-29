@@ -131,7 +131,7 @@ namespace tether::bluetooth {
             config.retention = retention_from_string(j.value("retention", "encrypted"));
             config.desktop_popups_enabled = j.value("desktop_popups_enabled", true);
             config.popup_previews_enabled = j.value("popup_previews_enabled", true);
-            config.dismiss_clears_phone = j.value("dismiss_clears_phone", false);
+            config.dismiss_clears_phone = j.value("dismiss_clears_phone", true);
             config.clipboard_auto_share = j.value("clipboard_auto_share", true);
             config.hide_unknown_senders = j.value("hide_unknown_senders", false);
             config.muted_apps = j.value("muted_apps", std::map<std::string, std::string>{});

@@ -493,7 +493,7 @@ namespace tether {
 
     void set_popup_previews_enabled(bool enabled) { g_popup_previews_enabled.store(enabled); }
 
-    static std::atomic<bool> g_dismiss_clears_phone{false};
+    static std::atomic<bool> g_dismiss_clears_phone{true};
 
     bool dismiss_clears_phone() { return g_dismiss_clears_phone.load(); }
 
@@ -1650,7 +1650,7 @@ namespace tether {
                         broadcast_local_event(build_bt_status().dump());
                     } else if (j.contains("command") && j["command"] == "set_dismiss_clears_phone") {
                         auto config = bluetooth::load_config();
-                        config.dismiss_clears_phone = j.value("enabled", false);
+                        config.dismiss_clears_phone = j.value("enabled", true);
                         bluetooth::save_config(config);
                         set_dismiss_clears_phone(config.dismiss_clears_phone);
                         broadcast_local_event(build_bt_status().dump());

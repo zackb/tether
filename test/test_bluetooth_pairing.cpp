@@ -89,7 +89,7 @@ TEST(BluetoothConfig, RoundTrips) {
     config.calls_enabled = true;
     config.desktop_popups_enabled = false;
     config.popup_previews_enabled = false;
-    config.dismiss_clears_phone = true;
+    config.dismiss_clears_phone = false;
     config.clipboard_auto_share = false;
     config.lock_on_away = true;
     config.lock_away_seconds = 45;
@@ -116,8 +116,8 @@ TEST(BluetoothConfig, DefaultsToConnectFirstAndAncsEnabled) {
     // A config written before the switch existed keeps showing popups.
     EXPECT_TRUE(config.desktop_popups_enabled);
     EXPECT_TRUE(config.popup_previews_enabled);
-    // Clearing deletes it on the iPhone, so closing a popup never does it unasked.
-    EXPECT_FALSE(config.dismiss_clears_phone);
+    // On by default, as macOS and KDE Connect do, and as #358 shipped it.
+    EXPECT_TRUE(config.dismiss_clears_phone);
     EXPECT_TRUE(config.clipboard_auto_share);
     // AirPods are not managed until asked: the channel takes one client per machine.
     EXPECT_FALSE(config.airpods_enabled);

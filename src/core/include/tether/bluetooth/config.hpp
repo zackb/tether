@@ -72,7 +72,7 @@ namespace tether::bluetooth {
         // Whether popups include the message text. Off shows only the sender.
         bool popup_previews_enabled = true;
         // Whether dismissing a mirrored popup clears the notification on the iPhone too.
-        bool dismiss_clears_phone = false;
+        bool dismiss_clears_phone = true;
         // Whether a local copy is pushed to paired devices. Off shares only on clipboard_send.
         bool clipboard_auto_share = true;
         // Whether threads from senders who are not contacts are hidden. Codes still pop up and autofill.
