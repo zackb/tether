@@ -108,6 +108,10 @@ namespace tether {
     void set_popup_previews_enabled(bool enabled);
     bool popup_previews_enabled();
 
+    // Whether dismissing a mirrored popup clears the notification on the iPhone.
+    void set_dismiss_clears_phone(bool enabled);
+    bool dismiss_clears_phone();
+
     // Adds or removes an iPhone app from the popup mute list and pushes bt_status.
     void set_app_muted(const std::string& app_id, const std::string& app_name, bool muted);
 

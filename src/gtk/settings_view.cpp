@@ -33,6 +33,8 @@ namespace tether::ui {
             GtkWidget* sw_popups = nullptr;
             GtkWidget* row_previews = nullptr;
             GtkWidget* sw_previews = nullptr;
+            GtkWidget* row_dismiss_clears = nullptr;
+            GtkWidget* sw_dismiss_clears = nullptr;
             GtkWidget* list_popups = nullptr;
             std::vector<GtkWidget*> muted_rows;
             nlohmann::json muted_apps = nlohmann::json::array();
@@ -158,6 +160,10 @@ namespace tether::ui {
 
         void on_previews_toggled(GtkSwitch* widget, GParamSpec*, gpointer) {
             daemon_send({{"command", "set_popup_previews"}, {"enabled", gtk_switch_get_active(widget) == TRUE}});
+        }
+
+        void on_dismiss_clears_toggled(GtkSwitch* widget, GParamSpec*, gpointer) {
+            daemon_send({{"command", "set_dismiss_clears_phone"}, {"enabled", gtk_switch_get_active(widget) == TRUE}});
         }
 
         void on_clipboard_share_toggled(GtkSwitch* widget, GParamSpec*, gpointer) {
@@ -328,6 +334,11 @@ namespace tether::ui {
             set_switch(g_settings.sw_previews,
                        reinterpret_cast<gpointer>(on_previews_toggled),
                        status.value("popup_previews_enabled", true));
+            // Only mirrored iPhone popups can be cleared there.
+            gtk_widget_set_sensitive(g_settings.row_dismiss_clears, popups_on && usable && ancs_on);
+            set_switch(g_settings.sw_dismiss_clears,
+                       reinterpret_cast<gpointer>(on_dismiss_clears_toggled),
+                       status.value("dismiss_clears_phone", true));
             update_muted_rows(status.value("muted_apps", nlohmann::json::array()));
 
             set_switch(g_settings.sw_lock_away,
@@ -445,6 +456,14 @@ namespace tether::ui {
                                           _("Mirror iPhone notifications"),
                                           _("Disabled when pairing cannot support LE."),
                                           g_settings.sw_ancs);
+
+            g_settings.sw_dismiss_clears = new_switch();
+            g_signal_connect(
+                g_settings.sw_dismiss_clears, "notify::active", G_CALLBACK(on_dismiss_clears_toggled), nullptr);
+            g_settings.row_dismiss_clears = add_row(ancs,
+                                                    _("Dismissing a popup clears it on the iPhone"),
+                                                    _("Off leaves it there. Notifications can still dismiss it."),
+                                                    g_settings.sw_dismiss_clears);
 
             g_settings.sw_content = new_switch();
             g_signal_connect(g_settings.sw_content, "notify::active", G_CALLBACK(on_content_toggled), nullptr);

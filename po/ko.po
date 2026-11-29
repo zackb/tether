@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-11-28 16:33-0500\n"
+"POT-Creation-Date: 2026-11-29 00:31-0500\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Korean\n"
@@ -3077,6 +3077,14 @@ msgstr "iPhone 알림 미러링"
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Disabled when pairing cannot support LE."
 msgstr "페어링이 LE를 지원하지 못하면 꺼집니다."
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Dismissing a popup clears it on the iPhone"
+msgstr "팝업을 닫으면 iPhone에서도 지우기"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off leaves it there. Notifications can still dismiss it."
+msgstr "끄면 iPhone에 남습니다. 알림에서 계속 지울 수 있습니다."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Include the notification text"

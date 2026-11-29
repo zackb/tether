@@ -26,6 +26,13 @@ namespace tether::tui {
              "bt_set_ancs",
              "ancs_enabled",
              true},
+            {"dismiss_clears",
+             N_("iPhone notifications"),
+             N_("Dismissing a popup clears it on the iPhone"),
+             N_("Off leaves it there. Notifications can still dismiss it."),
+             "set_dismiss_clears_phone",
+             "dismiss_clears_phone",
+             true},
             {"content",
              N_("iPhone notifications"),
              N_("Include the notification text"),
@@ -311,6 +318,10 @@ namespace tether::tui {
                     return available && bonded && bt_on;
                 if (id == "content" || id == "app_icons")
                     return available && bonded && bt_on && status_.value("ancs_enabled", true);
+                // Only mirrored iPhone popups can be cleared there.
+                if (id == "dismiss_clears")
+                    return available && bonded && bt_on && status_.value("ancs_enabled", true) &&
+                           status_.value("desktop_popups_enabled", true);
                 if (id == "retention")
                     return available && bonded;
                 // Popups cover Wi-Fi file transfers too, so they never depend on a bond.
