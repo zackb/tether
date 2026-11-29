@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-11-28 16:33-0500\n"
+"POT-Creation-Date: 2026-11-29 00:10-0500\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: French\n"
@@ -3217,6 +3217,14 @@ msgstr "Afficher l'aperçu des messages"
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Off shows only the sender."
 msgstr "Désactivé, seul l'expéditeur est affiché."
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Dismissing a popup clears it on the iPhone"
+msgstr "Ignorer une bulle l'efface sur l'iPhone"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off leaves it there. Notifications can still dismiss it."
+msgstr "Désactivé, elle y reste. Elle peut toujours être ignorée depuis Notifications."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Security"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-11-28 16:33-0500\n"
+"POT-Creation-Date: 2026-11-29 00:10-0500\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Czech\n"
@@ -3162,6 +3162,14 @@ msgstr "Zobrazovat náhledy zpráv"
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Off shows only the sender."
 msgstr "Vypnuto zobrazí jen odesílatele."
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Dismissing a popup clears it on the iPhone"
+msgstr "Zavření oznámení ho smaže i na iPhonu"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off leaves it there. Notifications can still dismiss it."
+msgstr "Vypnuto ho tam ponechá. V Oznámeních ho lze stále zavřít."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Security"

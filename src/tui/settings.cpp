@@ -54,6 +54,13 @@ namespace tether::tui {
              "set_popup_previews",
              "popup_previews_enabled",
              true},
+            {"dismiss_clears",
+             N_("Desktop popups"),
+             N_("Dismissing a popup clears it on the iPhone"),
+             N_("Off leaves it there. Notifications can still dismiss it."),
+             "set_dismiss_clears_phone",
+             "dismiss_clears_phone",
+             false},
             {"lock",
              N_("Security"),
              N_("Lock the session when the iPhone goes out of range"),
@@ -314,7 +321,7 @@ namespace tether::tui {
                 if (id == "retention")
                     return available && bonded;
                 // Popups cover Wi-Fi file transfers too, so they never depend on a bond.
-                if (id == "previews")
+                if (id == "previews" || id == "dismiss_clears")
                     return status_.value("desktop_popups_enabled", true);
                 return true;
             }

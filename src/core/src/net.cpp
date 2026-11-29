@@ -434,6 +434,7 @@ namespace tether {
         status["retention_ready"] = secret::have_key();
         status["desktop_popups_enabled"] = config.desktop_popups_enabled;
         status["popup_previews_enabled"] = config.popup_previews_enabled;
+        status["dismiss_clears_phone"] = config.dismiss_clears_phone;
         status["clipboard_auto_share"] = config.clipboard_auto_share;
         status["hide_unknown_senders"] = config.hide_unknown_senders;
         status["muted_apps"] = nlohmann::json::array();
@@ -491,6 +492,12 @@ namespace tether {
     bool popup_previews_enabled() { return g_popup_previews_enabled.load(); }
 
     void set_popup_previews_enabled(bool enabled) { g_popup_previews_enabled.store(enabled); }
+
+    static std::atomic<bool> g_dismiss_clears_phone{false};
+
+    bool dismiss_clears_phone() { return g_dismiss_clears_phone.load(); }
+
+    void set_dismiss_clears_phone(bool enabled) { g_dismiss_clears_phone.store(enabled); }
 
     void set_app_muted(const std::string& app_id, const std::string& app_name, bool muted) {
         if (app_id.empty())
@@ -1640,6 +1647,12 @@ namespace tether {
                         config.popup_previews_enabled = j.value("enabled", true);
                         bluetooth::save_config(config);
                         set_popup_previews_enabled(config.popup_previews_enabled);
+                        broadcast_local_event(build_bt_status().dump());
+                    } else if (j.contains("command") && j["command"] == "set_dismiss_clears_phone") {
+                        auto config = bluetooth::load_config();
+                        config.dismiss_clears_phone = j.value("enabled", false);
+                        bluetooth::save_config(config);
+                        set_dismiss_clears_phone(config.dismiss_clears_phone);
                         broadcast_local_event(build_bt_status().dump());
                     } else if (j.contains("command") && j["command"] == "set_clipboard_auto_share") {
                         auto config = bluetooth::load_config();

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-11-28 16:33-0500\n"
+"POT-Creation-Date: 2026-11-29 00:10-0500\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Japanese\n"
@@ -3168,6 +3168,14 @@ msgstr "メッセージのプレビューを表示"
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Off shows only the sender."
 msgstr "オフにすると送信者のみ表示します。"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Dismissing a popup clears it on the iPhone"
+msgstr "ポップアップを閉じると iPhone からも消去"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off leaves it there. Notifications can still dismiss it."
+msgstr "オフにすると iPhone に残ります。通知から消去することもできます。"
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Security"

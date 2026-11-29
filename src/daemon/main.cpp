@@ -341,6 +341,8 @@ int main(int argc, char** argv) {
     };
 
     notifier.set_dismiss_handler([&loop](uint32_t uid) {
+        if (!tether::dismiss_clears_phone())
+            return;
         loop.post([uid] {
             if (tether::bluetooth::g_bt_connections)
                 tether::bluetooth::g_bt_connections->perform_notification_action(
@@ -451,6 +453,7 @@ int main(int argc, char** argv) {
     tether::secret::set_retention(bt_config.retention);
     tether::set_desktop_popups_enabled(bt_config.desktop_popups_enabled);
     tether::set_popup_previews_enabled(bt_config.popup_previews_enabled);
+    tether::set_dismiss_clears_phone(bt_config.dismiss_clears_phone);
     tether::set_clipboard_auto_share(bt_config.clipboard_auto_share);
 
     // Pick the controller before the first capability, a second adapter never comes up bound to the wrong one.
