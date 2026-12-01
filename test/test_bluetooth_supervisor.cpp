@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include <tether/bluetooth/bearer_supervisor.hpp>
+#include <tether/bluetooth/contact_pull.hpp>
 #include <tether/bluetooth/objects.hpp>
 #include <tether/bluetooth/profile_supervisor.hpp>
 
@@ -1245,4 +1246,40 @@ TEST(HoldAncs, ClassicAloneDoesNotHoldWhenLeIsVisible) {
     EXPECT_FALSE(should_hold_ancs(false, bearer, past_grace, 0));
     EXPECT_TRUE(should_hold_ancs(false, bearer, ANCS_BEARER_GRACE_SECONDS - 1, 0)) << "inside the grace window";
     EXPECT_TRUE(should_hold_ancs(true, bearer, past_grace, 0)) << "a live session holds";
+}
+
+TEST(ContactPull, RetriesFailuresButStopsAfterSuccess) {
+    using namespace std::chrono_literals;
+    const ContactPull::Clock::time_point now{};
+    ContactPull pull;
+    EXPECT_FALSE(pull.due(now));
+    EXPECT_TRUE(pull.set_session("/session/1"));
+    ASSERT_TRUE(pull.due(now));
+
+    pull.failed(now);
+    EXPECT_FALSE(pull.set_session("/session/1"));
+    EXPECT_FALSE(pull.due(now + 59s));
+    EXPECT_TRUE(pull.due(now + 60s));
+    pull.failed(now + 75s);
+    EXPECT_FALSE(pull.due(now + 134s));
+    EXPECT_TRUE(pull.due(now + 135s));
+
+    pull.succeeded();
+    EXPECT_FALSE(pull.set_session("/session/1"));
+    EXPECT_FALSE(pull.due(now + 1h));
+}
+
+TEST(ContactPull, NewSessionDoesNotInheritCooldown) {
+    const ContactPull::Clock::time_point now{};
+    ContactPull pull;
+    pull.set_session("/session/1");
+    pull.failed(now);
+    EXPECT_TRUE(pull.set_session("/session/2"));
+    EXPECT_TRUE(pull.due(now));
+
+    pull.failed(now);
+    EXPECT_TRUE(pull.set_session({}));
+    EXPECT_FALSE(pull.due(now));
+    EXPECT_TRUE(pull.set_session("/session/2"));
+    EXPECT_TRUE(pull.due(now));
 }

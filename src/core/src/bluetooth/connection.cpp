@@ -2,6 +2,7 @@
 #include "tether/bluetooth/ancs/client.hpp"
 #include "tether/bluetooth/bmessage.hpp"
 #include "tether/bluetooth/config.hpp"
+#include "tether/bluetooth/contact_pull.hpp"
 #include "tether/bluetooth/contacts.hpp"
 #include "tether/bluetooth/groups.hpp"
 #include "tether/bluetooth/journal.hpp"
@@ -748,7 +749,7 @@ namespace tether::bluetooth {
         // The first listing on a new MAP session returns the phone's existing
         // inbox, which on a first run is every message it holds.
         bool map_session_backfill = true;
-        std::string pulled_pbap_path;
+        ContactPull contact_pull;
 
         // The phone's recent calls (PBAP cch), newest first. Memory only.
         std::vector<VCard> call_history;
@@ -1110,30 +1111,33 @@ namespace tether::bluetooth {
         }
     }
 
-    // Pulls the phonebook once per PBAP session. Contacts change far more slowly
-    // than messages, and a full pull is an expensive transfer to repeat.
+    // Pull the phonebook once per session, retrying a failed transfer after a cooldown.
     void ConnectionState::sync_contacts() {
         if (!profiles->status().pbap_open) {
-            pulled_pbap_path.clear();
+            contact_pull.set_session({});
             return;
         }
-        if (pulled_pbap_path == profiles->pbap_session())
+        if (contact_pull.set_session(profiles->pbap_session()))
+            call_history_stale = true;
+        if (!contact_pull.due(ContactPull::Clock::now()))
             return;
-        pulled_pbap_path = profiles->pbap_session();
-        call_history_stale = true;
 
-        PbapSession session(profile_ops->bus(), pulled_pbap_path);
+        PbapSession session(profile_ops->bus(), contact_pull.session());
         std::string err;
         if (!session.select_phonebook(err)) {
             debug::log(WARN, "bluetooth: PBAP Select failed: {}", err);
+            contact_pull.failed(ContactPull::Clock::now());
             return;
         }
 
         auto contacts = session.pull_all(err, PBAP_MAX_CONTACTS, PBAP_CONTACT_FIELDS, 1);
         if (!err.empty()) {
             debug::log(WARN, "bluetooth: PBAP PullAll failed: {}", err);
+            contact_pull.failed(ContactPull::Clock::now());
             return;
         }
+
+        contact_pull.succeeded();
 
         // The phone refuses fav when its "Phone Favorites" sync toggle is off.
         std::vector<VCard> favorites;
@@ -1155,12 +1159,12 @@ namespace tether::bluetooth {
     // Re-pulls recent calls when stale. Clearing the flag before the pull means a
     // call that ends mid-transfer schedules another pull instead of being missed.
     void ConnectionState::sync_call_history() {
-        if (!profiles->status().pbap_open || pulled_pbap_path != profiles->pbap_session())
+        if (!profiles->status().pbap_open || contact_pull.session() != profiles->pbap_session())
             return;
         if (!call_history_stale.exchange(false))
             return;
 
-        PbapSession session(profile_ops->bus(), pulled_pbap_path);
+        PbapSession session(profile_ops->bus(), contact_pull.session());
         std::string err;
         std::vector<VCard> history;
         if (session.select_phonebook(err, "int", "cch"))
@@ -1593,7 +1597,7 @@ namespace tether::bluetooth {
         state_->bearer_ops.reset();
 
         state_->open_map_path.clear();
-        state_->pulled_pbap_path.clear();
+        state_->contact_pull = {};
         {
             std::lock_guard<std::mutex> lock(state_->call_history_mutex);
             state_->call_history.clear();
