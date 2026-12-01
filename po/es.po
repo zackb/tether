@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-11-29 00:31-0500\n"
+"POT-Creation-Date: 2026-11-30 22:07-0800\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Spanish\n"
@@ -2189,11 +2189,6 @@ msgstr "Copiar código"
 msgid "Open in {}"
 msgstr "Abrir en {}"
 
-#: src/daemon/notification.cpp
-#, c++-format
-msgid "Mute {}"
-msgstr "Silenciar {}"
-
 #: src/gtk/calls_view.cpp src/tui/calls.cpp
 msgid "Unknown caller"
 msgstr "Llamante desconocido"
@@ -3658,6 +3653,10 @@ msgstr "Empareje dispositivos y sincronice el portapapeles a través de la red"
 #: src/gtk/tether-gtk.desktop.in
 msgid "iPhone;iOS;SMS;Messages;Clipboard;Files;Notifications;Calls;AirPods;"
 msgstr "iPhone;iOS;SMS;Mensajes;Portapapeles;Archivos;Notificaciones;Llamadas;AirPods;"
+
+#, c++-format
+#~ msgid "Mute {}"
+#~ msgstr "Silenciar {}"
 
 #, fuzzy, c++-format
 #~ msgid ""

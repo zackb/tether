@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-11-29 00:31-0500\n"
+"POT-Creation-Date: 2026-11-30 22:07-0800\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: French\n"
@@ -2197,11 +2197,6 @@ msgstr "Copier le code"
 msgid "Open in {}"
 msgstr "Ouvrir dans {}"
 
-#: src/daemon/notification.cpp
-#, c++-format
-msgid "Mute {}"
-msgstr "Mettre {} en sourdine"
-
 #: src/gtk/calls_view.cpp src/tui/calls.cpp
 msgid "Unknown caller"
 msgstr "Appelant inconnu"
@@ -3673,6 +3668,10 @@ msgstr "Appairez des appareils et synchronisez le presse-papiers sur le réseau"
 msgid "iPhone;iOS;SMS;Messages;Clipboard;Files;Notifications;Calls;AirPods;"
 msgstr ""
 "iPhone;iOS;SMS;Messages;Presse-papiers;Fichiers;Notifications;Appels;AirPods;"
+
+#, c++-format
+#~ msgid "Mute {}"
+#~ msgstr "Mettre {} en sourdine"
 
 #, fuzzy, c++-format
 #~ msgid ""

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-11-29 00:31-0500\n"
+"POT-Creation-Date: 2026-11-30 22:07-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Dutch\n"
@@ -2179,11 +2179,6 @@ msgstr "Code kopiëren"
 msgid "Open in {}"
 msgstr "Openen in {}"
 
-#: src/daemon/notification.cpp
-#, c++-format
-msgid "Mute {}"
-msgstr "{} dempen"
-
 #: src/gtk/calls_view.cpp src/tui/calls.cpp
 msgid "Unknown caller"
 msgstr "Onbekende beller"
@@ -3644,6 +3639,10 @@ msgstr "Apparaten koppelen en het klembord over het netwerk synchroniseren"
 #: src/gtk/tether-gtk.desktop.in
 msgid "iPhone;iOS;SMS;Messages;Clipboard;Files;Notifications;Calls;AirPods;"
 msgstr "iPhone;iOS;SMS;Berichten;Klembord;Bestanden;Meldingen;Gesprekken;AirPods;"
+
+#, c++-format
+#~ msgid "Mute {}"
+#~ msgstr "{} dempen"
 
 #, fuzzy, c++-format
 #~ msgid ""
