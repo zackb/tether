@@ -53,10 +53,6 @@ namespace tether {
         // Reply action. Called on the notifier's own thread.
         void set_reply_handler(std::function<void(const std::string& thread, const std::string& body)> handler);
 
-        // Where the "Mute" action on a mirrored iPhone popup sends the app. Called
-        // on the notifier's own thread.
-        void set_mute_handler(std::function<void(const std::string& app_id, const std::string& app_name)> handler);
-
         // Where the Trust / Not now actions on a network prompt go. Notifier's own thread.
         void set_network_trust_handler(std::function<void(const std::string& key, bool trust)> handler);
 

@@ -302,10 +302,6 @@ int main(int argc, char** argv) {
             tether::bluetooth::mark_messages_read_async({handle}, true);
     });
 
-    notifier.set_mute_handler([&loop](const std::string& app_id, const std::string& app_name) {
-        loop.post([app_id, app_name] { tether::set_app_muted(app_id, app_name, true); });
-    });
-
     notifier.set_network_trust_handler([&loop](const std::string& key, bool trust) {
         loop.post([key, trust] {
             tether::update_lan_trust({{"command", trust ? "trust_network" : "decline_network"}, {"key", key}});
