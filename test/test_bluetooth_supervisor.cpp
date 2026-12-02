@@ -1261,8 +1261,8 @@ TEST(ContactPull, RetriesFailuresButStopsAfterSuccess) {
     EXPECT_FALSE(pull.due(now + 59s));
     EXPECT_TRUE(pull.due(now + 60s));
     pull.failed(now + 75s);
-    EXPECT_FALSE(pull.due(now + 134s));
-    EXPECT_TRUE(pull.due(now + 135s));
+    EXPECT_FALSE(pull.due(now + 194s)) << "second failure waits two minutes";
+    EXPECT_TRUE(pull.due(now + 195s));
 
     pull.succeeded();
     EXPECT_FALSE(pull.set_session("/session/1"));
@@ -1282,4 +1282,21 @@ TEST(ContactPull, NewSessionDoesNotInheritCooldown) {
     EXPECT_FALSE(pull.due(now));
     EXPECT_TRUE(pull.set_session("/session/2"));
     EXPECT_TRUE(pull.due(now));
+
+    using namespace std::chrono_literals;
+    pull.failed(now);
+    EXPECT_TRUE(pull.due(now + 60s)) << "backoff restarts at one minute";
+}
+
+TEST(ContactPull, BackoffCapsAtThirtyMinutes) {
+    using namespace std::chrono_literals;
+    ContactPull::Clock::time_point now{};
+    ContactPull pull;
+    pull.set_session("/session/1");
+    for (const auto wait : {1min, 2min, 4min, 8min, 16min, 30min, 30min}) {
+        pull.failed(now);
+        EXPECT_FALSE(pull.due(now + wait - 1s));
+        EXPECT_TRUE(pull.due(now + wait));
+        now += wait;
+    }
 }

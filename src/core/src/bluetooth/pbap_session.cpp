@@ -134,6 +134,8 @@ namespace tether::bluetooth {
         }
         if (state == TransferState::Active) {
             err = "phonebook transfer timed out";
+            // dont block session
+            cancel_transfer(state_->bus, transfer);
             std::filesystem::remove(target, ec);
             return contacts;
         }

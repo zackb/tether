@@ -1727,6 +1727,11 @@ is a normal terminal state rather than a failure (file may still take a bit to a
 which is why the pull waits instead of giving up. Contacts are staged in `$XDG_RUNTIME_DIR` rather than `/tmp`, since a
 phonebook is personal data.
 
+The pull runs once per PBAP session. A failed `Select` or `PullAll` is retried on the
+same session after 1, 2, 4 … 30 minutes, since each attempt blocks the supervisor thread
+for up to two minutes. A transfer that hits the 60 s cap is cancelled, so it cannot keep
+the session busy or write into the next attempt's staging file.
+
 #### Call history (2026-10-08)
 
 With "Phone Favorites" and "Phone Recents" on, an iPhone 15 Pro served `cch`, `ich`, `och`,
