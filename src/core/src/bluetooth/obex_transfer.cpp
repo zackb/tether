@@ -71,6 +71,24 @@ namespace tether::bluetooth {
         return state;
     }
 
+    void cancel_transfer(GDBusConnection* bus, const std::string& path) {
+        GError* error = nullptr;
+        GVariant* reply = g_dbus_connection_call_sync(bus,
+                                                      OBEX_NAME,
+                                                      path.c_str(),
+                                                      IFACE_TRANSFER,
+                                                      "Cancel",
+                                                      nullptr,
+                                                      nullptr,
+                                                      G_DBUS_CALL_FLAGS_NONE,
+                                                      5000,
+                                                      nullptr,
+                                                      &error);
+        if (reply)
+            g_variant_unref(reply);
+        g_clear_error(&error);
+    }
+
     std::filesystem::path obex_staging_path(const std::string& name) {
         try {
             return std::filesystem::path(get_runtime_dir()) / name;

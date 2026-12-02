@@ -14,6 +14,9 @@ namespace tether::bluetooth {
     // out with the transfer still in progress.
     TransferState wait_for_transfer(GDBusConnection* bus, const std::string& path, int timeout_seconds);
 
+    // Aborts a transfer. Best effort: one that already settled is gone.
+    void cancel_transfer(GDBusConnection* bus, const std::string& path);
+
     // Where to stage a file obexd reads or writes.
     std::filesystem::path obex_staging_path(const std::string& name);
 

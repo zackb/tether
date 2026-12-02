@@ -1110,7 +1110,7 @@ namespace tether::bluetooth {
                 on_message(message, backfill);
         }
     }
-
+    // Pull the phonebook once per session, retrying a failed transfer with backoff.
     // Pull the phonebook once per session, retrying a failed transfer after a cooldown.
     void ConnectionState::sync_contacts() {
         if (!profiles->status().pbap_open) {
