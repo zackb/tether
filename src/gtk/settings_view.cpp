@@ -1,5 +1,6 @@
 #include "settings_view.hpp"
 
+#include "autostart.hpp"
 #include "daemon_client.hpp"
 #include "prefs.hpp"
 #include "tray.hpp"
@@ -8,6 +9,7 @@
 #include <set>
 #include <string>
 #include <tether/i18n.hpp>
+#include <tether/service.hpp>
 #include <vector>
 
 namespace tether::ui {
@@ -20,6 +22,9 @@ namespace tether::ui {
             // No iPhone bonded means every daemon-backed row below is dead.
             GtkWidget* lbl_bt_hint = nullptr;
 
+            GtkWidget* sw_autostart = nullptr;
+            GtkWidget* sw_autostart_tray = nullptr;
+            GtkWidget* row_autostart_tray = nullptr;
             GtkWidget* sw_tray = nullptr;
             GtkWidget* cmb_tray_icon = nullptr;
 
@@ -280,8 +285,7 @@ namespace tether::ui {
                 daemon_send({{"command", "bt_set_retention"}, {"retention", id}});
         }
 
-        // gtk_switch_set_active emits notify::active, so every programmatic write
-        // has to be fenced or it echoes straight back to the daemon.
+        // Block the change handler while reflecting saved state in the switch.
         void set_switch(GtkWidget* widget, gpointer handler, bool active) {
             g_signal_handlers_block_by_func(widget, handler, nullptr);
             gtk_switch_set_active(GTK_SWITCH(widget), active ? TRUE : FALSE);
@@ -292,6 +296,46 @@ namespace tether::ui {
             g_signal_handlers_block_by_func(widget, handler, nullptr);
             gtk_combo_box_set_active_id(GTK_COMBO_BOX(widget), id.c_str());
             g_signal_handlers_unblock_by_func(widget, handler, nullptr);
+        }
+
+        void on_autostart_toggled(GtkSwitch* widget, GParamSpec*, gpointer);
+
+        void sync_autostart_switches(AutostartSettings settings) {
+            const auto handler = reinterpret_cast<gpointer>(on_autostart_toggled);
+            set_switch(g_settings.sw_autostart, handler, settings.enabled);
+            set_switch(g_settings.sw_autostart_tray, handler, settings.start_in_tray);
+            gtk_widget_set_sensitive(g_settings.row_autostart_tray, settings.enabled);
+        }
+
+        void on_autostart_toggled(GtkSwitch* widget, GParamSpec*, gpointer) {
+            const auto saved = read_autostart_settings();
+            auto settings = saved;
+            const bool active = gtk_switch_get_active(widget) == TRUE;
+            if (GTK_WIDGET(widget) == g_settings.sw_autostart)
+                settings.enabled = active;
+            else
+                settings.start_in_tray = active;
+            if (settings.enabled == saved.enabled && settings.start_in_tray == saved.start_in_tray)
+                return;
+
+            GError* error = nullptr;
+            if (write_autostart_settings(settings, &error)) {
+                sync_autostart_switches(settings);
+                return;
+            }
+
+            sync_autostart_switches(saved);
+            GtkWidget* dialog =
+                gtk_message_dialog_new(GTK_WINDOW(g_settings.window),
+                                       GtkDialogFlags(GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT),
+                                       GTK_MESSAGE_ERROR,
+                                       GTK_BUTTONS_CLOSE,
+                                       "%s",
+                                       _("Could not update autostart settings."));
+            gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dialog), "%s", error->message);
+            g_error_free(error);
+            g_signal_connect_swapped(dialog, "response", G_CALLBACK(gtk_widget_destroy), dialog);
+            gtk_widget_show(dialog);
         }
 
         void sync_from_status() {
@@ -426,6 +470,17 @@ namespace tether::ui {
 
             // General
             GtkWidget* general = add_group(column, _("General"), "");
+
+            if (tether::flatpak_app_id().empty() && !g_getenv("APPIMAGE") && !g_getenv("APPDIR")) {
+                g_settings.sw_autostart = new_switch();
+                g_settings.sw_autostart_tray = new_switch();
+                add_row(general, _("Start Tether at login"), "", g_settings.sw_autostart);
+                g_settings.row_autostart_tray =
+                    add_row(general, _("Start in the system tray at login"), "", g_settings.sw_autostart_tray);
+                g_signal_connect(g_settings.sw_autostart, "notify::active", G_CALLBACK(on_autostart_toggled), nullptr);
+                g_signal_connect(
+                    g_settings.sw_autostart_tray, "notify::active", G_CALLBACK(on_autostart_toggled), nullptr);
+            }
 
             g_settings.sw_tray = new_switch();
             gtk_switch_set_active(GTK_SWITCH(g_settings.sw_tray), tray_close_to_tray() ? TRUE : FALSE);
@@ -597,6 +652,8 @@ namespace tether::ui {
     void settings_window_show() {
         if (!g_settings.window)
             build_window();
+        if (g_settings.sw_autostart)
+            sync_autostart_switches(read_autostart_settings());
         gtk_widget_show_all(g_settings.window);
         gtk_window_present(GTK_WINDOW(g_settings.window));
         // The window can open before any broadcast has arrived.

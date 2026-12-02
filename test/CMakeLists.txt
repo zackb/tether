@@ -38,7 +38,9 @@ add_executable(tether_test
     test_message_format.cpp
     test_tui_util.cpp
     test_service.cpp
+    test_gtk_autostart.cpp
     test_verbs.cpp
+    ../src/gtk/autostart.cpp
     ../src/ui_common/message_format.cpp
     ../src/ui_common/ui_text.cpp
     ../src/tui/util.cpp

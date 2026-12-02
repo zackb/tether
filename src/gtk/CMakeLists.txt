@@ -5,6 +5,7 @@ add_executable(tether-gtk
     main.cpp
     ui_util.cpp
     prefs.cpp
+    autostart.cpp
     calls_view.cpp
     contact_completion.cpp
     contacts_view.cpp
