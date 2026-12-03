@@ -113,6 +113,26 @@ namespace tether::bluetooth {
             static_cast<MonitorState*>(user_data)->schedule_refresh();
         }
 
+        void on_bluez_owner_changed(GDBusConnection*,
+                                    const gchar*,
+                                    const gchar*,
+                                    const gchar*,
+                                    const gchar*,
+                                    GVariant* parameters,
+                                    gpointer user_data) {
+            const char* owner = nullptr;
+            g_variant_get_child(parameters, 2, "&s", &owner);
+            auto& state = *static_cast<MonitorState*>(user_data);
+            {
+                std::lock_guard<std::mutex> lock(state.mutex);
+                state.objects = {};
+                state.cap = resolve_capability(state.objects);
+            }
+            state.notify();
+            if (*owner)
+                state.schedule_refresh();
+        }
+
         void on_disconnected(GDBusConnection*,
                              const gchar*,
                              const gchar* object_path,
@@ -373,6 +393,16 @@ namespace tether::bluetooth {
     void MonitorState::run() {
         g_main_context_push_thread_default(context);
 
+        subscriptions.push_back(g_dbus_connection_signal_subscribe(conn,
+                                                                   "org.freedesktop.DBus",
+                                                                   "org.freedesktop.DBus",
+                                                                   "NameOwnerChanged",
+                                                                   "/org/freedesktop/DBus",
+                                                                   BLUEZ_NAME,
+                                                                   G_DBUS_SIGNAL_FLAGS_NONE,
+                                                                   on_bluez_owner_changed,
+                                                                   this,
+                                                                   nullptr));
         for (const char* signal : {"InterfacesAdded", "InterfacesRemoved"}) {
             subscriptions.push_back(g_dbus_connection_signal_subscribe(conn,
                                                                        BLUEZ_NAME,
@@ -513,6 +543,8 @@ namespace tether::bluetooth {
             // Drain every pending wakeup; the snapshot is read separately.
         }
     }
+
+    void BluezMonitor::notify() { impl_->notify(); }
 
     GDBusConnection* BluezMonitor::connection() const { return impl_->conn; }
 

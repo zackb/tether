@@ -7,6 +7,8 @@
 
 namespace tether {
 
+    inline constexpr char PHONE_MPRIS_NAME[] = "org.mpris.MediaPlayer2.tether.iphone";
+
     // Pauses whatever is playing on the desktop and can put it back, over MPRIS on the session bus.
     class MediaControl {
     public:

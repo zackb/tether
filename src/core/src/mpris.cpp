@@ -101,13 +101,17 @@ namespace tether {
                 g_main_context_unref(context);
         }
 
-        static void on_properties_changed(GDBusConnection*,
+        static void on_properties_changed(GDBusConnection* connection,
                                           const char* sender,
                                           const char*,
                                           const char*,
                                           const char*,
                                           GVariant* parameters,
                                           gpointer data) {
+            // The phone player is exported by this daemon on the same connection.
+            if (g_strcmp0(sender, g_dbus_connection_get_unique_name(connection)) == 0)
+                return;
+
             const char* iface = nullptr;
             GVariant* changed = nullptr;
             g_variant_get(parameters, "(&s@a{sv}@as)", &iface, &changed, nullptr);
@@ -159,7 +163,7 @@ namespace tether {
             const char* name = nullptr;
             g_variant_get(reply, "(as)", &iter);
             while (g_variant_iter_next(iter, "&s", &name)) {
-                if (g_str_has_prefix(name, MPRIS_PREFIX))
+                if (g_str_has_prefix(name, MPRIS_PREFIX) && g_strcmp0(name, PHONE_MPRIS_NAME) != 0)
                     names.emplace_back(name);
             }
             g_variant_iter_free(iter);

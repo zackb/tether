@@ -25,6 +25,9 @@ namespace tether::bluetooth {
     // "here", "phone", or "unavailable" when there is no Classic link or no sink role.
     std::string phone_audio_route(const BluezObjects& objects, const std::string& address);
 
+    // The AVRCP player for the configured phone while its A2DP route is here.
+    const MediaPlayer* phone_media_player(const BluezObjects& objects, const std::string& address);
+
     // Applies the remembered choice once per Classic connection, without fighting a
     // later change made on the iPhone.
     class PhoneAudioFollower {

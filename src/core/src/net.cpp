@@ -795,6 +795,8 @@ namespace tether {
                 config.auth_strategy = result.auth_strategy_used;
             config.enabled = true;
             bluetooth::save_config(config);
+            if (bluetooth::g_bluez)
+                bluetooth::g_bluez->notify();
             // Point supervision at the device we just bonded with.
             if (bluetooth::g_bt_connections)
                 bluetooth::g_bt_connections->set_device(bluetooth::supervised_address(config), config.ancs_enabled);
@@ -1462,6 +1464,8 @@ namespace tether {
                         auto config = bluetooth::load_config();
                         config.device_address = j["address"];
                         bluetooth::save_config(config);
+                        if (bluetooth::g_bluez)
+                            bluetooth::g_bluez->notify();
                         std::thread(restart_supervision, config).detach();
                     } else if (j.contains("command") && j["command"] == "bt_list_threads") {
                         std::string payload = build_bt_threads().dump() + "\n";
@@ -1565,6 +1569,8 @@ namespace tether {
                         auto config = bluetooth::load_config();
                         config.enabled = j.value("enabled", true);
                         bluetooth::save_config(config);
+                        if (bluetooth::g_bluez)
+                            bluetooth::g_bluez->notify();
                         std::thread(restart_supervision, config).detach();
                     } else if (j.contains("command") && j["command"] == "bt_set_ancs_content") {
                         auto config = bluetooth::load_config();

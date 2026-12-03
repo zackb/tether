@@ -104,6 +104,9 @@ namespace tether::bluetooth {
         bool classic_connected = false;
         bool classic_state_known = false;
 
+        // The player selected on the phone, if BlueZ exposes MediaControl1.Player.
+        std::string addressed_player;
+
         bool classic_link_up() const { return classic_state_known ? classic_connected : connected; }
         bool le_link_up() const { return le_connected || (ancs_notifying && services_resolved); }
 
@@ -176,12 +179,32 @@ namespace tether::bluetooth {
         bool operator==(const MediaTransport&) const = default;
     };
 
+    struct MediaTrack {
+        std::string item_path;
+        std::string title;
+        std::string artist;
+        std::string album;
+        uint32_t duration_ms = 0;
+
+        bool operator==(const MediaTrack&) const = default;
+    };
+
+    struct MediaPlayer {
+        std::string path;
+        std::string device_path;
+        std::string status;
+        std::optional<MediaTrack> track;
+
+        bool operator==(const MediaPlayer&) const = default;
+    };
+
     struct BluezObjects {
         std::vector<Adapter> adapters;
         std::vector<Device> devices;
         std::vector<Telephony> telephony;
         std::vector<Call> calls;
         std::vector<MediaTransport> transports;
+        std::vector<MediaPlayer> media_players;
 
         // bluetoothd has experimental API on
         bool experimental_api = false;

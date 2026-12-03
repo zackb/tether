@@ -18,6 +18,7 @@ namespace tether::bluetooth {
         constexpr const char* IFACE_TELEPHONY = "org.bluez.Telephony1";
         constexpr const char* IFACE_CALL = "org.bluez.Call1";
         constexpr const char* IFACE_MEDIA_TRANSPORT = "org.bluez.MediaTransport1";
+        constexpr const char* IFACE_MEDIA_PLAYER = "org.bluez.MediaPlayer1";
         constexpr const char* IFACE_LE_ADV_MGR = "org.bluez.LEAdvertisingManager1";
         constexpr const char* IFACE_ADV_MONITOR_MGR = "org.bluez.AdvertisementMonitorManager1";
         constexpr const char* IFACE_BEARER_LE = "org.bluez.Bearer.LE1";
@@ -252,6 +253,32 @@ namespace tether::bluetooth {
             out.transports.push_back(std::move(t));
         }
 
+        void read_media_player(const std::string& path, GVariant* ifaces, BluezObjects& out) {
+            GVariant* props = g_variant_lookup_value(ifaces, IFACE_MEDIA_PLAYER, G_VARIANT_TYPE_VARDICT);
+            if (!props)
+                return;
+
+            MediaPlayer player;
+            player.path = path;
+            const char* device = nullptr;
+            player.device_path = g_variant_lookup(props, "Device", "&o", &device) ? device : parent_path(path);
+            player.status = get_string(props, "Status");
+            if (GVariant* track = g_variant_lookup_value(props, "Track", G_VARIANT_TYPE_VARDICT)) {
+                if (g_variant_n_children(track) > 0) {
+                    const char* item = nullptr;
+                    g_variant_lookup(track, "Item", "&o", &item);
+                    player.track = MediaTrack{item ? item : "",
+                                              get_string(track, "Title"),
+                                              get_string(track, "Artist"),
+                                              get_string(track, "Album"),
+                                              get_uint32(track, "Duration")};
+                }
+                g_variant_unref(track);
+            }
+            g_variant_unref(props);
+            out.media_players.push_back(std::move(player));
+        }
+
         void read_device(const std::string& path, GVariant* ifaces, BluezObjects& out) {
             GVariant* props = g_variant_lookup_value(ifaces, IFACE_DEVICE, G_VARIANT_TYPE("a{sv}"));
             if (!props)
@@ -259,6 +286,12 @@ namespace tether::bluetooth {
 
             Device d;
             d.path = path;
+            if (GVariant* control = g_variant_lookup_value(ifaces, "org.bluez.MediaControl1", G_VARIANT_TYPE_VARDICT)) {
+                const char* player = nullptr;
+                if (g_variant_lookup(control, "Player", "&o", &player))
+                    d.addressed_player = player;
+                g_variant_unref(control);
+            }
             d.adapter_path = get_string(props, "Adapter");
             if (d.adapter_path.empty())
                 d.adapter_path = parent_path(path);
@@ -436,6 +469,7 @@ namespace tether::bluetooth {
             read_telephony(path, ifaces, out);
             read_call(path, ifaces, out);
             read_transport(path, ifaces, out);
+            read_media_player(path, ifaces, out);
 
             GVariant* chr = g_variant_lookup_value(ifaces, IFACE_CHARACTERISTIC, G_VARIANT_TYPE("a{sv}"));
             if (!chr)
@@ -482,6 +516,7 @@ namespace tether::bluetooth {
         std::sort(out.transports.begin(), out.transports.end(), [](const MediaTransport& a, const MediaTransport& b) {
             return a.path < b.path;
         });
+        std::ranges::sort(out.media_players, {}, &MediaPlayer::path);
         return out;
     }
 

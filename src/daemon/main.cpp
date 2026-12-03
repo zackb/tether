@@ -28,6 +28,7 @@
 #include <tether/bluetooth/monitor.hpp>
 #include <tether/bluetooth/pairing.hpp>
 #include <tether/bluetooth/phone_audio.hpp>
+#include <tether/bluetooth/phone_media.hpp>
 #include <tether/bluetooth/removed_threads.hpp>
 #include <tether/core.hpp>
 #include <tether/crypto.hpp>
@@ -383,6 +384,7 @@ int main(int argc, char** argv) {
     // whenever the adapter or device set changes.
     tether::bluetooth::BluezMonitor bluez;
     tether::bluetooth::PhoneAudioFollower phone_audio;
+    tether::bluetooth::PhoneMedia phone_media(bluez);
     tether::bluetooth::ConnectionManager connections(
         bluez,
         [](const nlohmann::json& status) { tether::broadcast_local_event(status.dump()); },
@@ -818,8 +820,9 @@ int main(int argc, char** argv) {
         media.watch(on_local_play);
         phone_audio.configure(tether::bluetooth::supervised_address(bt_config), bt_config.phone_audio);
         tether::bluetooth::g_phone_audio = &phone_audio;
-        loop.addFd(bluez.event_fd(), [&bluez, &follow_airpods, &phone_audio, &place_lan_info](int) {
+        loop.addFd(bluez.event_fd(), [&bluez, &follow_airpods, &phone_audio, &phone_media, &place_lan_info](int) {
             bluez.drain();
+            phone_media.update();
             place_lan_info();
             tether::broadcast_local_event(tether::build_bt_devices().dump());
             tether::broadcast_local_event(tether::build_bt_status().dump());
@@ -828,6 +831,7 @@ int main(int argc, char** argv) {
         });
         follow_airpods();
         phone_audio.update(bluez.snapshot(), bluez.connection());
+        phone_media.update();
         auto cap = bluez.capability();
         debug::log(INFO, "Bluetooth: {} mode", tether::bluetooth::to_string(cap.mode));
         for (const auto& reason : cap.reasons)
@@ -929,6 +933,7 @@ int main(int argc, char** argv) {
     tether::bluetooth::g_bluez = nullptr;
     tether::bluetooth::g_phone_audio = nullptr;
     lan_info.reset();
+    phone_media.stop();
     bluez.stop();
     tether::g_wayland = nullptr;
     tether::g_file_manager = nullptr;

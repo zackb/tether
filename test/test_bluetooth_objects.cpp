@@ -1093,6 +1093,45 @@ TEST(PhoneAudio, NoStreamMeansTheAudioStaysOnThePhone) {
     EXPECT_EQ(phone_audio_route(parse_managed_objects(p.v), "02:00:00:00:00:01"), "phone");
 }
 
+TEST(PhoneAudio, SelectsTheAddressedPlayerAndKeepsItWhilePaused) {
+    Payload p(join(ADAPTER_SINK, R"({
+      '/org/bluez/hci0/dev_02_00_00_00_00_01': {
+        'org.bluez.Device1': {'Address': <'02:00:00:00:00:01'>, 'Connected': <true>},
+        'org.bluez.MediaControl1': {'Player': <objectpath '/org/bluez/hci0/dev_02_00_00_00_00_01/player1'>}
+      },
+      '/org/bluez/hci0/dev_02_00_00_00_00_01/sep3/fd0': {
+        'org.bluez.MediaTransport1': {'UUID': <'0000110b-0000-1000-8000-00805f9b34fb'>, 'State': <'idle'>}
+      },
+      '/org/bluez/hci0/dev_02_00_00_00_00_01/player0': {
+        'org.bluez.MediaPlayer1': {'Status': <'playing'>}
+      },
+      '/org/bluez/hci0/dev_02_00_00_00_00_01/player1': {
+        'org.bluez.MediaPlayer1': {
+          'Device': <objectpath '/org/bluez/hci0/dev_02_00_00_00_00_01'>,
+          'Status': <'paused'>,
+          'Track': <{'Title': <'Song'>, 'Artist': <'Artist'>, 'Duration': <uint32 90000>}>
+        }
+      }
+    })").c_str());
+    auto objects = parse_managed_objects(p.v);
+    const auto* player = phone_media_player(objects, "02:00:00:00:00:01");
+    ASSERT_NE(player, nullptr);
+    EXPECT_EQ(player->status, "paused");
+    ASSERT_TRUE(player->track);
+    EXPECT_EQ(player->track->title, "Song");
+    EXPECT_EQ(player->track->artist, "Artist");
+    EXPECT_EQ(player->track->duration_ms, 90000u);
+    EXPECT_EQ(phone_media_player(objects, "02:00:00:00:00:03"), nullptr);
+
+    objects.devices.front().addressed_player.clear();
+    player = phone_media_player(objects, "02:00:00:00:00:01");
+    ASSERT_NE(player, nullptr);
+    EXPECT_EQ(player->status, "playing");
+
+    objects.transports.clear();
+    EXPECT_EQ(phone_media_player(objects, "02:00:00:00:00:01"), nullptr);
+}
+
 TEST(PhoneAudio, UnavailableWithoutTheSinkRole) {
     Payload p(join(ADAPTER_FULL, IPHONE_BONDED).c_str());
     EXPECT_EQ(phone_audio_route(parse_managed_objects(p.v), "02:00:00:00:00:01"), "unavailable");

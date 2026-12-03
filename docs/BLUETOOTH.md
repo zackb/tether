@@ -1115,6 +1115,11 @@ closes it once per connection, within the first 30 seconds; with `here`, it open
 in if the iPhone has not. A route picked on the iPhone after that is left alone. Closing the stream
 pauses what the iPhone was playing, as unplugging headphones does. See 2026-10-25.
 
+While the iPhone is routed here and BlueZ exposes its media player, Tether makes it
+available to desktop media controls over MPRIS. In GNOME, click the top-bar clock to
+find the iPhone player with play/pause, previous, next, and any track details the phone
+provides. The player stays available while paused and disappears when the route closes.
+
 Two things that look like fixes and are not:
 
 - `pactl set-card-profile bluez_card.<ADDR> off` stops the computer playing the audio,

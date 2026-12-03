@@ -32,6 +32,8 @@ namespace tether::bluetooth {
         // Register with EpollEventLoop::addFd and call drain() from the callback.
         int event_fd() const;
         void drain();
+        // Wake the snapshot consumer after changing which phone Tether supervises.
+        void notify();
 
         BluezObjects snapshot() const;
         Capability capability() const;

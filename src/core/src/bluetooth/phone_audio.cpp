@@ -62,7 +62,7 @@ namespace tether::bluetooth {
         const Device* find_phone(const BluezObjects& objects, const std::string& address) {
             const Device* found = nullptr;
             for (const auto& device : objects.devices) {
-                if (device.address != address)
+                if (g_ascii_strcasecmp(device.address.c_str(), address.c_str()) != 0)
                     continue;
                 if (device.classic_link_up())
                     return &device;
@@ -161,6 +161,24 @@ namespace tether::bluetooth {
         if (!device || !device->classic_link_up() || !offers_sink(objects, *device))
             return "unavailable";
         return objects.find_sink_transport(device->path) ? "here" : "phone";
+    }
+
+    const MediaPlayer* phone_media_player(const BluezObjects& objects, const std::string& address) {
+        const Device* device = address.empty() ? nullptr : find_phone(objects, address);
+        if (!device || !device->classic_link_up() || !offers_sink(objects, *device) ||
+            !objects.find_sink_transport(device->path))
+            return nullptr;
+
+        const MediaPlayer* fallback = nullptr;
+        for (const auto& player : objects.media_players) {
+            if (player.device_path != device->path)
+                continue;
+            if (player.path == device->addressed_player)
+                return &player;
+            if (!fallback || (player.status == "playing" && fallback->status != "playing"))
+                fallback = &player;
+        }
+        return fallback;
     }
 
     void PhoneAudioFollower::configure(const std::string& address, PhoneAudio choice) {
