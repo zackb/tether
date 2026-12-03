@@ -51,6 +51,13 @@ selects the tray icon set:
 is the full-color application icon.
 .B last_view
 (string) is the tab restored on the next start.
+.TP
+.I $XDG_CONFIG_HOME/autostart/io.github.zackb.tether-autostart.desktop
+Login startup entry managed by Settings under General on native installs.
+Defaults to the autostart directory under
+.IR ~/.config .
+Enable \fBStart Tether at login\fR to launch Tether with the desktop session.
+\fBStart in the system tray at login\fR uses \fB\-\-tray\fR for that launch.
 .SH SEE ALSO
 .BR tether (1),
 .BR tetherd (8)

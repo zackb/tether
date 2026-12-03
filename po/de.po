@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-11-30 22:07-0800\n"
+"POT-Creation-Date: 2026-12-02 14:40+0800\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: German\n"
@@ -3130,6 +3130,10 @@ msgstr "Stummschaltung aufheben"
 msgid "Popups muted"
 msgstr "Benachrichtigungen stummgeschaltet"
 
+#: src/gtk/settings_view.cpp
+msgid "Could not update autostart settings."
+msgstr "Die Autostart-Einstellungen konnten nicht aktualisiert werden."
+
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid ""
 "No iPhone is paired over Bluetooth, so the Bluetooth settings below cannot "
@@ -3141,6 +3145,14 @@ msgstr ""
 #: src/gtk/settings_view.cpp
 msgid "General"
 msgstr "Allgemein"
+
+#: src/gtk/settings_view.cpp
+msgid "Start Tether at login"
+msgstr "Tether bei der Anmeldung starten"
+
+#: src/gtk/settings_view.cpp
+msgid "Start in the system tray at login"
+msgstr "Bei der Anmeldung im Benachrichtigungsfeld starten"
 
 #: src/gtk/settings_view.cpp
 msgid "Keep running in the tray when the window is closed"
