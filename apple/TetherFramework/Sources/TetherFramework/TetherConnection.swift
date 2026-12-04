@@ -162,7 +162,12 @@ public final class TetherConnection {
         case .waiting(let error):
             print("TetherConnection: Waiting: \(error)")
         case .failed(let error):
-            updateState(.failed(error.localizedDescription))
+            // A live session that drops (peer closed its app) is a disconnect, not a failed dial.
+            if case .connected = state {
+                updateState(.disconnected)
+            } else {
+                updateState(.failed(error.localizedDescription))
+            }
         case .cancelled:
             updateState(.disconnected)
         case .preparing:
@@ -188,14 +193,17 @@ public final class TetherConnection {
                 }
             }
 
+            // The receive loop runs only once connected, so an error here (such as
+            // ECONNRESET when the peer's app closes) means the peer went away. Tearing
+            // down also stops a late .failed from the socket reaching the UI as an error.
             if let error {
                 print("TetherConnection: Receive error: \(error)")
-                self.updateState(.failed(error.localizedDescription))
+                self.disconnect()
                 return
             }
 
             if isComplete {
-                self.updateState(.disconnected)
+                self.disconnect()
                 return
             }
 
