@@ -288,9 +288,12 @@ namespace tether {
             bool changed = false;
             {
                 std::lock_guard<std::mutex> lock(clip_mutex_);
+                // A selection is read as text or as an image, never both, so the
+                // other kind's cache is cleared rather than left to look current.
                 if (is_image) {
-                    changed = cached_clipboard_image_ != data;
+                    changed = cached_clipboard_image_ != data || !cached_clipboard_.empty();
                     cached_clipboard_image_ = data;
+                    cached_clipboard_.clear();
                 } else {
                     changed = cached_clipboard_ != data || !cached_clipboard_image_.empty();
                     cached_clipboard_ = data;
@@ -338,6 +341,7 @@ namespace tether {
             // cached first, so the compositor echoing our own selection is not rebroadcast
             std::lock_guard<std::mutex> lock(clip_mutex_);
             cached_clipboard_image_ = png;
+            cached_clipboard_.clear();
         }
         if (clipboard_) {
             clipboard_->copy_image(png);

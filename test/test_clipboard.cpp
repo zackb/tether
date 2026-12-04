@@ -17,6 +17,21 @@ TEST(ClipboardMimeTest, TextWinsOverImage) {
     EXPECT_EQ(tether::pick_clipboard_mime({"text/html", "image/jpeg"}), "");
 }
 
+// A selection is text or an image, never both: copying an image leaves no older
+// text behind for clipboard_get to hand out as current.
+TEST(ClipboardCacheTest, ImageReplacesText) {
+    tether::EpollEventLoop loop;
+    tether::WaylandContext ctx(loop);
+    ctx.copy_to_clipboard("hello");
+    ctx.copy_image_to_clipboard("png-bytes");
+    EXPECT_EQ(ctx.get_clipboard(), "");
+    EXPECT_EQ(ctx.get_clipboard_image(), "png-bytes");
+
+    ctx.copy_to_clipboard("again");
+    EXPECT_EQ(ctx.get_clipboard(), "again");
+    EXPECT_EQ(ctx.get_clipboard_image(), "");
+}
+
 TEST(ClipboardImageTest, ChunksReassembleToTheOriginal) {
     std::string png(1300 * 1024, '\0');
     for (size_t i = 0; i < png.size(); ++i)
