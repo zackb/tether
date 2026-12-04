@@ -19,7 +19,7 @@ struct ClipboardView: View {
                     connectedView
                 }
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Color.groupedBackground)
             .navigationTitle("Clipboard")
         }
     }
@@ -52,8 +52,8 @@ struct ClipboardView: View {
                 // Action Buttons
                 HStack(spacing: 12) {
                     clipboardActionButton(
-                        title: "Send to Desktop",
-                        subtitle: "Copy iPhone clipboard",
+                        title: "Send to \(viewModel.peerKind.name)",
+                        subtitle: "Copy \(ThisDevice.name) clipboard",
                         icon: "arrow.up.circle.fill",
                         color: .teal
                     ) {
@@ -61,8 +61,8 @@ struct ClipboardView: View {
                     }
 
                     clipboardActionButton(
-                        title: "Get from Desktop",
-                        subtitle: "Fetch desktop clipboard",
+                        title: "Get from \(viewModel.peerKind.name)",
+                        subtitle: "Fetch \(viewModel.peerKind.nameInSentence) clipboard",
                         icon: "arrow.down.circle.fill",
                         color: .indigo
                     ) {
@@ -148,7 +148,7 @@ struct ClipboardView: View {
             }
         } label: {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: entry.source.isRemote ? "desktopcomputer" : "iphone")
+                Image(systemName: entry.source.isRemote ? entry.peer.symbol : ThisDevice.symbol)
                     .font(.subheadline)
                     .foregroundStyle(entry.source.isRemote ? .indigo : .teal)
                     .frame(width: 24)
@@ -156,8 +156,8 @@ struct ClipboardView: View {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    if let data = entry.image, let image = UIImage(data: data) {
-                        Image(uiImage: image)
+                    if let data = entry.image, let image = PlatformImage(data: data) {
+                        Image(platformImage: image)
                             .resizable()
                             .scaledToFit()
                             .frame(maxHeight: 120)
@@ -196,7 +196,7 @@ struct ClipboardView: View {
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
-        .accessibilityHint("Copies to this iPhone's clipboard")
+        .accessibilityHint("Copies to this \(ThisDevice.name)'s clipboard")
     }
 }
 

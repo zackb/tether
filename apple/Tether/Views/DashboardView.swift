@@ -37,10 +37,10 @@ struct DashboardView: View {
                 }
                 .padding()
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Color.groupedBackground)
             .navigationTitle("Tether")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .primaryAction) {
                     if viewModel.appState == .connected {
                         Button {
                             viewModel.disconnect()
@@ -289,12 +289,11 @@ struct DashboardView: View {
             Form {
                 Section("Host") {
                     TextField("Host or IP", text: $manualHost)
-                        .keyboardType(.URL)
-                        .textInputAutocapitalization(.never)
+                        .urlInput()
                         .autocorrectionDisabled()
 
                     TextField("Port", text: $manualPort)
-                        .keyboardType(.numberPad)
+                        .numberInput()
                 }
 
                 Section {
@@ -309,7 +308,7 @@ struct DashboardView: View {
                 bluetoothSection
             }
             .navigationTitle("Manual Connection")
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { showManualConnect = false }
@@ -341,7 +340,7 @@ struct DashboardView: View {
             }
         } footer: {
             if bluetoothSearched && !bluetoothSearching && bluetoothHosts.isEmpty {
-                Text("No computer found. Pair this iPhone with your computer in Bluetooth settings and make sure tetherd is running.")
+                Text("No computer found. Pair this \(ThisDevice.name) with your computer in Bluetooth settings and make sure tetherd is running.")
             }
         }
     }

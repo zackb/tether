@@ -24,7 +24,9 @@ public final class TetherServer: NSObject, NetServiceDelegate {
         super.init()
     }
 
-    public func start(identity: SecIdentity, localDeviceName: String, fingerprint: String) {
+    // `preferredPort` gives a stable address to peers that dial a saved host and port,
+    // like the Share Extension. When it is taken, any free port is used instead.
+    public func start(identity: SecIdentity, localDeviceName: String, fingerprint: String, preferredPort: UInt16? = nil) {
         stop()
 
         let tlsOptions = NWProtocolTLS.Options()
@@ -57,7 +59,12 @@ public final class TetherServer: NSObject, NetServiceDelegate {
         params.includePeerToPeer = true
 
         do {
-            let nwListener = try NWListener(using: params)
+            let nwListener: NWListener
+            if let preferredPort, let port = NWEndpoint.Port(rawValue: preferredPort) {
+                nwListener = try NWListener(using: params, on: port)
+            } else {
+                nwListener = try NWListener(using: params)
+            }
 
             nwListener.newConnectionHandler = { [weak self] connection in
                 self?.handleNewConnection(connection, capturedFingerprint: temporaryHandshakeFingerprint)
@@ -76,6 +83,9 @@ public final class TetherServer: NSObject, NetServiceDelegate {
                     print("TetherServer: Listener failed with error: \(error)")
                     self.isListening = false
                     self.stop()
+                    if preferredPort != nil {
+                        self.start(identity: identity, localDeviceName: localDeviceName, fingerprint: fingerprint)
+                    }
                 case .cancelled:
                     self.isListening = false
                 default:

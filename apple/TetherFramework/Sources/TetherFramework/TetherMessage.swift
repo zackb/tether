@@ -165,6 +165,16 @@ extension TetherMessage {
         TetherMessage(command: TetherCommand.clipboardGet.rawValue)
     }
 
+    // Create a `clipboard_content` reply to a peer's `clipboard_get`.
+    public static func clipboardContent(_ text: String) -> TetherMessage {
+        TetherMessage(command: TetherCommand.clipboardContent.rawValue, content: text)
+    }
+
+    // Create a `file_status` reply to a peer's `file_end`: "success" or "error".
+    public static func fileStatus(transferId: String, success: Bool) -> TetherMessage {
+        TetherMessage(command: TetherCommand.fileStatus.rawValue, transferId: transferId, status: success ? "success" : "error")
+    }
+
     // Create a `new_otp` message.
     // Uses the `otp` key to match the daemon's Unix socket handler and TCP handler.
     public static func newOtp(_ code: String, source: String = "iPhone Share") -> TetherMessage {

@@ -5,6 +5,7 @@
 //  Streams the camera to the desktop, where it shows up as a webcam.
 //
 
+#if os(iOS)
 import AVFoundation
 import SwiftUI
 import TetherFramework
@@ -151,3 +152,4 @@ private struct CameraPreview: UIViewRepresentable {
         coordinator.rotation = rotation
     }
 }
+#endif

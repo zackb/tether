@@ -7,6 +7,9 @@
 
 import SwiftUI
 import TetherFramework
+#if os(macOS)
+import ServiceManagement
+#endif
 
 struct SettingsView: View {
     @Environment(TetherViewModel.self) private var viewModel
@@ -16,6 +19,9 @@ struct SettingsView: View {
 
     @State private var showDeleteConfirm = false
     @State private var fingerprintToDelete: String?
+    #if os(macOS)
+    @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
+    #endif
 
     var body: some View {
         NavigationStack {
@@ -34,7 +40,7 @@ struct SettingsView: View {
                                 )
                                 .frame(width: 40, height: 40)
 
-                            Image(systemName: "iphone")
+                            Image(systemName: ThisDevice.symbol)
                                 .font(.body.weight(.medium))
                                 .foregroundStyle(.white)
                         }
@@ -147,10 +153,58 @@ struct SettingsView: View {
                             }
                         }
                     }
+                    #if os(macOS)
+                    Toggle(isOn: Bindable(viewModel).autoShareClipboard) {
+                        HStack(spacing: 14) {
+                            Image(systemName: "doc.on.clipboard")
+                                .font(.title3)
+                                .foregroundStyle(.teal)
+                                .frame(width: 32)
+                                .accessibilityHidden(true)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Share Copies Automatically")
+                                    .font(.body.weight(.medium))
+
+                                Text("Send what you copy here to the desktop")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+
+                    Toggle(isOn: $opensAtLogin) {
+                        HStack(spacing: 14) {
+                            Image(systemName: "power")
+                                .font(.title3)
+                                .foregroundStyle(.teal)
+                                .frame(width: 32)
+                                .accessibilityHidden(true)
+
+                            Text("Open at Login")
+                                .font(.body.weight(.medium))
+                        }
+                    }
+                    .onChange(of: opensAtLogin) { _, enabled in
+                        do {
+                            if enabled {
+                                try SMAppService.mainApp.register()
+                            } else {
+                                try SMAppService.mainApp.unregister()
+                            }
+                        } catch {
+                            viewModel.errorMessage = "Could not change Open at Login: \(error.localizedDescription)"
+                        }
+                    }
+                    #endif
                 } header: {
                     Text("Sync Settings")
                 } footer: {
+                    #if os(macOS)
+                    Text("When enabled, this Mac's clipboard will be updated immediately when a connected desktop clipboard changes. Copies from password managers are never shared.")
+                    #else
                     Text("When enabled, the iPhone's clipboard will be updated immediately when a connected desktop clipboard changes.")
+                    #endif
                 }
 
                 // Appearance
