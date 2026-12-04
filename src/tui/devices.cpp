@@ -352,7 +352,7 @@ namespace tether::tui {
                     return true;
                 }
                 if (command == "clipboard_content") {
-                    action_note_ = event.value("content", std::string{}).empty()
+                    action_note_ = (event.value("content", std::string{}).empty() && !event.value("image", false))
                                        ? _("Clipboard is empty.")
                                        : _("Desktop Clipboard Sync triggered.");
                     app::status(action_note_);
