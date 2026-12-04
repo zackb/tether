@@ -12,6 +12,8 @@
 //    • Video/Contact/Audio/File (single item) → 📁 Send as File
 //    • Multiple items (Photos multi-select, etc.)   → 📁 Send N Files
 //
+//  With several paired hosts, a "To:" menu picks the destination device.
+//
 //  Every attachment on every input item is resolved (not just the first),
 //  so multi-select shares from Photos/Files aren't silently truncated.
 //
@@ -295,6 +297,8 @@ private struct ShareSheetView: View {
     @State private var resultMessage: String?
     @State private var didFail = false
     @State private var progress: (completed: Int, total: Int)?
+    @State private var targets: [ShareTarget] = ShareSender.availableTargets()
+    @State private var selectedTarget: ShareTarget?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
 
@@ -325,6 +329,10 @@ private struct ShareSheetView: View {
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear {
+                guard selectedTarget == nil else { return }
+                selectedTarget = targets.first { $0.fingerprint == ShareSender.lastShareTarget } ?? targets.first
+            }
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel") { onCancel() }
@@ -353,6 +361,8 @@ private struct ShareSheetView: View {
             contentPreview
                 .padding(.top, 8)
 
+            destinationRow
+
             Divider().background(.primary.opacity(0.15))
 
             // Route buttons — only show relevant ones
@@ -379,9 +389,62 @@ private struct ShareSheetView: View {
                 }
             }
             .padding(.horizontal)
+            .disabled(targets.isEmpty)
 
             Spacer()
         }
+    }
+
+    // MARK: Destination
+
+    @ViewBuilder
+    private var destinationRow: some View {
+        if targets.isEmpty {
+            Text(ShareSenderError.noKnownHost.localizedDescription)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal)
+        } else if targets.count == 1 {
+            destinationLabel(showsChevron: false)
+                .accessibilityElement(children: .combine)
+        } else {
+            Menu {
+                Picker("Destination", selection: $selectedTarget) {
+                    ForEach(targets) { target in
+                        Text(target.name).tag(Optional(target))
+                    }
+                }
+            } label: {
+                destinationLabel(showsChevron: true)
+            }
+            .accessibilityLabel("Destination")
+            .accessibilityValue(selectedTarget?.name ?? "")
+        }
+    }
+
+    private func destinationLabel(showsChevron: Bool) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "desktopcomputer")
+                .foregroundStyle(.teal)
+                .accessibilityHidden(true)
+            Text("To:")
+                .foregroundStyle(.secondary)
+            Text(selectedTarget?.name ?? "")
+                .fontWeight(.semibold)
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+            if showsChevron {
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .font(.subheadline)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(.primary.opacity(0.06), in: Capsule())
     }
 
     @ViewBuilder
@@ -550,6 +613,9 @@ private struct ShareSheetView: View {
         if let progress {
             return "Sending \(progress.completed) of \(progress.total)…"
         }
+        if let name = selectedTarget?.name {
+            return "Connecting to \(name)…"
+        }
         return "Connecting to Tether..."
     }
 
@@ -586,7 +652,7 @@ private struct ShareSheetView: View {
     private func perform(_ sharePayload: SharePayload) {
         isSending = true
         Task {
-            let result = await ShareSender.send(sharePayload)
+            let result = await ShareSender.send(sharePayload, to: selectedTarget?.fingerprint)
             await MainActor.run {
                 isSending = false
                 switch result {
@@ -617,7 +683,7 @@ private struct ShareSheetView: View {
         let files = Self.filesForTransfer(items)
 
         Task {
-            let results = await ShareSender.sendFiles(files) { completed, total in
+            let results = await ShareSender.sendFiles(files, to: selectedTarget?.fingerprint) { completed, total in
                 Task { @MainActor in
                     progress = (completed, total)
                 }

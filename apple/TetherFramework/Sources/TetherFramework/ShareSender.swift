@@ -3,13 +3,14 @@
 //  TetherFramework
 //
 //  Bootstraps a fresh mTLS connection from the Share Extension context,
-//  sends a SharePayload to the last-known tetherd daemon, and disconnects.
+//  sends a SharePayload to a paired tetherd daemon, and disconnects.
 //
 //  Design constraints:
 //  - The Share Extension process is short-lived with no pre-existing connection.
-//  - We connect on-demand to the last-known host (stored in the shared App Group UserDefaults).
-//  - We do NOT run BonjourDiscovery; instead we connect directly to the last known
-//    NWEndpoint service name which persists in UserDefaults.
+//  - We connect on-demand to the chosen paired host, using the endpoint the main
+//    app last reached it at (HostEndpointStore, in the shared App Group UserDefaults).
+//  - We do NOT run BonjourDiscovery; instead we connect directly to the stored
+//    IP/port, or the host's Bonjour service name.
 //
 
 import Foundation
@@ -19,6 +20,7 @@ import Network
 public enum ShareSenderError: LocalizedError {
     case notPaired
     case noKnownHost
+    case wrongHost
     case identityUnavailable
     case connectionFailed(String)
     case timeout
@@ -31,6 +33,8 @@ public enum ShareSenderError: LocalizedError {
             return "This device is not paired with a Tether host. Open the Tether app to pair first."
         case .noKnownHost:
             return "No Tether host found. Open the Tether app and connect to your desktop first."
+        case .wrongHost:
+            return "A different device answered at that address. Open the Tether app and reconnect to this device first."
         case .identityUnavailable:
             return "TLS identity unavailable. Open the Tether app to initialize it."
         case .connectionFailed(let msg):
@@ -52,10 +56,6 @@ public enum ShareSenderError: LocalizedError {
 /// let result = await ShareSender.send(.clipboard("Hello, world!"))
 /// ```
 public actor ShareSender {
-    // Keys for the last-known Bonjour service name, stored in shared UserDefaults.
-    private static let lastServiceNameKey = "TetherLastServiceName"
-    private static let lastHostKey = "TetherLastHost"
-    private static let lastPortKey = "TetherLastPort"
     private static let serviceType = "_tether._tcp"
     private static let serviceDomain = "local."
 
@@ -65,13 +65,15 @@ public actor ShareSender {
     // Maximum seconds to wait for the connection to become ready.
     private static let connectionTimeoutSeconds: Double = 8
 
-    /// Send a `SharePayload` to the paired tetherd daemon.
+    /// Send a `SharePayload` to a paired tetherd daemon.
     ///
-    /// - Parameter payload: The content to send.
+    /// - Parameters:
+    ///   - payload: The content to send.
+    ///   - fingerprint: The host to send to; nil picks the default target.
     /// - Returns: `Result<Void, Error>` — success or a descriptive error.
-    public static func send(_ payload: SharePayload) async -> Result<Void, Error> {
+    public static func send(_ payload: SharePayload, to fingerprint: String? = nil) async -> Result<Void, Error> {
         let connection: TetherConnection
-        switch await connectToLastKnownHost() {
+        switch await connect(to: fingerprint) {
         case .success(let conn):
             connection = conn
         case .failure(let error):
@@ -120,15 +122,17 @@ public actor ShareSender {
     ///
     /// - Parameters:
     ///   - files: The files to send, in order.
+    ///   - fingerprint: The host to send to; nil picks the default target.
     ///   - onProgress: Called after each file finishes (successfully or not)
     ///     with `(completedCount, total)`.
     /// - Returns: One `Result` per input file, in the same order.
     public static func sendFiles(
         _ files: [(data: Data, filename: String)],
+        to fingerprint: String? = nil,
         onProgress: (@Sendable (Int, Int) -> Void)? = nil
     ) async -> [Result<Void, Error>] {
         let connection: TetherConnection
-        switch await connectToLastKnownHost() {
+        switch await connect(to: fingerprint) {
         case .success(let conn):
             connection = conn
         case .failure(let error):
@@ -149,10 +153,10 @@ public actor ShareSender {
 
     // MARK: - Private — Connection
 
-    /// Bootstraps a fresh mTLS connection to the last-known tetherd host.
-    /// Shared by `send(_:)` and `sendFiles(_:onProgress:)` so multi-file
+    /// Bootstraps a fresh mTLS connection to a paired tetherd host.
+    /// Shared by `send(_:to:)` and `sendFiles(_:to:onProgress:)` so multi-file
     /// shares only pay the connect/handshake cost once.
-    private static func connectToLastKnownHost() async -> Result<TetherConnection, Error> {
+    private static func connect(to requested: String?) async -> Result<TetherConnection, Error> {
         // 1. Initialize certificate manager (reads from shared Keychain + UserDefaults)
         let certManager = CertificateManager()
         certManager.initialize()
@@ -161,21 +165,19 @@ public actor ShareSender {
             return .failure(ShareSenderError.identityUnavailable)
         }
 
-        // 2. Determine last-known fingerprint
-        guard let targetFingerprint = certManager.lastConnectedFingerprint,
+        // 2. Determine the target fingerprint
+        let store = HostEndpointStore()
+        guard let targetFingerprint = requested ?? defaultTarget(store: store, certManager: certManager),
               certManager.isHostKnown(targetFingerprint) else {
             return .failure(ShareSenderError.noKnownHost)
         }
 
         // 3. Resolve endpoint — prefer direct IP/Port bypass to avoid Local Network Privacy limits in the extension
-        let sharedDefaults = UserDefaults(suiteName: CertificateManager.appGroupID) ?? .standard
         let endpoint: NWEndpoint
-
-        if let hostStr = sharedDefaults.string(forKey: lastHostKey), !hostStr.isEmpty,
-           let portInt = sharedDefaults.object(forKey: lastPortKey) as? Int, portInt > 0,
-           let port = NWEndpoint.Port(rawValue: UInt16(portInt)) {
-            endpoint = NWEndpoint.hostPort(host: .init(hostStr), port: port)
-        } else if let serviceName = sharedDefaults.string(forKey: lastServiceNameKey), !serviceName.isEmpty {
+        if let direct = store.endpoint(for: targetFingerprint),
+           let port = NWEndpoint.Port(rawValue: direct.port) {
+            endpoint = NWEndpoint.hostPort(host: .init(direct.host), port: port)
+        } else if let serviceName = store.serviceName(for: targetFingerprint) {
             endpoint = NWEndpoint.service(
                 name: serviceName,
                 type: serviceType,
@@ -222,7 +224,22 @@ public actor ShareSender {
             return .failure(error)
         }
 
+        // 5. A stale address can reach a different paired device; never send there.
+        guard connection.serverFingerprint == targetFingerprint else {
+            connection.disconnect()
+            return .failure(ShareSenderError.wrongHost)
+        }
+
+        store.lastShareTarget = targetFingerprint
         return .success(connection)
+    }
+
+    // The extension's last choice, then the main app's last host, then the most recent.
+    private static func defaultTarget(store: HostEndpointStore, certManager: CertificateManager) -> String? {
+        let targets = store.targets().map(\.fingerprint)
+        if let last = store.lastShareTarget, targets.contains(last) { return last }
+        if let last = certManager.lastConnectedFingerprint, targets.contains(last) { return last }
+        return targets.first
     }
 
     // MARK: - Private — File Transfer
@@ -317,30 +334,44 @@ public actor ShareSender {
     }
 }
 
-// MARK: - Main App Helper
+// MARK: - Host Endpoints
 
 extension ShareSender {
+    /// Paired hosts the extension can send to, most recently connected first.
+    public static func availableTargets() -> [ShareTarget] {
+        HostEndpointStore().targets()
+    }
+
+    /// The host the extension last sent to, if any.
+    public static var lastShareTarget: String? {
+        HostEndpointStore().lastShareTarget
+    }
+
     /// Called by the main app whenever it connects to a host, so the Share Extension
     /// can later resolve the Bonjour service name without running its own discovery.
-    public static func persistLastServiceName(_ name: String) {
-        let sharedDefaults = UserDefaults(suiteName: CertificateManager.appGroupID) ?? .standard
-        sharedDefaults.set(name, forKey: lastServiceNameKey)
+    public static func persistServiceName(_ name: String, fingerprint: String) {
+        HostEndpointStore().persistServiceName(name, fingerprint: fingerprint)
     }
 
     /// Called by the main app once the connection is established to cache the
     /// direct IP and Port, allowing the Share Extension to bypass Bonjour entirely.
-    public static func persistLastEndpoint(host: String, port: UInt16) {
-        let sharedDefaults = UserDefaults(suiteName: CertificateManager.appGroupID) ?? .standard
-        sharedDefaults.set(host, forKey: lastHostKey)
-        sharedDefaults.set(Int(port), forKey: lastPortKey)
+    public static func persistEndpoint(fingerprint: String, host: String, port: UInt16) {
+        HostEndpointStore().persistEndpoint(fingerprint: fingerprint, host: host, port: port)
     }
 
-    /// The last endpoint a connection actually resolved to, if one was ever cached.
-    public static func lastEndpoint() -> (host: String, port: UInt16)? {
-        let sharedDefaults = UserDefaults(suiteName: CertificateManager.appGroupID) ?? .standard
-        guard let host = sharedDefaults.string(forKey: lastHostKey), !host.isEmpty,
-              let portInt = sharedDefaults.object(forKey: lastPortKey) as? Int,
-              portInt > 0, portInt <= Int(UInt16.max) else { return nil }
-        return (host, UInt16(portInt))
+    /// The endpoint a connection to `fingerprint` last resolved to, if one was cached.
+    public static func endpoint(for fingerprint: String) -> (host: String, port: UInt16)? {
+        HostEndpointStore().endpoint(for: fingerprint)
+    }
+
+    /// The most recently used cached endpoint of any host.
+    public static func mostRecentEndpoint() -> (host: String, port: UInt16)? {
+        let store = HostEndpointStore()
+        return store.targets().lazy.compactMap { store.endpoint(for: $0.fingerprint) }.first
+    }
+
+    /// Drop the stored endpoint of an unpaired host.
+    public static func forgetEndpoint(fingerprint: String) {
+        HostEndpointStore().forget(fingerprint: fingerprint)
     }
 }

@@ -366,7 +366,10 @@ struct DashboardView: View {
     private func prefillManualConnect() {
         bluetoothHosts = []
         bluetoothSearched = false
-        guard manualHost.isEmpty, let endpoint = ShareSender.lastEndpoint() else { return }
+        let lastFingerprint = viewModel.certificateManager.lastConnectedFingerprint
+        guard manualHost.isEmpty,
+              let endpoint = lastFingerprint.flatMap(ShareSender.endpoint(for:)) ?? ShareSender.mostRecentEndpoint()
+        else { return }
         manualHost = endpoint.host
         manualPort = String(endpoint.port)
     }
