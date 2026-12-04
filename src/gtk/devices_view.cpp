@@ -1555,8 +1555,9 @@ namespace tether::ui {
             return true;
         }
         if (command == "clipboard_content") {
-            set_status_action(event.value("content", std::string{}).empty() ? _("Clipboard is empty.")
-                                                                            : _("Desktop Clipboard Sync triggered."));
+            set_status_action((event.value("content", std::string{}).empty() && !event.value("image", false))
+                                  ? _("Clipboard is empty.")
+                                  : _("Desktop Clipboard Sync triggered."));
             return true;
         }
         if (command == "bt_status") {

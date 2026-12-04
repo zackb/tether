@@ -1798,6 +1798,7 @@ namespace tether {
                         nlohmann::json resp;
                         resp["command"] = "clipboard_content";
                         resp["content"] = g_wayland ? g_wayland->get_clipboard() : std::string{};
+                        resp["image"] = !image.empty();
                         if (!resp["content"].get_ref<const std::string&>().empty()) {
                             nlohmann::json bc;
                             bc["command"] = "clipboard_updated";
