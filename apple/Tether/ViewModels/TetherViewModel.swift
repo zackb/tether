@@ -195,6 +195,10 @@ final class TetherViewModel {
     private var hasInitialized = false
     // Pasteboard change count already handled, so our own writes are not sent back.
     private var pasteboardChangeCount = 0
+    // The last clipboard value sent or received. Universal Clipboard copies a value the
+    // iPhone wrote back onto the Mac's pasteboard, and this keeps it from going out again.
+    private var lastSyncedText: String?
+    private var lastSyncedImage: Data?
     private var pasteboardWatchTask: Task<Void, Never>?
     // Share Extension sessions accepted beside the main connection, until they hang up.
     @ObservationIgnored private var sideConnections: [ObjectIdentifier: TetherConnection] = [:]
@@ -401,6 +405,7 @@ final class TetherViewModel {
 
     private func sendClipboardText(_ text: String) {
         connection.send(.clipboardSet(text))
+        noteSynced(text: text)
 
         let localName = certificateManager.localDeviceName
         let entry = ClipboardEntry(content: text, timestamp: Date(), source: .local(localName))
@@ -424,6 +429,7 @@ final class TetherViewModel {
             return
         }
         sendFile(data: png, filename: "clipboard.png", clipboard: "set")
+        noteSynced(image: png)
 
         let size = ByteCountFormatter.string(fromByteCount: Int64(png.count), countStyle: .file)
         let entry = ClipboardEntry(content: "Image, \(size)", timestamp: Date(), source: .local(certificateManager.localDeviceName), image: png)
@@ -472,6 +478,16 @@ final class TetherViewModel {
         pasteboardChangeCount = Pasteboard.changeCount
     }
 
+    private func noteSynced(text: String) {
+        lastSyncedText = text
+        lastSyncedImage = nil
+    }
+
+    private func noteSynced(image png: Data) {
+        lastSyncedImage = png
+        lastSyncedText = nil
+    }
+
     #if os(macOS)
     // macOS posts no pasteboard notification, so poll the change count like other clipboard tools.
     private func watchPasteboard() {
@@ -491,9 +507,12 @@ final class TetherViewModel {
         pasteboardChangeCount = count
         guard autoShareClipboard, appState == .connected, !Pasteboard.isConcealed else { return }
 
+        // A value already synced is an echo, such as Universal Clipboard returning the peer's write.
         if let text = Pasteboard.text, !text.isEmpty {
+            guard text != lastSyncedText else { return }
             sendClipboardText(text)
         } else if daemonSupportsClipboardImages, let png = Pasteboard.png, png.count <= 32 * 1024 * 1024 {
+            guard png != lastSyncedImage else { return }
             sendClipboardImage(png)
         }
     }
@@ -984,6 +1003,7 @@ final class TetherViewModel {
         // clipboard_set comes from another Tether app (a Mac or iPhone) pushing its clipboard.
         case .clipboardUpdated, .clipboardSet:
             if let content = message.content {
+                noteSynced(text: content)
                 let entry = ClipboardEntry(content: content, timestamp: Date(), source: .remote(sender.name), peer: sender.kind)
                 clipboardHistory.insert(entry, at: 0)
                 if clipboardHistory.count > 50 {
@@ -1000,6 +1020,7 @@ final class TetherViewModel {
         case .clipboardContent:
             // Empty when the peer's clipboard is empty or holds a password-manager secret.
             if let content = message.content, !content.isEmpty {
+                noteSynced(text: content)
                 let entry = ClipboardEntry(content: content, timestamp: Date(), source: .remote(sender.name), peer: sender.kind)
                 clipboardHistory.insert(entry, at: 0)
                 
@@ -1021,6 +1042,7 @@ final class TetherViewModel {
         // here, it goes on the clipboard, ready to paste.
         case .newOtp:
             if let code = message.otp, !code.isEmpty {
+                noteSynced(text: code)
                 let entry = ClipboardEntry(content: code, timestamp: Date(), source: .remote(sender.name), peer: sender.kind)
                 clipboardHistory.insert(entry, at: 0)
                 if clipboardHistory.count > 50 {
@@ -1202,6 +1224,7 @@ final class TetherViewModel {
                 return
             }
             buffered.sender.connection?.send(.fileStatus(transferId: transferId, success: true))
+            noteSynced(image: buffered.data)
             let size = ByteCountFormatter.string(fromByteCount: buffered.expectedSize, countStyle: .file)
             let entry = ClipboardEntry(content: "Image, \(size)", timestamp: Date(), source: .remote(buffered.sender.name), image: buffered.data, peer: buffered.sender.kind)
             clipboardHistory.insert(entry, at: 0)
