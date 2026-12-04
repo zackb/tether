@@ -21,7 +21,9 @@ import UIKit
 // and the set of known remote host fingerprints.
 //
 // All Keychain items are stored in the shared access group so both the
-// main app and the Share Extension can read them.
+// main app and the Share Extension can read them. Every query sets
+// kSecUseDataProtectionKeychain: macOS otherwise uses the legacy file keychain,
+// which ignores access groups. iOS always behaves this way.
 // All UserDefaults are stored in the shared App Group suite.
 @Observable
 public final class CertificateManager {
@@ -35,6 +37,7 @@ public final class CertificateManager {
     private static let keychainAccessGroup: String = {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
+            kSecUseDataProtectionKeychain as String: true,
             kSecAttrService as String: "net.jeedup.Tether.__groupProbe",
             kSecReturnAttributes as String: true,
         ]
@@ -46,6 +49,7 @@ public final class CertificateManager {
         }
         let addQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
+            kSecUseDataProtectionKeychain as String: true,
             kSecAttrService as String: "net.jeedup.Tether.__groupProbe",
             kSecAttrAccount as String: "probe",
             kSecValueData as String: Data([0]),
@@ -172,6 +176,7 @@ public final class CertificateManager {
     private func loadIdentityFromKeychain() -> SecIdentity? {
         let identityQuery: [String: Any] = [
             kSecClass as String: kSecClassIdentity,
+            kSecUseDataProtectionKeychain as String: true,
             kSecAttrAccessGroup as String: Self.keychainAccessGroup,
             kSecMatchLimit as String: kSecMatchLimitAll,
             kSecReturnRef as String: true,
@@ -196,6 +201,7 @@ public final class CertificateManager {
     private func loadPrivateKeyFromKeychain() -> SecKey? {
         let keyQuery: [String: Any] = [
             kSecClass as String: kSecClassKey,
+            kSecUseDataProtectionKeychain as String: true,
             kSecAttrApplicationTag as String: Self.keyTag.data(using: .utf8)!,
             kSecAttrKeyType as String: kSecAttrKeyTypeRSA,
             kSecAttrAccessGroup as String: Self.keychainAccessGroup,
@@ -252,6 +258,7 @@ public final class CertificateManager {
         let keyAttrs: [String: Any] = [
             kSecAttrKeyType as String: kSecAttrKeyTypeRSA,
             kSecAttrKeySizeInBits as String: 2048,
+            kSecUseDataProtectionKeychain as String: true,
             kSecPrivateKeyAttrs as String: [
                 kSecAttrIsPermanent as String: true,
                 kSecAttrApplicationTag as String: Self.keyTag.data(using: .utf8)!,
@@ -302,6 +309,7 @@ public final class CertificateManager {
         // pairs with the key above.
         let staleCertQuery: [String: Any] = [
             kSecClass as String: kSecClassCertificate,
+            kSecUseDataProtectionKeychain as String: true,
             kSecAttrLabel as String: Self.certLabel,
             kSecAttrAccessGroup as String: Self.keychainAccessGroup,
         ]
@@ -309,6 +317,7 @@ public final class CertificateManager {
 
         let addCertQuery: [String: Any] = [
             kSecClass as String: kSecClassCertificate,
+            kSecUseDataProtectionKeychain as String: true,
             kSecValueRef as String: certificate,
             kSecAttrLabel as String: Self.certLabel,
             kSecAttrAccessGroup as String: Self.keychainAccessGroup,

@@ -116,7 +116,7 @@ struct PairingView: View {
                 .padding(.bottom, 16)
             }
             .padding()
-            .navigationBarTitleDisplayMode(.inline)
+            .inlineNavigationTitle()
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)

@@ -27,14 +27,17 @@ struct ContentView: View {
                 FilesView()
             }
 
+            #if os(iOS)
             Tab("Camera", systemImage: "web.camera", value: AppTab.camera) {
                 CameraView()
             }
+            #endif
 
             Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
                 SettingsView()
             }
         }
+        .tabViewStyle(.sidebarAdaptable)
         .tint(.teal)
         .sheet(isPresented: $vm.showPairingSheet) {
             PairingView()

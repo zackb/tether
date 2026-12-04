@@ -25,10 +25,10 @@ struct FilesView: View {
                     connectedView
                 }
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Color.groupedBackground)
             .navigationTitle("Files")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .primaryAction) {
                     HStack(spacing: 16) {
                         Button {
                             openFilesApp()
@@ -66,6 +66,11 @@ struct FilesView: View {
                 case .failure(let error):
                     viewModel.errorMessage = "File selection failed: \(error.localizedDescription)"
                 }
+            }
+            .dropDestination(for: URL.self) { urls, _ in
+                guard viewModel.appState == .connected, !urls.isEmpty else { return false }
+                viewModel.sendFiles(urls: urls)
+                return true
             }
             .onChange(of: selectedPhotoItems) { _, items in
                 // Clearing the selection fires this again with an empty array.
@@ -252,7 +257,7 @@ struct FilesView: View {
                     .font(.subheadline.weight(.medium))
                     .lineLimit(1)
 
-                (transfer.direction == .incoming ? Text("Incoming to iPhone") : Text("Outgoing to desktop"))
+                (transfer.direction == .incoming ? Text("Incoming to \(ThisDevice.name)") : Text("Outgoing to \(viewModel.peerKind.nameInSentence)"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
 
@@ -279,10 +284,19 @@ struct FilesView: View {
         .accessibilityElement(children: .combine)
 
         if let savedURL = transfer.savedURL, transfer.direction == .incoming, !isActive, !transfer.failed {
+            #if os(macOS)
+            Button {
+                NSWorkspace.shared.activateFileViewerSelecting([savedURL])
+            } label: {
+                content
+            }
+            .buttonStyle(.plain)
+            #else
             ShareLink(item: savedURL) {
                 content
             }
             .buttonStyle(.plain)
+            #endif
         } else {
             content
         }
@@ -320,13 +334,22 @@ struct FilesView: View {
 
     private func completedText(for transfer: FileTransfer) -> String {
         if transfer.direction == .incoming {
+            #if os(macOS)
+            return String(localized: "Click to show in Finder • \(formatBytes(transfer.totalSize))")
+            #else
             return String(localized: "Tap to open • \(formatBytes(transfer.totalSize))")
+            #endif
         }
 
         return String(localized: "Delivered • \(formatBytes(transfer.totalSize))")
     }
 
     private func openFilesApp() {
+        #if os(macOS)
+        if let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first {
+            openURL(downloads)
+        }
+        #else
         if let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
             let receivedDir = docs.appendingPathComponent("Received", isDirectory: true)
             let sharedURLString = receivedDir.absoluteString.replacingOccurrences(of: "file://", with: "shareddocuments://")
@@ -334,6 +357,7 @@ struct FilesView: View {
                 openURL(url)
             }
         }
+        #endif
     }
 }
 
