@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-02 14:40+0800\n"
+"POT-Creation-Date: 2026-12-04 13:24-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Italian\n"
@@ -1035,6 +1035,14 @@ msgstr "Reti"
 #: src/cli/main.cpp
 msgid "Firewall"
 msgstr "Firewall"
+
+#: src/cli/main.cpp
+msgid "active, inbound 5134/tcp must be allowed"
+msgstr "attivo, la porta in ingresso 5134/tcp deve essere consentita"
+
+#: src/cli/main.cpp
+msgid "none detected"
+msgstr "nessuno rilevato"
 
 #: src/cli/main.cpp
 msgid "Paired devices"
