@@ -468,7 +468,7 @@ WiFi features need two inbound ports on the Linux machine:
 
 ### The iPhone finds this PC but never connects
 
-Probably firewall. Most firewalls allow mDNS through, so discovery works, but then the iPhone can't get through on it's port (5134/tcp). Open the ports in your firewall.
+Probably firewall. Most firewalls allow mDNS through, so discovery works, but then the iPhone can't get through on its port (5134/tcp). Open the ports in your firewall.
 
 ```bash
 sudo ufw allow Tether                                  # ufw
@@ -484,7 +484,7 @@ sudo firewall-cmd --permanent --add-port=5134/tcp --add-port=5353/udp
 sudo firewall-cmd --reload
 ```
 
-On NixOS, set `programs.tether.wifi.openFirewall = true;` instead (see the [NixOS module](#use-the-nixos-module) above.
+On NixOS, set `programs.tether.wifi.openFirewall = true;` instead (see the [NixOS module](#use-the-nixos-module) above).
 
 ### The iPhone does not appear at all
 

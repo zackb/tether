@@ -1077,8 +1077,8 @@ static int set_app_muted(tether::Client& client, const std::string& wanted, bool
     }
     nlohmann::json resp;
     try {
-        resp = nlohmann::json::parse(client.send_and_wait(
-            muted ? "{\"command\":\"bt_list_notifications\"}\n" : "{\"command\":\"bt_status\"}\n"));
+        resp = nlohmann::json::parse(client.send_and_wait(muted ? "{\"command\":\"bt_list_notifications\"}\n"
+                                                                : "{\"command\":\"bt_status\"}\n"));
     } catch (const std::exception&) {
         debug::log(ERR, _("Could not reach the daemon.\n"));
         return 1;
@@ -1393,7 +1393,9 @@ static int print_status(tether::Client& client) {
                                                                  : _("off, no Wayland data-control or X11 session"));
     fields.emplace_back(_("mDNS"), snap.value("mdns_available", false) ? _("advertising") : _("unavailable"));
     fields.emplace_back(_("Networks"), lan_summary(snap));
-    fields.emplace_back(_("Firewall"), yn(snap.value("firewall_active", false)));
+    fields.emplace_back(_("Firewall"),
+                        snap.value("firewall_active", false) ? _("active, inbound 5134/tcp must be allowed")
+                                                             : _("none detected"));
     fields.emplace_back(_("Paired devices"), std::to_string(paired.size()));
     fields.emplace_back(_("Pending requests"), std::to_string(pending.size()));
     fields.emplace_back(_("Connected now"), std::to_string(clients.size()));
