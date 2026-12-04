@@ -298,7 +298,7 @@ struct SettingsView: View {
             ) {
                 Button("Unpair", role: .destructive) {
                     if let fp = fingerprintToDelete {
-                        viewModel.certificateManager.removeKnownHost(fingerprint: fp)
+                        viewModel.unpair(fingerprint: fp)
                     }
                 }
                 Button("Cancel", role: .cancel) {}

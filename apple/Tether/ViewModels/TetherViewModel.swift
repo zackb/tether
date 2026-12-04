@@ -338,7 +338,7 @@ final class TetherViewModel {
         // Persist the service name so the Share Extension can connect without discovery.
         // A Bluetooth-found host's name is not a Bonjour service name.
         if case .service = host.endpoint {
-            ShareSender.persistLastServiceName(host.name)
+            ShareSender.persistServiceName(host.name, fingerprint: host.fingerprint)
         }
         connection.connect(to: host.endpoint, identity: identity)
         startConnectTimeout()
@@ -356,6 +356,12 @@ final class TetherViewModel {
         connectedDeviceName = host
         connection.connect(host: host, port: port, identity: identity)
         startConnectTimeout()
+    }
+
+    // Forget a paired host and how to reach it.
+    func unpair(fingerprint: String) {
+        certificateManager.removeKnownHost(fingerprint: fingerprint)
+        ShareSender.forgetEndpoint(fingerprint: fingerprint)
     }
 
     // Disconnect from the daemon.
@@ -676,7 +682,11 @@ final class TetherViewModel {
                 self.certificateManager.lastConnectedFingerprint = self.connection.serverFingerprint
                 if let endpoint = self.connection.resolvedEndpoint {
                     // inbound remote port is tetherd's ephemeral source port, assume default 5134. TETHER_PORT users need the daemon to advertise its port in hello.
-                    ShareSender.persistLastEndpoint(host: endpoint.host, port: isInbound ? 5134 : endpoint.port)
+                    ShareSender.persistEndpoint(
+                        fingerprint: self.connection.serverFingerprint,
+                        host: endpoint.host,
+                        port: isInbound ? 5134 : endpoint.port
+                    )
                 }
                 self.handleConnected(isInbound: isInbound)
             case .disconnected:
@@ -926,7 +936,7 @@ final class TetherViewModel {
             return
         }
 
-        guard let endpoint = ShareSender.lastEndpoint() else { return }
+        guard let endpoint = ShareSender.endpoint(for: fingerprint) else { return }
         reconnectAttempts += 1
         autoConnectingFingerprint = fingerprint
         connectTo(host: endpoint.host, port: endpoint.port)

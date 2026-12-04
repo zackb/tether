@@ -67,9 +67,9 @@ public final class CertificateManager {
     private static let keyTag = "net.jeedup.Tether.key"
     private static let certLabel = "net.jeedup.Tether.cert"
     private static let certCommonName = "Tether-iOS"
-    private static let knownHostsKey = "TetherKnownHosts"
+    static let knownHostsKey = "TetherKnownHosts"
     private static let localDeviceNameKey = "TetherLocalDeviceName"
-    private static let lastConnectedFingerprintKey = "TetherLastConnectedFingerprint"
+    static let lastConnectedFingerprintKey = "TetherLastConnectedFingerprint"
 
     // Shared UserDefaults suite backed by the App Group container.
     private static var sharedDefaults: UserDefaults {
@@ -223,11 +223,15 @@ public final class CertificateManager {
     }
 
     private func loadKnownHosts() {
-        if let data = Self.sharedDefaults.data(forKey: Self.knownHostsKey),
-           let hosts = try? JSONDecoder().decode([String: String].self, from: data)
-        {
-            knownHosts = hosts
-        }
+        knownHosts = Self.storedKnownHosts(in: Self.sharedDefaults)
+    }
+
+    // Known hosts as last saved, read without bootstrapping the identity.
+    static func storedKnownHosts(in defaults: UserDefaults) -> [String: String] {
+        guard let data = defaults.data(forKey: knownHostsKey),
+              let hosts = try? JSONDecoder().decode([String: String].self, from: data)
+        else { return [:] }
+        return hosts
     }
 
     private func saveKnownHosts() {
