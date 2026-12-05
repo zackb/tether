@@ -1064,12 +1064,15 @@ final class TetherViewModel {
         connectedDeviceName = nil
     }
 
-    // Adds a peer's clipboard text to the history, unless it repeats the newest entry.
-    // A doorbell tap can deliver the same copy twice: a clipboard_updated the app received
-    // after a background wake, then the clipboard_content answering the tap's request.
-    private func recordRemoteClipboard(_ content: String, from sender: Sender) {
-        if let newest = clipboardHistory.first, newest.image == nil, newest.content == content { return }
-        let entry = ClipboardEntry(content: content, timestamp: Date(), source: .remote(sender.name), peer: sender.kind)
+    // Adds a peer's clipboard text or image to the history, unless it repeats the newest entry.
+    // A doorbell tap can deliver the same copy twice: the "updated" push the app received
+    // after a background wake, then the "content" answering the tap's request.
+    private func recordRemoteClipboard(_ content: String, image: Data? = nil, from sender: Sender) {
+        if let newest = clipboardHistory.first, newest.image == image, image != nil || newest.content == content {
+            return
+        }
+        let entry = ClipboardEntry(
+            content: content, timestamp: Date(), source: .remote(sender.name), image: image, peer: sender.kind)
         clipboardHistory.insert(entry, at: 0)
         if clipboardHistory.count > 50 {
             clipboardHistory = Array(clipboardHistory.prefix(50))
@@ -1315,11 +1318,7 @@ final class TetherViewModel {
             buffered.sender.connection?.send(.fileStatus(transferId: transferId, success: true))
             noteSynced(image: buffered.data)
             let size = ByteCountFormatter.string(fromByteCount: buffered.expectedSize, countStyle: .file)
-            let entry = ClipboardEntry(content: "Image, \(size)", timestamp: Date(), source: .remote(buffered.sender.name), image: buffered.data, peer: buffered.sender.kind)
-            clipboardHistory.insert(entry, at: 0)
-            if clipboardHistory.count > 50 {
-                clipboardHistory = Array(clipboardHistory.prefix(50))
-            }
+            recordRemoteClipboard("Image, \(size)", image: buffered.data, from: buffered.sender)
             // "content" answers a manual request, so it always writes, like clipboard_content.
             if kind == "content" || autoSyncClipboard || buffered.sender.isShare {
                 Task { @MainActor in
