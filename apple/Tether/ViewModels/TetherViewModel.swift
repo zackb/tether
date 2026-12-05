@@ -137,6 +137,33 @@ final class TetherViewModel {
         }
     }
 
+    #if os(iOS)
+    // Wake over Bluetooth to receive files and offer the computer's clipboard. Opt-in.
+    var backgroundDelivery: Bool = BackgroundDelivery.isEnabled {
+        didSet {
+            guard backgroundDelivery != oldValue else { return }
+            BackgroundDelivery.shared.setEnabled(backgroundDelivery)
+            if backgroundDelivery { dismissBackgroundDeliveryNudge() }
+        }
+    }
+
+    private(set) var backgroundDeliveryNudgeDismissed =
+        UserDefaults.standard.bool(forKey: BackgroundDelivery.nudgeDismissedKey)
+
+    // Offered once a computer is connected, until turned on or dismissed.
+    var showBackgroundDeliveryNudge: Bool {
+        !backgroundDelivery && !backgroundDeliveryNudgeDismissed && appState == .connected && peerKind == .desktop
+    }
+
+    func dismissBackgroundDeliveryNudge() {
+        backgroundDeliveryNudgeDismissed = true
+        UserDefaults.standard.set(true, forKey: BackgroundDelivery.nudgeDismissedKey)
+    }
+    #endif
+
+    // A "tap to copy" notification for this host was tapped: fetch its clipboard once connected.
+    private var pendingClipboardFetch: String?
+
     // Overall connection state.
     private(set) var appState: AppConnectionState = .disconnected {
         // The Camera tab only offers Stop while connected.
@@ -269,12 +296,57 @@ final class TetherViewModel {
         
         setupConnectionHandlers()
         setupServerHandlers()
+        #if os(iOS)
+        setupBackgroundDelivery()
+        #endif
         startDiscovery()
         startServer()
         scheduleAutoReconnectAttempt()
         #if os(macOS)
         watchPasteboard()
         #endif
+    }
+
+    #if os(iOS)
+    private func setupBackgroundDelivery() {
+        let delivery = BackgroundDelivery.shared
+        delivery.isConnectedInForeground = { [weak self] fingerprint in
+            guard let self else { return false }
+            return self.appState == .connected && self.connection.serverFingerprint == fingerprint
+        }
+        delivery.onFilesTap = { [weak self] in
+            self?.selectedTab = .files
+        }
+        delivery.onClipboardTap = { [weak self] fingerprint in
+            self?.fetchClipboard(from: fingerprint)
+        }
+        collectBackgroundFiles()
+    }
+
+    // Files the doorbell fetched while the app was suspended, for the Files tab.
+    private func collectBackgroundFiles() {
+        for record in ReceivedFiles.takeBackground() {
+            var transfer = FileTransfer(
+                id: UUID().uuidString,
+                filename: record.filename,
+                totalSize: record.size,
+                direction: .incoming,
+                bytesTransferred: record.size,
+                isComplete: true
+            )
+            transfer.savedURL = record.url
+            completedTransfers.insert(transfer, at: 0)
+        }
+    }
+    #endif
+
+    // One clipboard_get to `fingerprint`, now if it is connected, or after its hello.
+    private func fetchClipboard(from fingerprint: String) {
+        if appState == .connected, connection.serverFingerprint == fingerprint {
+            connection.send(.clipboardGet())
+        } else {
+            pendingClipboardFetch = fingerprint
+        }
     }
 
     // MARK: - Discovery
@@ -300,6 +372,9 @@ final class TetherViewModel {
 
         switch phase {
         case .active:
+            #if os(iOS)
+            collectBackgroundFiles()
+            #endif
             manualDisconnect = false
             reconnectAttempts = 0
             startServer()
@@ -1075,6 +1150,13 @@ final class TetherViewModel {
             daemonSupportsClipboardImages = message.features?.contains("clipboard_image") ?? false
             daemonCameraPort = message.features?.contains("camera") == true ? message.port : nil
             peerKind = PeerKind(device: message.device)
+            // After the hello, so an image clipboard comes back as an image.
+            if let pending = pendingClipboardFetch {
+                pendingClipboardFetch = nil
+                if pending == connection.serverFingerprint {
+                    connection.send(.clipboardGet())
+                }
+            }
 
         case .fileStatus:
             if let transferId = message.transferId,
@@ -1245,8 +1327,7 @@ final class TetherViewModel {
                 throw CocoaError(.fileReadCorruptFile)
             }
 
-            let destination = try incomingFileURL(for: buffered.filename)
-            try buffered.data.write(to: destination, options: .atomic)
+            let destination = try ReceivedFiles.save(buffered.data, as: buffered.filename)
             buffered.sender.connection?.send(.fileStatus(transferId: transferId, success: true))
 
             if let idx = activeTransfers.firstIndex(where: { $0.id == transferId }) {
@@ -1265,36 +1346,6 @@ final class TetherViewModel {
             }
             errorMessage = "Failed to save incoming file: \(error.localizedDescription)"
         }
-    }
-
-    private func incomingFileURL(for filename: String) throws -> URL {
-        let fm = FileManager.default
-        #if os(macOS)
-        // Like tetherd's $XDG_DOWNLOAD_DIR. The sandbox grants Downloads read-write.
-        let incomingDir = try fm.url(for: .downloadsDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-        #else
-        let docs = try fm.url(
-            for: .documentDirectory,
-            in: .userDomainMask,
-            appropriateFor: nil,
-            create: true
-        )
-        let incomingDir = docs.appendingPathComponent("Received", isDirectory: true)
-        try fm.createDirectory(at: incomingDir, withIntermediateDirectories: true, attributes: nil)
-        #endif
-
-        let base = URL(fileURLWithPath: filename).deletingPathExtension().lastPathComponent
-        let ext = URL(fileURLWithPath: filename).pathExtension
-        var candidate = incomingDir.appendingPathComponent(filename)
-        var counter = 1
-
-        while fm.fileExists(atPath: candidate.path) {
-            let deduped = ext.isEmpty ? "\(base)(\(counter))" : "\(base)(\(counter)).\(ext)"
-            candidate = incomingDir.appendingPathComponent(deduped)
-            counter += 1
-        }
-
-        return candidate
     }
 }
 

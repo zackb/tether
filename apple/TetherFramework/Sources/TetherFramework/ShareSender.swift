@@ -156,7 +156,15 @@ public actor ShareSender {
     /// Bootstraps a fresh mTLS connection to a paired tetherd host.
     /// Shared by `send(_:to:)` and `sendFiles(_:to:onProgress:)` so multi-file
     /// shares only pay the connect/handshake cost once.
-    private static func connect(to requested: String?) async -> Result<TetherConnection, Error> {
+    ///
+    /// - Parameters:
+    ///   - fallback: Dialled when the stored endpoint fails, e.g. an address read over Bluetooth.
+    ///   - remember: Whether this becomes the extension's default target.
+    private static func connect(
+        to requested: String?,
+        fallback: NWEndpoint? = nil,
+        remember: Bool = true
+    ) async -> Result<TetherConnection, Error> {
         // 1. Initialize certificate manager (reads from shared Keychain + UserDefaults)
         let certManager = CertificateManager()
         certManager.initialize()
@@ -173,22 +181,46 @@ public actor ShareSender {
         }
 
         // 3. Resolve endpoint — prefer direct IP/Port bypass to avoid Local Network Privacy limits in the extension
-        let endpoint: NWEndpoint
+        var endpoints: [NWEndpoint] = []
         if let direct = store.endpoint(for: targetFingerprint),
            let port = NWEndpoint.Port(rawValue: direct.port) {
-            endpoint = NWEndpoint.hostPort(host: .init(direct.host), port: port)
+            endpoints.append(NWEndpoint.hostPort(host: .init(direct.host), port: port))
         } else if let serviceName = store.serviceName(for: targetFingerprint) {
-            endpoint = NWEndpoint.service(
+            endpoints.append(NWEndpoint.service(
                 name: serviceName,
                 type: serviceType,
                 domain: serviceDomain,
                 interface: nil
-            )
-        } else {
+            ))
+        }
+        if let fallback, !endpoints.contains(fallback) {
+            endpoints.append(fallback)
+        }
+        guard !endpoints.isEmpty else {
             return .failure(ShareSenderError.noKnownHost)
         }
 
-        // 4. Connect
+        var lastError: Error = ShareSenderError.noKnownHost
+        for endpoint in endpoints {
+            switch await dial(endpoint, identity: identity, expecting: targetFingerprint) {
+            case .success(let connection):
+                if remember {
+                    store.lastShareTarget = targetFingerprint
+                }
+                return .success(connection)
+            case .failure(let error):
+                lastError = error
+            }
+        }
+        return .failure(lastError)
+    }
+
+    // 4. Connect to one endpoint, and keep the connection only if `expected` answered.
+    private static func dial(
+        _ endpoint: NWEndpoint,
+        identity: SecIdentity,
+        expecting expected: String
+    ) async -> Result<TetherConnection, Error> {
         let connection = TetherConnection()
         do {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
@@ -225,12 +257,10 @@ public actor ShareSender {
         }
 
         // 5. A stale address can reach a different paired device; never send there.
-        guard connection.serverFingerprint == targetFingerprint else {
+        guard connection.serverFingerprint == expected else {
             connection.disconnect()
             return .failure(ShareSenderError.wrongHost)
         }
-
-        store.lastShareTarget = targetFingerprint
         return .success(connection)
     }
 
@@ -373,5 +403,106 @@ extension ShareSender {
     /// Drop the stored endpoint of an unpaired host.
     public static func forgetEndpoint(fingerprint: String) {
         HostEndpointStore().forget(fingerprint: fingerprint)
+    }
+}
+
+// MARK: - Background delivery
+
+/// A file the daemon had queued for this phone, saved by `receiveQueuedFiles`.
+public struct ReceivedFile: Sendable, Equatable {
+    public let filename: String
+    public let size: Int64
+    public let url: URL
+}
+
+extension ShareSender {
+    /// Connects to `fingerprint` after its doorbell rang, and saves the files its outbox held.
+    /// The daemon's hello says how many follow; this returns once they are in, the host hangs up,
+    /// or nothing arrives for `idleTimeout` seconds. Files the outbox sends go to `ReceivedFiles`.
+    ///
+    /// - Parameter fallback: Dialled if the stored endpoint fails, e.g. the address the doorbell's
+    ///   host advertised over Bluetooth.
+    public static func receiveQueuedFiles(
+        from fingerprint: String,
+        fallback: NWEndpoint? = nil,
+        idleTimeout: Double = 10
+    ) async -> Result<[ReceivedFile], Error> {
+        let connection: TetherConnection
+        switch await connect(to: fingerprint, fallback: fallback, remember: false) {
+        case .success(let conn):
+            connection = conn
+        case .failure(let error):
+            return .failure(error)
+        }
+        defer { connection.disconnect() }
+
+        let received: [ReceivedFile] = await withCheckedContinuation { continuation in
+            var resumed = false
+            var expected: Int? // known once the daemon's hello arrives
+            var handled = 0
+            var saved: [ReceivedFile] = []
+            var buffers: [String: (filename: String, size: Int64, data: Data)] = [:]
+            var lastActivity = Date()
+
+            let finish = {
+                guard !resumed else { return }
+                resumed = true
+                continuation.resume(returning: saved)
+            }
+
+            connection.onMessage = { message in
+                lastActivity = Date()
+                switch message.parsedCommand {
+                case .hello:
+                    expected = message.outbox ?? 0
+                case .fileStart:
+                    // Clipboard images and the like are for the foreground app.
+                    guard message.clipboard == nil, let id = message.transferId,
+                          let name = message.filename, let size = message.size else { return }
+                    buffers[id] = (name, size, Data())
+                case .fileChunk:
+                    guard let id = message.transferId, let chunk = message.data,
+                          let bytes = Data(base64Encoded: chunk) else { return }
+                    buffers[id]?.data.append(bytes)
+                case .fileEnd:
+                    guard let id = message.transferId, let buffer = buffers.removeValue(forKey: id) else { return }
+                    handled += 1
+                    if Int64(buffer.data.count) == buffer.size,
+                       let url = try? ReceivedFiles.save(buffer.data, as: buffer.filename) {
+                        saved.append(ReceivedFile(filename: url.lastPathComponent, size: buffer.size, url: url))
+                        connection.send(.fileStatus(transferId: id, success: true))
+                    } else {
+                        // Answer failures too, or the daemon waits on the transfer.
+                        connection.send(.fileStatus(transferId: id, success: false))
+                    }
+                default:
+                    return
+                }
+                if let expected, handled >= expected, buffers.isEmpty {
+                    finish()
+                }
+            }
+            connection.onStateChange = { state in
+                switch state {
+                case .disconnected, .failed:
+                    finish()
+                default:
+                    break
+                }
+            }
+
+            // No features: the daemon then sends no clipboard images this session.
+            connection.send(.hello(features: []))
+
+            Task {
+                while !resumed {
+                    try? await Task.sleep(for: .seconds(1))
+                    if Date().timeIntervalSince(lastActivity) > idleTimeout {
+                        finish()
+                    }
+                }
+            }
+        }
+        return .success(received)
     }
 }

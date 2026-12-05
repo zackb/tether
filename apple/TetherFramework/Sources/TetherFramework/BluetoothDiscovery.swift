@@ -27,10 +27,58 @@ public struct LanInfo: Decodable, Sendable, Equatable {
     }
 }
 
+// The doorbell's value: `{"v":1,"seq":N,"k":"clip"}`, or `{"v":1,"seq":N,"k":"file","to":"<fp prefix>"}`.
+// Only says something waits; the app fetches it over TLS. Contract in docs/PROTOCOL.md.
+public struct Ring: Decodable, Sendable, Equatable {
+    public enum Kind: Sendable, Equatable {
+        case clipboard
+        // Files wait for the phone whose fingerprint starts with the prefix.
+        case files(to: String)
+    }
+
+    public let seq: UInt64
+    public let kind: Kind
+
+    private enum CodingKeys: String, CodingKey { case v, seq, k, to }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        guard try c.decode(Int.self, forKey: .v) == 1 else {
+            throw DecodingError.dataCorruptedError(forKey: .v, in: c, debugDescription: "unsupported version")
+        }
+        seq = try c.decodeIfPresent(UInt64.self, forKey: .seq) ?? 0
+        switch try c.decode(String.self, forKey: .k) {
+        case "clip":
+            kind = .clipboard
+        case "file":
+            kind = .files(to: try c.decode(String.self, forKey: .to))
+        default:
+            throw DecodingError.dataCorruptedError(forKey: .k, in: c, debugDescription: "unknown kind")
+        }
+    }
+
+    // Unknown keys are ignored; a different `v` or an unknown kind decodes to nil.
+    public static func decode(_ data: Data) -> Ring? {
+        try? JSONDecoder().decode(Ring.self, from: data)
+    }
+
+    // Whether this ring is for the phone with `fingerprint`: clipboard rings are for everyone.
+    public func isFor(fingerprint: String) -> Bool {
+        switch kind {
+        case .clipboard:
+            return true
+        case .files(let to):
+            return !to.isEmpty && fingerprint.lowercased().hasPrefix(to.lowercased())
+        }
+    }
+}
+
 // Reads `LanInfo` from every bonded, connected `tetherd`. Use from the main thread.
 public final class BluetoothDiscovery: NSObject {
     public static let serviceUUID = CBUUID(string: "BA7A69F7-BF0F-4C09-8C73-CF4EE9AFB5B5")
     public static let characteristicUUID = CBUUID(string: "BA7A69F7-BF0F-4C09-8C73-CF4EE9AFB5B6")
+    // The doorbell: notifies when something waits for a suspended app.
+    public static let ringUUID = CBUUID(string: "BA7A69F7-BF0F-4C09-8C73-CF4EE9AFB5B7")
 
     // Whether a lookup can run without showing the permission prompt.
     public static var isAuthorized: Bool {
@@ -66,14 +114,17 @@ public final class BluetoothDiscovery: NSObject {
 
         let phone = Self.phoneAddresses()
         return infos.compactMap { info in
-            guard let best = Self.orderAddresses(info.addrs, phone: phone).first,
-                  let port = NWEndpoint.Port(rawValue: info.port) else { return nil }
-            return DiscoveredHost(
-                name: info.name,
-                endpoint: .hostPort(host: NWEndpoint.Host(best), port: port),
-                fingerprint: info.fp
-            )
+            Self.endpoint(for: info, phone: phone).map {
+                DiscoveredHost(name: info.name, endpoint: $0, fingerprint: info.fp)
+            }
         }
+    }
+
+    // The best address `info` offers to dial from this phone, if any.
+    public static func endpoint(for info: LanInfo, phone: [String] = phoneAddresses()) -> NWEndpoint? {
+        guard let best = orderAddresses(info.addrs, phone: phone).first,
+              let port = NWEndpoint.Port(rawValue: info.port) else { return nil }
+        return .hostPort(host: NWEndpoint.Host(best), port: port)
     }
 
     // Bare hosts from `addrs` ("ip/prefix"), those sharing a subnet with one of the phone's
@@ -160,7 +211,7 @@ public final class BluetoothDiscovery: NSObject {
     // MARK: - Private — Phone addresses
 
     // The phone's own up interfaces as "ip/prefix", without loopback or IPv6 link-local.
-    static func phoneAddresses() -> [String] {
+    public static func phoneAddresses() -> [String] {
         var head: UnsafeMutablePointer<ifaddrs>?
         guard getifaddrs(&head) == 0, let first = head else { return [] }
         defer { freeifaddrs(head) }

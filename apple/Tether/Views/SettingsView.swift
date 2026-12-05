@@ -207,6 +207,31 @@ struct SettingsView: View {
                     #endif
                 }
 
+                #if os(iOS)
+                Section {
+                    Toggle(isOn: Bindable(viewModel).backgroundDelivery) {
+                        HStack(spacing: 14) {
+                            Image(systemName: "bell.badge")
+                                .font(.title3)
+                                .foregroundStyle(.teal)
+                                .frame(width: 32)
+                                .accessibilityHidden(true)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Background Delivery")
+                                    .font(.body.weight(.medium))
+
+                                Text("Receive files and clipboard while closed")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                } footer: {
+                    Text("Your computer wakes Tether over Bluetooth. Files are saved to Received and you get a notification; a copy on the computer shows a notification you tap to copy. Needs Bluetooth and notifications, and stops if you swipe Tether away in the app switcher.")
+                }
+                #endif
+
                 // Appearance
                 Section {
                     Picker(selection: $appearance) {

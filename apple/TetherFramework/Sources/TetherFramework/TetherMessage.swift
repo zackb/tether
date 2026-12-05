@@ -75,6 +75,8 @@ public struct TetherMessage: Codable, Sendable {
     public var device: String?
     // The daemon's TCP port, sent with the camera feature.
     public var port: UInt16?
+    // How many queued files follow the daemon's hello, for a phone woken by the doorbell.
+    public var outbox: Int?
 
     // Pairing
     public var deviceName: String?
@@ -91,7 +93,7 @@ public struct TetherMessage: Codable, Sendable {
         case command, content, filename, size
         case transferId = "transfer_id"
         case chunkIndex = "chunk_index"
-        case data, clipboard, features, device, port
+        case data, clipboard, features, device, port, outbox
         case deviceName = "device_name"
         case otp, source
         case status, message
