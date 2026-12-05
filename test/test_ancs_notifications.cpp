@@ -337,6 +337,31 @@ TEST(AncsFetchOrder, EmptyAndSingleAreUnchanged) {
     EXPECT_EQ(fetch_order({event(EventId::Added, 4)}).size(), 1u);
 }
 
+TEST(AncsReplayBacklog, EveryWaitingEntryIsHandedOutOnce) {
+    ReplayBacklog backlog;
+    for (uint32_t uid = 0; uid < 200; ++uid)
+        backlog.add(event(EventId::Added, uid));
+
+    for (uint32_t uid = 200; uid-- > 0;) {
+        const auto next = backlog.take();
+        ASSERT_TRUE(next.has_value());
+        EXPECT_EQ(next->uid, uid);
+    }
+    EXPECT_TRUE(backlog.empty());
+    EXPECT_FALSE(backlog.take().has_value());
+}
+
+TEST(AncsReplayBacklog, DroppedAndRepeatedEntries) {
+    ReplayBacklog backlog;
+    backlog.add(event(EventId::Added, 1));
+    backlog.add(event(EventId::Added, 2));
+    backlog.add(event(EventId::Added, 2));
+    backlog.drop(1);
+
+    ASSERT_TRUE(backlog.take().has_value());
+    EXPECT_TRUE(backlog.empty());
+}
+
 TEST(AncsHeldPopups, ReleasedOnceReadyWithTheRealName) {
     HeldPopups held;
     held.hold(held_notification(1, "com.alibaba.iAliexpress"), 100);
