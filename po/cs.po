@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-05 17:48+0000\n"
+"POT-Creation-Date: 2026-12-05 11:30-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Czech\n"
@@ -2014,7 +2014,6 @@ msgstr "Vyhledávání Bluetooth už probíhá."
 msgid "Bluetooth scan finished."
 msgstr "Vyhledávání Bluetooth dokončeno."
 
-#. TRANSLATORS: {} is a file name.
 #: src/core/src/net.cpp
 #, c++-format
 msgid "{} was not delivered: the phone did not wake."

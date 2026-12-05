@@ -88,6 +88,8 @@ namespace tether::bluetooth::ancs {
 
         // The opening replay of each session. tick()'s thread only.
         ReplayBurst first_replay;
+        // Replayed entries the queue had no room for yet. tick()'s thread only.
+        ReplayBacklog backlog;
 
         bool write_control_point(const std::vector<uint8_t>& payload);
         void set_status(bool now_ready, const std::string& text);
@@ -100,6 +102,7 @@ namespace tether::bluetooth::ancs {
         bool link_alive() const;
         void drain(int64_t now);
         void handle_source_event(const SourceEvent& event, int64_t now);
+        void fetch(const SourceEvent& event);
         void handle_response(const Request& request, const Response& response, int64_t now);
         void emit(const std::vector<Notification>& notifications);
         std::string app_display_name(const std::string& app_id);
@@ -438,6 +441,7 @@ namespace tether::bluetooth::ancs {
             set_status(false, "Waiting for the iPhone's notification service.");
             sequencer->reset();
             in_progress.clear();
+            backlog.clear();
             emit(held_popups.release_all());
         } else {
             rebuild(link_gone ? "LE link gone" : "BlueZ cleared Notifying");
@@ -452,6 +456,7 @@ namespace tether::bluetooth::ancs {
         set_status(false, "Subscribing to the iPhone's notifications...");
         sequencer->reset();
         in_progress.clear();
+        backlog.clear();
         emit(held_popups.release_all());
         // Buffered packets carry the old session's UIDs.
         std::lock_guard<std::mutex> lock(inbox);
@@ -488,6 +493,7 @@ namespace tether::bluetooth::ancs {
         case Decision::Withdraw:
             // A fetch still queued or in flight must not bring it back.
             in_progress.erase(event.uid);
+            backlog.drop(event.uid);
             held_popups.drop(event.uid);
             if (on_withdraw)
                 on_withdraw(event.uid);
@@ -496,9 +502,15 @@ namespace tether::bluetooth::ancs {
             break;
         }
 
-        if (event.pre_existing() && sequencer->queued() >= MAX_QUEUED_REQUESTS / 2)
+        backlog.drop(event.uid);
+        if (event.pre_existing() && sequencer->queued() >= MAX_QUEUED_REQUESTS / 2) {
+            backlog.add(event);
             return;
+        }
+        fetch(event);
+    }
 
+    void AncsClientState::fetch(const SourceEvent& event) {
         std::vector<NotificationAttributeId> attributes{NotificationAttributeId::AppIdentifier,
                                                         NotificationAttributeId::Date};
         if (content_enabled) {
@@ -678,6 +690,7 @@ namespace tether::bluetooth::ancs {
         state_->next_verify = 0;
         state_->sequencer->reset();
         state_->in_progress.clear();
+        state_->backlog.clear();
         auto held = state_->held_popups.release_all();
         if (same_device)
             state_->emit(held);
@@ -778,8 +791,8 @@ namespace tether::bluetooth::ancs {
         for (const auto& packet : data)
             sequencer->on_data_source(packet.data(), packet.size(), now);
 
-        // A session starts with iOS replaying all of Notification Center, more than the queue holds: ask about the
-        // newest additions first.
+        // A session starts with iOS replaying all of Notification Center, more than the queue holds. What does not
+        // fit waits in `backlog`.
         std::vector<SourceEvent> events;
         events.reserve(source.size());
         for (const auto& packet : source) {
@@ -792,6 +805,13 @@ namespace tether::bluetooth::ancs {
         }
         for (const auto& event : fetch_order(std::move(events)))
             handle_source_event(event, now);
+
+        while (sequencer->queued() < MAX_QUEUED_REQUESTS / 2) {
+            const auto waiting = backlog.take();
+            if (!waiting)
+                break;
+            fetch(*waiting);
+        }
 
         sequencer->tick(now);
     }

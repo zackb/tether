@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-05 17:48+0000\n"
+"POT-Creation-Date: 2026-12-05 11:30-0800\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: German\n"
@@ -2065,7 +2065,6 @@ msgstr "Es läuft bereits ein Bluetooth-Suchlauf."
 msgid "Bluetooth scan finished."
 msgstr "Bluetooth-Suchlauf beendet."
 
-#. TRANSLATORS: {} is a file name.
 #: src/core/src/net.cpp
 #, c++-format
 msgid "{} was not delivered: the phone did not wake."
@@ -2688,8 +2687,10 @@ msgstr[1] "{0} von {1} Dateien gesendet."
 #, c++-format
 msgid "Queued {} file: it will arrive when the phone wakes."
 msgid_plural "Queued {} files: they will arrive when the phone wakes."
-msgstr[0] "{} Datei in der Warteschlange: Sie kommt an, sobald das Telefon aufwacht."
-msgstr[1] "{} Dateien in der Warteschlange: Sie kommen an, sobald das Telefon aufwacht."
+msgstr[0] ""
+"{} Datei in der Warteschlange: Sie kommt an, sobald das Telefon aufwacht."
+msgstr[1] ""
+"{} Dateien in der Warteschlange: Sie kommen an, sobald das Telefon aufwacht."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 #, c++-format

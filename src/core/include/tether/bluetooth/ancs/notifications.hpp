@@ -7,6 +7,7 @@
 #include <functional>
 #include <map>
 #include <nlohmann/json.hpp>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -69,6 +70,22 @@ namespace tether::bluetooth::ancs {
             int64_t deadline;
         };
         std::vector<Held> held_;
+    };
+
+    // Replayed notifications waiting for room in the request queue. A replay can be several times longer than the
+    // queue, and UIDs do not say which entries are recent, so every one has to be asked about eventually.
+    class ReplayBacklog {
+    public:
+        void add(const SourceEvent& event) { waiting_[event.uid] = event; }
+        // Forgets `uid` (removed on the phone, or being fetched already).
+        void drop(uint32_t uid) { waiting_.erase(uid); }
+        void clear() { waiting_.clear(); }
+        bool empty() const { return waiting_.empty(); }
+        // Removes and returns the waiting event with the highest UID.
+        std::optional<SourceEvent> take();
+
+    private:
+        std::map<uint32_t, SourceEvent> waiting_;
     };
 
     // The run of additions right after subscribing, whether or not an earlier session kept copies of them.
@@ -138,10 +155,9 @@ namespace tether::bluetooth::ancs {
     // connected call, where the negative action declines it or hangs up.
     bool clears_on_dismiss(const Notification& notification);
 
-    // The order to ask the phone about events that arrived together. A session starts with iOS replaying all of
-    // Notification Center, more entries than the client queues, so the ones fetched should be the newest. Within a
-    // session UIDs grow, so the newest additions are last in the replay: everything that is not an addition keeps
-    // its place at the front, then additions newest first.
+    // The order to ask the phone about events that arrived together: everything that is not an addition keeps its
+    // place at the front, then additions, highest UID first. That order is only a preference. UIDs do not follow
+    // delivery time in a replay, so nothing may be left out on the strength of it (see ReplayBacklog).
     std::vector<SourceEvent> fetch_order(std::vector<SourceEvent> events);
 
     // Icons to try for a notification, best first: its icon file, the app's own
