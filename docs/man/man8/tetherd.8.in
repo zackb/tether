@@ -51,6 +51,24 @@ applied; run \fBufw allow Tether\fR or
 \fBfirewall-cmd --permanent --add-service=tether\fR to use them. A source
 install writes each profile only if that tool's directory already exists;
 packages always carry both.
+.SH CAMERA
+The iPhone camera is published as a PipeWire camera from daemon start. It
+shows black until the phone streams and is renamed after the phone once it
+does, so apps can select it first.
+
+Apps that only use V4L2 can run under \fBpw-v4l2\fR(1), or get a regular
+\fB/dev/video\fR device from the \fBv4l2loopback\fR kernel module. tetherd
+writes to a loopback device only if its label is \fBTether Camera\fR. To set
+one up (the package is usually \fBv4l2loopback-dkms\fR):
+.PP
+.nf
+echo v4l2loopback | sudo tee /etc/modules-load.d/tether-camera.conf
+echo 'options v4l2loopback devices=1 card_label="Tether Camera" exclusive_caps=1' |
+    sudo tee /etc/modprobe.d/tether-camera.conf
+sudo modprobe v4l2loopback
+.fi
+.PP
+then restart tetherd.
 .SH FILES
 .TP
 \fB/etc/ufw/applications.d/tether\fR

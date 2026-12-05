@@ -12,7 +12,7 @@ target_link_libraries(tetherd PRIVATE tether PkgConfig::LIBNOTIFY PkgConfig::GIO
 
 if(TETHER_CAMERA)
     pkg_check_modules(CAMERA REQUIRED IMPORTED_TARGET libavcodec libavutil libpipewire-0.3)
-    target_sources(tetherd PRIVATE camera.cpp)
+    target_sources(tetherd PRIVATE camera.cpp camera_v4l2.cpp)
     target_compile_definitions(tetherd PRIVATE TETHER_CAMERA)
     target_link_libraries(tetherd PRIVATE PkgConfig::CAMERA)
 endif()

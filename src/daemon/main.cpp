@@ -156,10 +156,12 @@ int main(int argc, char** argv) {
 
     tether::TcpServer tcp_srv(loop, port);
 #ifdef TETHER_CAMERA
-    if (tether::camera_supported())
+    if (tether::camera_supported()) {
         tcp_srv.set_camera_handler(tether::start_camera_stream);
-    else
+        tether::start_camera_node();
+    } else {
         debug::log(WARN, "camera: this FFmpeg has no H.264 decoder; the phone camera is disabled");
+    }
 #endif
     tether::UnixServer unix_srv(loop, tcp_srv);
     if (!unix_srv.start()) {

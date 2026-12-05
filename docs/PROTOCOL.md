@@ -708,7 +708,9 @@ in the first place.
 ## 7. Camera (iPhone as a webcam)
 
 The phone streams its camera to the daemon, which publishes it as a PipeWire
-`Video/Source` node (`media.role` `Camera`) named after the phone. The stream uses its
+`Video/Source` node (`media.role` `Camera`). The node exists from daemon start, showing black,
+and is renamed after the phone when it streams. Frames are also written to a v4l2loopback
+device labelled `Tether Camera`, if one exists. The stream uses its
 own TLS connection, not the main session, so video never delays other messages.
 
 1. The phone opens a new connection to the daemon's address and the `port` from its

@@ -73,7 +73,7 @@ Use the iPhone as a webcam. Open the Camera tab in the iOS app and tap **Start S
 - **Chromium/Chrome:** enable `chrome://flags/#enable-webrtc-pipewire-camera`.
 - **Firefox:** set `media.webrtc.camera.allow-pipewire` to `true` in `about:config`.
 - **OBS:** add a *Video Capture Device (PipeWire)* source.
-- **Apps that only use V4L2** (such as native Zoom and Discord): try `pw-v4l2 <app>`.
+- **Apps that only use V4L2** (such as native Zoom and Discord): try `pw-v4l2 <app>`, or set up a webcam device as in `man tetherd`.
 
 ### OTP Handling
 Streamline two-factor authentication across your devices:
