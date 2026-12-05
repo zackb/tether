@@ -220,7 +220,8 @@ namespace tether::bluetooth::ancs {
     }
 
     bool should_show_desktop_popup(const Notification& notification) {
-        return !notification.pre_existing && notification.app_id != APP_ID_MESSAGES;
+        return !notification.pre_existing && notification.app_id != APP_ID_MESSAGES &&
+               notification.app_id != APP_ID_TETHER;
     }
 
     bool clears_on_dismiss(const Notification& notification) {

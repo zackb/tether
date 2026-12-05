@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-04 13:24-0800\n"
+"POT-Creation-Date: 2026-12-05 11:30-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Swedish\n"
@@ -2014,6 +2014,25 @@ msgid "Bluetooth scan finished."
 msgstr "Bluetooth-sökningen är klar."
 
 #: src/core/src/net.cpp
+#, c++-format
+msgid "{} was not delivered: the phone did not wake."
+msgstr "{} levererades inte: telefonen vaknade inte."
+
+#: src/core/src/net.cpp
+#, c++-format
+msgid "Sent {}"
+msgstr "Skickade {}"
+
+#: src/core/src/net.cpp
+#, c++-format
+msgid "Send failed: {}"
+msgstr "Sändningen misslyckades: {}"
+
+#: src/core/src/net.cpp
+msgid "unknown error"
+msgstr "okänt fel"
+
+#: src/core/src/net.cpp
 msgid "Another pairing attempt is already in progress."
 msgstr "Ett annat parkopplingsförsök pågår redan."
 
@@ -2052,18 +2071,14 @@ msgstr ""
 "> (i) – behörigheten kan behöva ges på nytt även när den ser påslagen ut."
 
 #: src/core/src/net.cpp
-#, c++-format
-msgid "Sent {}"
-msgstr "Skickade {}"
+msgid "the phone"
+msgstr "telefonen"
 
+#. TRANSLATORS: {0} is a file name, {1} a device name.
 #: src/core/src/net.cpp
 #, c++-format
-msgid "Send failed: {}"
-msgstr "Sändningen misslyckades: {}"
-
-#: src/core/src/net.cpp
-msgid "unknown error"
-msgstr "okänt fel"
+msgid "Queued {0}: it will arrive when {1} wakes."
+msgstr "{0} köad: den kommer fram när {1} vaknar."
 
 #: src/core/src/net.cpp src/gtk/devices_view.cpp src/gtk/messages_view.cpp
 #: src/tui/devices.cpp src/tui/messages.cpp
@@ -2606,6 +2621,14 @@ msgid "Sent {0} of {1} file."
 msgid_plural "Sent {0} of {1} files."
 msgstr[0] "Skickade {0} av {1} fil."
 msgstr[1] "Skickade {0} av {1} filer."
+
+#. TRANSLATORS: {} is how many files wait for the phone to wake.
+#: src/gtk/devices_view.cpp
+#, c++-format
+msgid "Queued {} file: it will arrive when the phone wakes."
+msgid_plural "Queued {} files: they will arrive when the phone wakes."
+msgstr[0] "{} fil köad: den kommer fram när telefonen vaknar."
+msgstr[1] "{} filer köade: de kommer fram när telefonen vaknar."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 #, c++-format

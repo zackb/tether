@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-04 13:24-0800\n"
+"POT-Creation-Date: 2026-12-05 11:30-0800\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Spanish\n"
@@ -2044,6 +2044,25 @@ msgid "Bluetooth scan finished."
 msgstr "Búsqueda Bluetooth finalizada."
 
 #: src/core/src/net.cpp
+#, c++-format
+msgid "{} was not delivered: the phone did not wake."
+msgstr "{} no se entregó: el teléfono no se activó."
+
+#: src/core/src/net.cpp
+#, c++-format
+msgid "Sent {}"
+msgstr "{} enviado"
+
+#: src/core/src/net.cpp
+#, c++-format
+msgid "Send failed: {}"
+msgstr "Error al enviar: {}"
+
+#: src/core/src/net.cpp
+msgid "unknown error"
+msgstr "error desconocido"
+
+#: src/core/src/net.cpp
 msgid "Another pairing attempt is already in progress."
 msgstr "Ya hay otro intento de emparejamiento en curso."
 
@@ -2084,18 +2103,14 @@ msgstr ""
 "activado."
 
 #: src/core/src/net.cpp
-#, c++-format
-msgid "Sent {}"
-msgstr "{} enviado"
+msgid "the phone"
+msgstr "el teléfono"
 
+#. TRANSLATORS: {0} is a file name, {1} a device name.
 #: src/core/src/net.cpp
 #, c++-format
-msgid "Send failed: {}"
-msgstr "Error al enviar: {}"
-
-#: src/core/src/net.cpp
-msgid "unknown error"
-msgstr "error desconocido"
+msgid "Queued {0}: it will arrive when {1} wakes."
+msgstr "{0} en cola: llegará cuando {1} se active."
 
 #: src/core/src/net.cpp src/gtk/devices_view.cpp src/gtk/messages_view.cpp
 #: src/tui/devices.cpp src/tui/messages.cpp
@@ -2645,6 +2660,14 @@ msgid "Sent {0} of {1} file."
 msgid_plural "Sent {0} of {1} files."
 msgstr[0] "Enviado {0} de {1} archivo."
 msgstr[1] "Enviados {0} de {1} archivos."
+
+#. TRANSLATORS: {} is how many files wait for the phone to wake.
+#: src/gtk/devices_view.cpp
+#, c++-format
+msgid "Queued {} file: it will arrive when the phone wakes."
+msgid_plural "Queued {} files: they will arrive when the phone wakes."
+msgstr[0] "{} archivo en cola: llegará cuando el teléfono se active."
+msgstr[1] "{} archivos en cola: llegarán cuando el teléfono se active."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 #, c++-format

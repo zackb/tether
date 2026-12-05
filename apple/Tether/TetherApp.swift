@@ -10,6 +10,9 @@ import TetherFramework
 
 @main
 struct TetherApp: App {
+    #if os(iOS)
+    @UIApplicationDelegateAdaptor(TetherAppDelegate.self) private var appDelegate
+    #endif
     @State private var viewModel = TetherViewModel()
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppearancePreference.storageKey, store: AppearancePreference.sharedDefaults)

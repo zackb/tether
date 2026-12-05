@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-04 13:24-0800\n"
+"POT-Creation-Date: 2026-12-05 11:30-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Czech\n"
@@ -2015,6 +2015,25 @@ msgid "Bluetooth scan finished."
 msgstr "Vyhledávání Bluetooth dokončeno."
 
 #: src/core/src/net.cpp
+#, c++-format
+msgid "{} was not delivered: the phone did not wake."
+msgstr "{} nebyl doručen: telefon se neprobudil."
+
+#: src/core/src/net.cpp
+#, c++-format
+msgid "Sent {}"
+msgstr "Odesláno {}"
+
+#: src/core/src/net.cpp
+#, c++-format
+msgid "Send failed: {}"
+msgstr "Odeslání selhalo: {}"
+
+#: src/core/src/net.cpp
+msgid "unknown error"
+msgstr "neznámá chyba"
+
+#: src/core/src/net.cpp
 msgid "Another pairing attempt is already in progress."
 msgstr "Už probíhá jiný pokus o párování."
 
@@ -2053,18 +2072,14 @@ msgstr ""
 "oprávnění může být nutné udělit znovu, i když vypadá zapnuté."
 
 #: src/core/src/net.cpp
-#, c++-format
-msgid "Sent {}"
-msgstr "Odesláno {}"
+msgid "the phone"
+msgstr "telefon"
 
+#. TRANSLATORS: {0} is a file name, {1} a device name.
 #: src/core/src/net.cpp
 #, c++-format
-msgid "Send failed: {}"
-msgstr "Odeslání selhalo: {}"
-
-#: src/core/src/net.cpp
-msgid "unknown error"
-msgstr "neznámá chyba"
+msgid "Queued {0}: it will arrive when {1} wakes."
+msgstr "{0} ve frontě: dorazí, až se {1} probudí."
 
 #: src/core/src/net.cpp src/gtk/devices_view.cpp src/gtk/messages_view.cpp
 #: src/tui/devices.cpp src/tui/messages.cpp
@@ -2608,6 +2623,15 @@ msgid_plural "Sent {0} of {1} files."
 msgstr[0] "Odeslán {0} z {1} souboru."
 msgstr[1] "Odeslány {0} z {1} souborů."
 msgstr[2] "Odesláno {0} z {1} souborů."
+
+#. TRANSLATORS: {} is how many files wait for the phone to wake.
+#: src/gtk/devices_view.cpp
+#, c++-format
+msgid "Queued {} file: it will arrive when the phone wakes."
+msgid_plural "Queued {} files: they will arrive when the phone wakes."
+msgstr[0] "{} soubor ve frontě: dorazí, až se telefon probudí."
+msgstr[1] "{} soubory ve frontě: dorazí, až se telefon probudí."
+msgstr[2] "{} souborů ve frontě: dorazí, až se telefon probudí."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 #, c++-format

@@ -137,6 +137,33 @@ final class TetherViewModel {
         }
     }
 
+    #if os(iOS)
+    // Wake over Bluetooth to receive files and offer the computer's clipboard. Opt-in.
+    var backgroundDelivery: Bool = BackgroundDelivery.isEnabled {
+        didSet {
+            guard backgroundDelivery != oldValue else { return }
+            BackgroundDelivery.shared.setEnabled(backgroundDelivery)
+            if backgroundDelivery { dismissBackgroundDeliveryNudge() }
+        }
+    }
+
+    private(set) var backgroundDeliveryNudgeDismissed =
+        UserDefaults.standard.bool(forKey: BackgroundDelivery.nudgeDismissedKey)
+
+    // Offered once a computer is connected, until turned on or dismissed.
+    var showBackgroundDeliveryNudge: Bool {
+        !backgroundDelivery && !backgroundDeliveryNudgeDismissed && appState == .connected && peerKind == .desktop
+    }
+
+    func dismissBackgroundDeliveryNudge() {
+        backgroundDeliveryNudgeDismissed = true
+        UserDefaults.standard.set(true, forKey: BackgroundDelivery.nudgeDismissedKey)
+    }
+    #endif
+
+    // A "tap to copy" notification for this host was tapped: fetch its clipboard once connected.
+    private var pendingClipboardFetch: String?
+
     // Overall connection state.
     private(set) var appState: AppConnectionState = .disconnected {
         // The Camera tab only offers Stop while connected.
@@ -269,12 +296,57 @@ final class TetherViewModel {
         
         setupConnectionHandlers()
         setupServerHandlers()
+        #if os(iOS)
+        setupBackgroundDelivery()
+        #endif
         startDiscovery()
         startServer()
         scheduleAutoReconnectAttempt()
         #if os(macOS)
         watchPasteboard()
         #endif
+    }
+
+    #if os(iOS)
+    private func setupBackgroundDelivery() {
+        let delivery = BackgroundDelivery.shared
+        delivery.isConnectedInForeground = { [weak self] fingerprint in
+            guard let self else { return false }
+            return self.appState == .connected && self.connection.serverFingerprint == fingerprint
+        }
+        delivery.onFilesTap = { [weak self] in
+            self?.selectedTab = .files
+        }
+        delivery.onClipboardTap = { [weak self] fingerprint in
+            self?.fetchClipboard(from: fingerprint)
+        }
+        collectBackgroundFiles()
+    }
+
+    // Files the doorbell fetched while the app was suspended, for the Files tab.
+    private func collectBackgroundFiles() {
+        for record in ReceivedFiles.takeBackground() {
+            var transfer = FileTransfer(
+                id: UUID().uuidString,
+                filename: record.filename,
+                totalSize: record.size,
+                direction: .incoming,
+                bytesTransferred: record.size,
+                isComplete: true
+            )
+            transfer.savedURL = record.url
+            completedTransfers.insert(transfer, at: 0)
+        }
+    }
+    #endif
+
+    // One clipboard_get to `fingerprint`, now if it is connected, or after its hello.
+    private func fetchClipboard(from fingerprint: String) {
+        if appState == .connected, connection.serverFingerprint == fingerprint {
+            connection.send(.clipboardGet())
+        } else {
+            pendingClipboardFetch = fingerprint
+        }
     }
 
     // MARK: - Discovery
@@ -300,6 +372,9 @@ final class TetherViewModel {
 
         switch phase {
         case .active:
+            #if os(iOS)
+            collectBackgroundFiles()
+            #endif
             manualDisconnect = false
             reconnectAttempts = 0
             startServer()
@@ -989,6 +1064,21 @@ final class TetherViewModel {
         connectedDeviceName = nil
     }
 
+    // Adds a peer's clipboard text or image to the history, unless it repeats the newest entry.
+    // A doorbell tap can deliver the same copy twice: the "updated" push the app received
+    // after a background wake, then the "content" answering the tap's request.
+    private func recordRemoteClipboard(_ content: String, image: Data? = nil, from sender: Sender) {
+        if let newest = clipboardHistory.first, newest.image == image, image != nil || newest.content == content {
+            return
+        }
+        let entry = ClipboardEntry(
+            content: content, timestamp: Date(), source: .remote(sender.name), image: image, peer: sender.kind)
+        clipboardHistory.insert(entry, at: 0)
+        if clipboardHistory.count > 50 {
+            clipboardHistory = Array(clipboardHistory.prefix(50))
+        }
+    }
+
     // `from` is nil for the main connection. Side sessions were checked as paired on accept.
     private func handleMessage(_ message: TetherMessage, from side: Sender? = nil) {
         // An unpinned peer may only speak the pairing half of the protocol, and only
@@ -1002,14 +1092,10 @@ final class TetherViewModel {
         switch message.parsedCommand {
         // clipboard_set comes from another Tether app (a Mac or iPhone) pushing its clipboard.
         case .clipboardUpdated, .clipboardSet:
-            if let content = message.content {
+            if let content = message.content, !content.isEmpty {
                 noteSynced(text: content)
-                let entry = ClipboardEntry(content: content, timestamp: Date(), source: .remote(sender.name), peer: sender.kind)
-                clipboardHistory.insert(entry, at: 0)
-                if clipboardHistory.count > 50 {
-                    clipboardHistory = Array(clipboardHistory.prefix(50))
-                }
-                
+                recordRemoteClipboard(content, from: sender)
+
                 if autoSyncClipboard || sender.isShare {
                     Task { @MainActor in
                         copyToLocalClipboard(content)
@@ -1021,9 +1107,8 @@ final class TetherViewModel {
             // Empty when the peer's clipboard is empty or holds a password-manager secret.
             if let content = message.content, !content.isEmpty {
                 noteSynced(text: content)
-                let entry = ClipboardEntry(content: content, timestamp: Date(), source: .remote(sender.name), peer: sender.kind)
-                clipboardHistory.insert(entry, at: 0)
-                
+                recordRemoteClipboard(content, from: sender)
+
                 // Manual requests ALWAYS write to the pasteboard
                 Task { @MainActor in
                     copyToLocalClipboard(content)
@@ -1075,6 +1160,13 @@ final class TetherViewModel {
             daemonSupportsClipboardImages = message.features?.contains("clipboard_image") ?? false
             daemonCameraPort = message.features?.contains("camera") == true ? message.port : nil
             peerKind = PeerKind(device: message.device)
+            // After the hello, so an image clipboard comes back as an image.
+            if let pending = pendingClipboardFetch {
+                pendingClipboardFetch = nil
+                if pending == connection.serverFingerprint {
+                    connection.send(.clipboardGet())
+                }
+            }
 
         case .fileStatus:
             if let transferId = message.transferId,
@@ -1226,11 +1318,7 @@ final class TetherViewModel {
             buffered.sender.connection?.send(.fileStatus(transferId: transferId, success: true))
             noteSynced(image: buffered.data)
             let size = ByteCountFormatter.string(fromByteCount: buffered.expectedSize, countStyle: .file)
-            let entry = ClipboardEntry(content: "Image, \(size)", timestamp: Date(), source: .remote(buffered.sender.name), image: buffered.data, peer: buffered.sender.kind)
-            clipboardHistory.insert(entry, at: 0)
-            if clipboardHistory.count > 50 {
-                clipboardHistory = Array(clipboardHistory.prefix(50))
-            }
+            recordRemoteClipboard("Image, \(size)", image: buffered.data, from: buffered.sender)
             // "content" answers a manual request, so it always writes, like clipboard_content.
             if kind == "content" || autoSyncClipboard || buffered.sender.isShare {
                 Task { @MainActor in
@@ -1245,8 +1333,7 @@ final class TetherViewModel {
                 throw CocoaError(.fileReadCorruptFile)
             }
 
-            let destination = try incomingFileURL(for: buffered.filename)
-            try buffered.data.write(to: destination, options: .atomic)
+            let destination = try ReceivedFiles.save(buffered.data, as: buffered.filename)
             buffered.sender.connection?.send(.fileStatus(transferId: transferId, success: true))
 
             if let idx = activeTransfers.firstIndex(where: { $0.id == transferId }) {
@@ -1265,36 +1352,6 @@ final class TetherViewModel {
             }
             errorMessage = "Failed to save incoming file: \(error.localizedDescription)"
         }
-    }
-
-    private func incomingFileURL(for filename: String) throws -> URL {
-        let fm = FileManager.default
-        #if os(macOS)
-        // Like tetherd's $XDG_DOWNLOAD_DIR. The sandbox grants Downloads read-write.
-        let incomingDir = try fm.url(for: .downloadsDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-        #else
-        let docs = try fm.url(
-            for: .documentDirectory,
-            in: .userDomainMask,
-            appropriateFor: nil,
-            create: true
-        )
-        let incomingDir = docs.appendingPathComponent("Received", isDirectory: true)
-        try fm.createDirectory(at: incomingDir, withIntermediateDirectories: true, attributes: nil)
-        #endif
-
-        let base = URL(fileURLWithPath: filename).deletingPathExtension().lastPathComponent
-        let ext = URL(fileURLWithPath: filename).pathExtension
-        var candidate = incomingDir.appendingPathComponent(filename)
-        var counter = 1
-
-        while fm.fileExists(atPath: candidate.path) {
-            let deduped = ext.isEmpty ? "\(base)(\(counter))" : "\(base)(\(counter)).\(ext)"
-            candidate = incomingDir.appendingPathComponent(deduped)
-            counter += 1
-        }
-
-        return candidate
     }
 }
 

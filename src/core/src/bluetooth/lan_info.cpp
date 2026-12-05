@@ -4,6 +4,7 @@
 #include "tether/net_trust.hpp"
 
 #include <arpa/inet.h>
+#include <atomic>
 #include <bit>
 #include <functional>
 #include <gio/gio.h>
@@ -68,19 +69,35 @@ namespace tether::bluetooth {
         }
     }
 
+    std::string encode_ring(uint64_t seq, const std::string& kind, const std::string& to) {
+        nlohmann::json doc = {{"v", 1}, {"seq", seq}, {"k", kind}};
+        if (!to.empty())
+            doc["to"] = to.substr(0, RING_TO_CHARS);
+        return doc.dump();
+    }
+
     struct LanInfoState {
         GDBusConnection* conn = nullptr;
         // Runs on the monitor's thread after each read.
         std::function<void()> on_read;
+        // Runs on the monitor's thread when the doorbell gains or loses its subscriber.
+        std::function<void(bool)> on_ring_subscribed;
         std::string name;
         uint16_t port = 0;
         std::string fingerprint;
 
         guint root_id = 0;
         guint char_id = 0;
+        guint ring_id = 0;
         guint watch_id = 0;
         guint added_id = 0;
         GCancellable* cancellable = nullptr;
+
+        // Doorbell. BlueZ calls StartNotify on the first subscriber and StopNotify after the last,
+        // so this is a flag, not a count. Written on the monitor's thread, read from any.
+        std::atomic<bool> ring_subscribed{false};
+        std::string ring_value; // last value rung, returned to plain reads
+        uint64_t ring_seq = 0;
 
         bool bluez_up = false;
         std::string wanted;        // adapter the daemon asked for
@@ -94,6 +111,7 @@ namespace tether::bluetooth {
         constexpr const char* APP_PATH = "/org/tether/lan";
         constexpr const char* SERVICE_PATH = "/org/tether/lan/service0";
         constexpr const char* CHAR_PATH = "/org/tether/lan/service0/char0";
+        constexpr const char* RING_PATH = "/org/tether/lan/service0/char1";
 
         // iOS caches the host's GATT handles and reads the cached one without rediscovering.
         // Auto-allocated handles shift with registration order (PipeWire's LE Audio and MIDI
@@ -113,6 +131,8 @@ namespace tether::bluetooth {
       <arg type='a{sv}' direction='in'/>
       <arg type='ay' direction='out'/>
     </method>
+    <method name='StartNotify'/>
+    <method name='StopNotify'/>
   </interface>
 </node>)XML";
 
@@ -149,12 +169,23 @@ namespace tether::bluetooth {
                                   CHAR_PATH,
                                   interfaces("org.bluez.GattCharacteristic1", g_variant_builder_end(&props)));
 
+            // The doorbell sits after LAN info, so the LAN info value keeps SERVICE_HANDLE + 2.
+            const gchar* ring_flags[] = {"encrypt-read", "notify"};
+            g_variant_builder_init(&props, G_VARIANT_TYPE("a{sv}"));
+            g_variant_builder_add(&props, "{sv}", "UUID", g_variant_new_string(UUID_TETHER_RING));
+            g_variant_builder_add(&props, "{sv}", "Service", g_variant_new_object_path(SERVICE_PATH));
+            g_variant_builder_add(&props, "{sv}", "Flags", g_variant_new_strv(ring_flags, 2));
+            g_variant_builder_add(&objects,
+                                  "{o@a{sa{sv}}}",
+                                  RING_PATH,
+                                  interfaces("org.bluez.GattCharacteristic1", g_variant_builder_end(&props)));
+
             return g_variant_new("(@a{oa{sa{sv}}})", g_variant_builder_end(&objects));
         }
 
         void handle_method(GDBusConnection*,
                            const gchar*,
-                           const gchar*,
+                           const gchar* object_path,
                            const gchar*,
                            const gchar* method,
                            GVariant* parameters,
@@ -165,13 +196,28 @@ namespace tether::bluetooth {
                 return;
             }
 
-            const auto* state = static_cast<LanInfoState*>(user_data);
+            auto* state = static_cast<LanInfoState*>(user_data);
+            if (g_strcmp0(method, "StartNotify") == 0 || g_strcmp0(method, "StopNotify") == 0) {
+                if (g_strcmp0(object_path, RING_PATH) == 0) {
+                    const bool subscribed = g_strcmp0(method, "StartNotify") == 0;
+                    state->ring_subscribed = subscribed;
+                    debug::log(INFO, "bluetooth: doorbell {}", subscribed ? "subscribed" : "unsubscribed");
+                    if (state->on_ring_subscribed)
+                        state->on_ring_subscribed(subscribed);
+                }
+                g_dbus_method_invocation_return_value(invocation, nullptr);
+                return;
+            }
+
             GVariant* options = g_variant_get_child_value(parameters, 0);
             guint16 offset = 0;
             g_variant_lookup(options, "offset", "q", &offset);
             g_variant_unref(options);
 
-            const std::string value = encode_lan_info(state->name, state->port, state->fingerprint, lan_addresses());
+            const bool ring = g_strcmp0(object_path, RING_PATH) == 0;
+            const std::string value =
+                ring ? state->ring_value
+                     : encode_lan_info(state->name, state->port, state->fingerprint, lan_addresses());
             if (offset > value.size()) {
                 g_dbus_method_invocation_return_dbus_error(invocation, "org.bluez.Error.InvalidOffset", "");
                 return;
@@ -179,7 +225,7 @@ namespace tether::bluetooth {
             GVariant* bytes = g_variant_new_fixed_array(
                 G_VARIANT_TYPE_BYTE, value.data() + offset, value.size() - offset, sizeof(guint8));
             g_dbus_method_invocation_return_value(invocation, g_variant_new_tuple(&bytes, 1));
-            if (state->on_read)
+            if (!ring && state->on_read)
                 state->on_read();
         }
 
@@ -228,11 +274,21 @@ namespace tether::bluetooth {
                                    state);
         }
 
+        // A (re)registered app has no subscribers so we dont get StopNotify.
+        void drop_ring_subscription(LanInfoState* state) {
+            if (!state->ring_subscribed.exchange(false))
+                return;
+            debug::log(INFO, "bluetooth: doorbell unsubscribed");
+            if (state->on_ring_subscribed)
+                state->on_ring_subscribed(false);
+        }
+
         // Monitor thread only. Calls are async because BlueZ answers RegisterApplication
         // only after calling GetManagedObjects back on this same thread.
         void reconcile(LanInfoState* state) {
             if (!state->bluez_up || state->registered_on == state->wanted)
                 return;
+            drop_ring_subscription(state);
             if (!state->registered_on.empty())
                 call_manager(
                     state, state->registered_on, "UnregisterApplication", g_variant_new("(o)", APP_PATH), nullptr);
@@ -281,12 +337,17 @@ namespace tether::bluetooth {
             auto* state = static_cast<LanInfoState*>(user_data);
             state->bluez_up = false;
             state->registered_on.clear();
+            drop_ring_subscription(state);
         }
 
     } // namespace
 
     void LanInfoService::set_read_handler(std::function<void()> handler) {
         monitor_.invoke_sync([state = state_.get(), &handler] { state->on_read = std::move(handler); });
+    }
+
+    void LanInfoService::set_ring_subscription_handler(std::function<void(bool)> handler) {
+        monitor_.invoke_sync([state = state_.get(), &handler] { state->on_ring_subscribed = std::move(handler); });
     }
 
     LanInfoService::LanInfoService(BluezMonitor& monitor, std::string name, uint16_t port, std::string fingerprint)
@@ -309,8 +370,10 @@ namespace tether::bluetooth {
             g_clear_error(&error);
             state->char_id = g_dbus_connection_register_object(
                 state->conn, CHAR_PATH, info->interfaces[1], &LAN_VTABLE, state, nullptr, &error);
+            state->ring_id = g_dbus_connection_register_object(
+                state->conn, RING_PATH, info->interfaces[1], &LAN_VTABLE, state, nullptr, &error);
             g_dbus_node_info_unref(info);
-            if (state->root_id == 0 || state->char_id == 0) {
+            if (state->root_id == 0 || state->char_id == 0 || state->ring_id == 0) {
                 debug::log(ERR, "bluetooth: cannot export LAN info service: {}", error ? error->message : "unknown");
                 g_clear_error(&error);
                 return;
@@ -363,6 +426,8 @@ namespace tether::bluetooth {
                     g_variant_unref(reply);
             }
 
+            if (state->ring_id != 0)
+                g_dbus_connection_unregister_object(state->conn, state->ring_id);
             if (state->char_id != 0)
                 g_dbus_connection_unregister_object(state->conn, state->char_id);
             if (state->root_id != 0)
@@ -380,6 +445,37 @@ namespace tether::bluetooth {
                 return;
             state->wanted = adapter_path;
             reconcile(state);
+        });
+    }
+
+    bool LanInfoService::ring_subscribed() const { return state_->ring_subscribed; }
+
+    void LanInfoService::ring(const std::string& kind, const std::string& to) {
+        monitor_.invoke_sync([state = state_.get(), &kind, &to] {
+            // seq only lets the phone log and collapse rings; it restarts with the daemon.
+            state->ring_value = encode_ring(++state->ring_seq, kind, to);
+            if (!state->ring_subscribed || state->conn == nullptr || state->ring_id == 0)
+                return;
+
+            // BlueZ turns a Value change on the characteristic into a notification to every subscribed phone.
+            const std::string& value = state->ring_value;
+            GVariantBuilder changed;
+            g_variant_builder_init(&changed, G_VARIANT_TYPE("a{sv}"));
+            GVariant* bytes = g_variant_new_fixed_array(G_VARIANT_TYPE_BYTE, value.data(), value.size(), 1);
+            g_variant_builder_add(&changed, "{sv}", "Value", bytes);
+            GError* error = nullptr;
+            g_dbus_connection_emit_signal(
+                state->conn,
+                nullptr,
+                RING_PATH,
+                "org.freedesktop.DBus.Properties",
+                "PropertiesChanged",
+                g_variant_new("(sa{sv}as)", "org.bluez.GattCharacteristic1", &changed, nullptr),
+                &error);
+            if (error) {
+                debug::log(WARN, "bluetooth: doorbell notification failed: {}", error->message);
+                g_clear_error(&error);
+            }
         });
     }
 

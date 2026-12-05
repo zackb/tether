@@ -3,6 +3,7 @@ add_library(tether STATIC
     src/i18n.cpp
     src/event_loop.cpp
     src/net.cpp
+    src/outbox.cpp
     src/base64.cpp
     src/app_icons.cpp
     src/paths.cpp

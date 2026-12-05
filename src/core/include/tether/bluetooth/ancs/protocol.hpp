@@ -17,6 +17,8 @@ namespace tether::bluetooth::ancs {
     // copies of them must never produce a second desktop popup.
     inline constexpr const char* APP_ID_MESSAGES = "com.apple.MobileSMS";
 
+    inline constexpr const char* APP_ID_TETHER = "net.jeedup.Tether";
+
     enum class EventId : uint8_t { Added = 0, Modified = 1, Removed = 2 };
 
     enum EventFlags : uint8_t {

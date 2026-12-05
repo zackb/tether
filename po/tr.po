@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-04 13:24-0800\n"
+"POT-Creation-Date: 2026-12-05 11:30-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Turkish\n"
@@ -2014,6 +2014,25 @@ msgid "Bluetooth scan finished."
 msgstr "Bluetooth taraması bitti."
 
 #: src/core/src/net.cpp
+#, c++-format
+msgid "{} was not delivered: the phone did not wake."
+msgstr "{} teslim edilmedi: telefon uyanmadı."
+
+#: src/core/src/net.cpp
+#, c++-format
+msgid "Sent {}"
+msgstr "{} gönderildi"
+
+#: src/core/src/net.cpp
+#, c++-format
+msgid "Send failed: {}"
+msgstr "Gönderme başarısız: {}"
+
+#: src/core/src/net.cpp
+msgid "unknown error"
+msgstr "bilinmeyen hata"
+
+#: src/core/src/net.cpp
 msgid "Another pairing attempt is already in progress."
 msgstr "Başka bir eşleşme denemesi zaten sürüyor."
 
@@ -2052,18 +2071,14 @@ msgstr ""
 "etkin görünse bile izin yeniden verilmesi gerekebilir."
 
 #: src/core/src/net.cpp
-#, c++-format
-msgid "Sent {}"
-msgstr "{} gönderildi"
+msgid "the phone"
+msgstr "telefon"
 
+#. TRANSLATORS: {0} is a file name, {1} a device name.
 #: src/core/src/net.cpp
 #, c++-format
-msgid "Send failed: {}"
-msgstr "Gönderme başarısız: {}"
-
-#: src/core/src/net.cpp
-msgid "unknown error"
-msgstr "bilinmeyen hata"
+msgid "Queued {0}: it will arrive when {1} wakes."
+msgstr "{0} sıraya alındı: {1} uyandığında ulaşacak."
 
 #: src/core/src/net.cpp src/gtk/devices_view.cpp src/gtk/messages_view.cpp
 #: src/tui/devices.cpp src/tui/messages.cpp
@@ -2601,6 +2616,14 @@ msgid "Sent {0} of {1} file."
 msgid_plural "Sent {0} of {1} files."
 msgstr[0] "{1} dosyadan {0} tanesi gönderildi."
 msgstr[1] "{1} dosyadan {0} tanesi gönderildi."
+
+#. TRANSLATORS: {} is how many files wait for the phone to wake.
+#: src/gtk/devices_view.cpp
+#, c++-format
+msgid "Queued {} file: it will arrive when the phone wakes."
+msgid_plural "Queued {} files: they will arrive when the phone wakes."
+msgstr[0] "{} dosya sıraya alındı: telefon uyandığında ulaşacak."
+msgstr[1] "{} dosya sıraya alındı: telefon uyandığında ulaşacaklar."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 #, c++-format

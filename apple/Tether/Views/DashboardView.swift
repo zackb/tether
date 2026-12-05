@@ -30,6 +30,12 @@ struct DashboardView: View {
                         quickActions
                     }
 
+                    #if os(iOS)
+                    if viewModel.showBackgroundDeliveryNudge {
+                        backgroundDeliveryNudge
+                    }
+                    #endif
+
                     // Discovered Hosts (when not connected)
                     if viewModel.appState != .connected {
                         discoveredHostsSection
@@ -174,6 +180,43 @@ struct DashboardView: View {
             }
         }
     }
+
+    #if os(iOS)
+    private var backgroundDeliveryNudge: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "bell.badge")
+                    .font(.title3)
+                    .foregroundStyle(.teal)
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Receive while Tether is closed")
+                        .font(.subheadline.weight(.semibold))
+                    Text("Get files and clipboard from your computer, even when closed.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            HStack {
+                Button("Not Now") {
+                    viewModel.dismissBackgroundDeliveryNudge()
+                }
+                .buttonStyle(.bordered)
+
+                Button("Turn On") {
+                    viewModel.backgroundDelivery = true
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.teal)
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .padding()
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+    }
+    #endif
 
     private func actionButton(
         title: LocalizedStringKey,

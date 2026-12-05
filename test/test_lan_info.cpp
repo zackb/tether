@@ -44,3 +44,24 @@ TEST(LanInfoTest, HostAddressesSkipLoopbackAndLinkLocal) {
         seen_v6 = seen_v6 || v6;
     }
 }
+
+TEST(RingTest, EncodesClipboardRing) {
+    const auto doc = nlohmann::json::parse(tether::bluetooth::encode_ring(7, tether::bluetooth::RING_CLIPBOARD));
+    EXPECT_EQ(doc["v"], 1);
+    EXPECT_EQ(doc["seq"], 7);
+    EXPECT_EQ(doc["k"], "clip");
+    EXPECT_FALSE(doc.contains("to"));
+}
+
+TEST(RingTest, FileRingCarriesAFingerprintPrefix) {
+    const std::string fp(64, 'a');
+    const auto doc = nlohmann::json::parse(tether::bluetooth::encode_ring(1, tether::bluetooth::RING_FILE, fp));
+    EXPECT_EQ(doc["k"], "file");
+    EXPECT_EQ(doc["to"], fp.substr(0, tether::bluetooth::RING_TO_CHARS));
+}
+
+TEST(RingTest, FitsOneNotification) {
+    // iOS negotiates an ATT MTU of 185: 182 bytes of value per notification
+    const std::string fp(64, 'f');
+    EXPECT_LE(tether::bluetooth::encode_ring(UINT64_MAX, tether::bluetooth::RING_FILE, fp).size(), 100u);
+}

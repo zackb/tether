@@ -272,10 +272,14 @@ int main(int argc, char** argv) {
         // replace bad UTF-8 instead of throwing; a clipboard
         // app can still mislabel binary as text/plain. Don't abort the daemon.
         tether::broadcast_message(j.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+        if (!text.empty())
+            tether::ring_doorbell(tether::bluetooth::RING_CLIPBOARD);
     });
     wayland_srv.set_clipboard_image_callback([](const std::string& png) {
-        if (tether::clipboard_auto_share())
-            tether::broadcast_clipboard_image(png);
+        if (!tether::clipboard_auto_share())
+            return;
+        tether::broadcast_clipboard_image(png);
+        tether::ring_doorbell(tether::bluetooth::RING_CLIPBOARD);
     });
     wayland_srv.init();
 
@@ -814,6 +818,11 @@ int main(int argc, char** argv) {
                     suggest_network(static_cast<int>(if_nametoindex(uplink.c_str())), "bluetooth read");
             });
         });
+        // wakes a suspended phone to fetch files or offer the clipboard; the data then goes over TLS
+        lan_info->set_ring_subscription_handler(
+            [&loop](bool) { loop.post([] { tether::broadcast_local_event(tether::build_bt_status().dump()); }); });
+        tether::set_doorbell([&lan_info](const std::string& kind, const std::string& to) { lan_info->ring(kind, to); },
+                             [&lan_info] { return lan_info->ring_subscribed(); });
         place_lan_info();
         tether::bluetooth::g_airpods = &airpods;
         tether::g_media = &media;
@@ -930,6 +939,7 @@ int main(int argc, char** argv) {
     connections.stop();
     tether::bluetooth::g_bluez = nullptr;
     tether::bluetooth::g_phone_audio = nullptr;
+    tether::set_doorbell({}, {});
     lan_info.reset();
     bluez.stop();
     tether::g_wayland = nullptr;
