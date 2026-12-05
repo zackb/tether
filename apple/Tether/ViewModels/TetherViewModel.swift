@@ -1064,6 +1064,18 @@ final class TetherViewModel {
         connectedDeviceName = nil
     }
 
+    // Adds a peer's clipboard text to the history, unless it repeats the newest entry.
+    // A doorbell tap can deliver the same copy twice: a clipboard_updated the app received
+    // after a background wake, then the clipboard_content answering the tap's request.
+    private func recordRemoteClipboard(_ content: String, from sender: Sender) {
+        if let newest = clipboardHistory.first, newest.image == nil, newest.content == content { return }
+        let entry = ClipboardEntry(content: content, timestamp: Date(), source: .remote(sender.name), peer: sender.kind)
+        clipboardHistory.insert(entry, at: 0)
+        if clipboardHistory.count > 50 {
+            clipboardHistory = Array(clipboardHistory.prefix(50))
+        }
+    }
+
     // `from` is nil for the main connection. Side sessions were checked as paired on accept.
     private func handleMessage(_ message: TetherMessage, from side: Sender? = nil) {
         // An unpinned peer may only speak the pairing half of the protocol, and only
@@ -1079,12 +1091,8 @@ final class TetherViewModel {
         case .clipboardUpdated, .clipboardSet:
             if let content = message.content {
                 noteSynced(text: content)
-                let entry = ClipboardEntry(content: content, timestamp: Date(), source: .remote(sender.name), peer: sender.kind)
-                clipboardHistory.insert(entry, at: 0)
-                if clipboardHistory.count > 50 {
-                    clipboardHistory = Array(clipboardHistory.prefix(50))
-                }
-                
+                recordRemoteClipboard(content, from: sender)
+
                 if autoSyncClipboard || sender.isShare {
                     Task { @MainActor in
                         copyToLocalClipboard(content)
@@ -1096,9 +1104,8 @@ final class TetherViewModel {
             // Empty when the peer's clipboard is empty or holds a password-manager secret.
             if let content = message.content, !content.isEmpty {
                 noteSynced(text: content)
-                let entry = ClipboardEntry(content: content, timestamp: Date(), source: .remote(sender.name), peer: sender.kind)
-                clipboardHistory.insert(entry, at: 0)
-                
+                recordRemoteClipboard(content, from: sender)
+
                 // Manual requests ALWAYS write to the pasteboard
                 Task { @MainActor in
                     copyToLocalClipboard(content)
