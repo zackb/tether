@@ -274,11 +274,21 @@ namespace tether::bluetooth {
                                    state);
         }
 
+        // A (re)registered app has no subscribers so we dont get StopNotify.
+        void drop_ring_subscription(LanInfoState* state) {
+            if (!state->ring_subscribed.exchange(false))
+                return;
+            debug::log(INFO, "bluetooth: doorbell unsubscribed");
+            if (state->on_ring_subscribed)
+                state->on_ring_subscribed(false);
+        }
+
         // Monitor thread only. Calls are async because BlueZ answers RegisterApplication
         // only after calling GetManagedObjects back on this same thread.
         void reconcile(LanInfoState* state) {
             if (!state->bluez_up || state->registered_on == state->wanted)
                 return;
+            drop_ring_subscription(state);
             if (!state->registered_on.empty())
                 call_manager(
                     state, state->registered_on, "UnregisterApplication", g_variant_new("(o)", APP_PATH), nullptr);
@@ -327,6 +337,7 @@ namespace tether::bluetooth {
             auto* state = static_cast<LanInfoState*>(user_data);
             state->bluez_up = false;
             state->registered_on.clear();
+            drop_ring_subscription(state);
         }
 
     } // namespace

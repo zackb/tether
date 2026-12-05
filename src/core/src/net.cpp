@@ -1887,14 +1887,15 @@ namespace tether {
                         resp["command"] = "clipboard_content";
                         resp["content"] = g_wayland ? g_wayland->get_clipboard() : std::string{};
                         resp["image"] = !image.empty();
-                        if (!resp["content"].get_ref<const std::string&>().empty()) {
+                        const auto& text = resp["content"].get_ref<const std::string&>();
+                        if (!text.empty()) {
                             nlohmann::json bc;
                             bc["command"] = "clipboard_updated";
                             bc["content"] = resp["content"];
                             broadcast_message(bc.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
                         }
                         // an explicit share reaches a suspended phone even with auto-share off
-                        if (!image.empty() || !resp["content"].get_ref<const std::string&>().empty())
+                        if (!image.empty() || !text.empty())
                             ring_doorbell(bluetooth::RING_CLIPBOARD);
                         write_plain_packet(client_fd,
                                            resp.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace) + "\n");
