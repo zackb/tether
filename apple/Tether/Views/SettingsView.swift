@@ -201,9 +201,7 @@ struct SettingsView: View {
                     Text("Sync Settings")
                 } footer: {
                     #if os(macOS)
-                    Text("When enabled, this Mac's clipboard will be updated immediately when a connected desktop clipboard changes. Copies from password managers are never shared.")
-                    #else
-                    Text("When enabled, the iPhone's clipboard will be updated immediately when a connected desktop clipboard changes.")
+                    Text("Copies from password managers are never shared.")
                     #endif
                 }
 
@@ -227,8 +225,6 @@ struct SettingsView: View {
                             }
                         }
                     }
-                } footer: {
-                    Text("Your computer wakes Tether over Bluetooth. Files are saved to Received and you get a notification; a copy on the computer shows a notification you tap to copy. Needs Bluetooth and notifications, and stops if you swipe Tether away in the app switcher.")
                 }
                 #endif
 
@@ -285,31 +281,34 @@ struct SettingsView: View {
                     HStack {
                         Text("Version")
                         Spacer()
-                        Text("1.0")
+                        Text(appVersion)
                             .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
                     }
 
-                    HStack {
-                        Text("Protocol")
-                        Spacer()
-                        Text("TCP + mTLS")
-                            .foregroundStyle(.secondary)
-                    }
+                    DisclosureGroup("Technical Details") {
+                        HStack {
+                            Text("Protocol")
+                            Spacer()
+                            Text("TCP + mTLS")
+                                .foregroundStyle(.secondary)
+                        }
 
-                    HStack {
-                        Text("Service Type")
-                        Spacer()
-                        Text("_tether._tcp")
-                            .font(.system(.body, design: .monospaced))
-                            .foregroundStyle(.secondary)
-                    }
+                        HStack {
+                            Text("Service Type")
+                            Spacer()
+                            Text("_tether._tcp")
+                                .font(.system(.body, design: .monospaced))
+                                .foregroundStyle(.secondary)
+                        }
 
-                    HStack {
-                        Text("Daemon Port")
-                        Spacer()
-                        Text("5134")
-                            .font(.system(.body, design: .monospaced))
-                            .foregroundStyle(.secondary)
+                        HStack {
+                            Text("Daemon Port")
+                            Spacer()
+                            Text("5134")
+                                .font(.system(.body, design: .monospaced))
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 } header: {
                     Text("About")
@@ -334,6 +333,14 @@ struct SettingsView: View {
     }
 
     // MARK: - Helpers
+
+    /// Marketing version and build number from the bundle, e.g. "1.5.2 (19)".
+    private var appVersion: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        guard let build = info?["CFBundleVersion"] as? String else { return version }
+        return "\(version) (\(build))"
+    }
 
     private func formatFingerprint(_ fp: String) -> String {
         var result = ""

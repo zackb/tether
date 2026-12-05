@@ -193,7 +193,7 @@ struct DashboardView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Receive while Tether is closed")
                         .font(.subheadline.weight(.semibold))
-                    Text("Files from your computer arrive in the background, and copies there offer a tap to copy here.")
+                    Text("Get files and clipboard from your computer, even when closed.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
