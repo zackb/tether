@@ -74,6 +74,15 @@ namespace tether::bluetooth::ancs {
         order_.clear();
     }
 
+    std::optional<SourceEvent> ReplayBacklog::take() {
+        if (waiting_.empty())
+            return std::nullopt;
+        const auto last = std::prev(waiting_.end());
+        const SourceEvent event = last->second;
+        waiting_.erase(last);
+        return event;
+    }
+
     void ReplayBurst::start(Clock::time_point at) {
         active_ = true;
         seen_ = false;

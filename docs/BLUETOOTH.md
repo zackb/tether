@@ -4096,3 +4096,23 @@ Now the burst starts at the beginning of every session. The run of additions rig
 `StartNotify` is the replay whether or not a copy was kept. The `store()` match stays in place for
 unflagged entries that arrive after the burst ends. The trade-off from #349 now applies to every
 reconnect: a genuinely new notification that arrives inside the burst is listed without a popup.
+
+### 2026-12-05 - Most of a long replay was never fetched
+
+With about 160 entries in Notification Center, one session fetched 33 and dropped 125. A
+notification delivered while the link was down was among the dropped ones, so it never reached the
+notification list.
+
+`handle_source_event()` skipped a pre-existing event once the sequencer was half full, and relied on
+`fetch_order()` to put the newest first. Neither part of that assumption held:
+
+- The replay arrives in several batches (91, then single events, then 58 in one run), and
+  `fetch_order()` only sorts within a batch. The queue was full before the last batch arrived.
+- UIDs did not follow delivery time. In the same replay UID 157 was dated 3 December 08:11 and UID 86
+  4 December 23:54.
+
+Skipped events now wait in `ReplayBacklog` and are fetched as the queue drains. The same phone then
+had 162 of 162 entries fetched in about 23 seconds, with no control point failures. A notification
+that arrives while the backlog is draining waits behind at most half a queue, about 4 seconds here.
+The registry still retains 200 entries, so a longer replay does not keep all of them.
+
