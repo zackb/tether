@@ -288,6 +288,8 @@ The value is compact JSON, notified to every subscribed phone:
 
 `bt_status` reports `doorbell_subscribed` while a phone is subscribed.
 
+The app's own notifications (`net.jeedup.Tether`) are mirrored over ANCS but never pop up on the computer.
+
 ### Outbox
 
 A local `send_file` whose target has no session waits in memory instead of failing, when a phone is subscribed to

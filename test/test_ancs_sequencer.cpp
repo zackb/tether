@@ -332,6 +332,10 @@ TEST(AncsNotifications, SuppressesDesktopPopupsForMessages) {
     messages.app_id = "com.apple.MobileSMS";
     EXPECT_FALSE(should_show_desktop_popup(messages));
 
+    Notification tether;
+    tether.app_id = "net.jeedup.Tether";
+    EXPECT_FALSE(should_show_desktop_popup(tether)) << "the app's tap-to-copy echoes this computer's clipboard";
+
     Notification other;
     other.app_id = "com.example.chat";
     EXPECT_TRUE(should_show_desktop_popup(other));
