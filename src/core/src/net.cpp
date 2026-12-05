@@ -23,6 +23,7 @@
 #include "tether/bluetooth/connection.hpp"
 #include "tether/bluetooth/contacts.hpp"
 #include "tether/bluetooth/diagnostics.hpp"
+#include "tether/bluetooth/lan_info.hpp"
 #include "tether/bluetooth/monitor.hpp"
 #include "tether/bluetooth/pairing.hpp"
 #include "tether/bluetooth/phone_audio.hpp"
@@ -33,6 +34,7 @@
 #include "tether/file_transfer.hpp"
 #include "tether/net_trust.hpp"
 #include "tether/otp.hpp"
+#include "tether/outbox.hpp"
 #include "tether/paths.hpp"
 #include "tether/service.hpp"
 #include "tether/wayland.hpp"
@@ -436,6 +438,7 @@ namespace tether {
         status["popup_previews_enabled"] = config.popup_previews_enabled;
         status["dismiss_clears_phone"] = config.dismiss_clears_phone;
         status["clipboard_auto_share"] = config.clipboard_auto_share;
+        status["doorbell_subscribed"] = doorbell_subscribed();
         status["hide_unknown_senders"] = config.hide_unknown_senders;
         status["muted_apps"] = nlohmann::json::array();
         for (const auto& [app_id, app_name] : config.muted_apps)
@@ -543,6 +546,30 @@ namespace tether {
     bool clipboard_auto_share() { return g_clipboard_auto_share.load(); }
 
     void set_clipboard_auto_share(bool enabled) { g_clipboard_auto_share.store(enabled); }
+
+    static std::mutex g_doorbell_mutex;
+    static std::function<void(const std::string&, const std::string&)> g_doorbell_ring;
+    static std::function<bool()> g_doorbell_subscribed;
+
+    void set_doorbell(std::function<void(const std::string& kind, const std::string& to)> ring,
+                      std::function<bool()> subscribed) {
+        std::lock_guard<std::mutex> lock(g_doorbell_mutex);
+        g_doorbell_ring = std::move(ring);
+        g_doorbell_subscribed = std::move(subscribed);
+    }
+
+    void ring_doorbell(const std::string& kind, const std::string& to) {
+        std::lock_guard<std::mutex> lock(g_doorbell_mutex);
+        if (g_doorbell_ring)
+            g_doorbell_ring(kind, to);
+    }
+
+    bool doorbell_subscribed() {
+        std::lock_guard<std::mutex> lock(g_doorbell_mutex);
+        return g_doorbell_subscribed && g_doorbell_subscribed();
+    }
+
+    static Outbox g_outbox;
 
     static std::atomic<bool> g_mdns_available{false};
 
@@ -691,6 +718,67 @@ namespace tether {
     static void set_operation_id(nlohmann::json& event, const std::string& operation_id) {
         if (!operation_id.empty())
             event["operation_id"] = operation_id;
+    }
+
+    // Whether a trusted session is open with this peer, or with any peer when `fingerprint` is empty.
+    static bool peer_connected(const std::string& fingerprint) {
+        std::lock_guard<std::mutex> lock(g_sessions_mutex);
+        return std::any_of(active_sessions.begin(), active_sessions.end(), [&](const auto& entry) {
+            return entry.second.ssl && (fingerprint.empty() || entry.second.fingerprint == fingerprint);
+        });
+    }
+
+    // The absent phone a send_file should wait for, or empty to fail it as before. Waiting needs a phone on the
+    // doorbell to wake; with no target named it needs exactly one paired device to be unambiguous.
+    static std::string outbox_target(const std::string& target) {
+        if (!doorbell_subscribed() || peer_connected(target))
+            return {};
+        try {
+            const auto known = nlohmann::json::parse(Crypto::instance().get_known_hosts_dump());
+            if (!target.empty())
+                return known.contains(target) ? target : std::string{};
+            if (known.size() == 1)
+                return known.begin().key();
+        } catch (...) {
+        }
+        return {};
+    }
+
+    static void report_queued_send(bool success, const std::string& message, const std::string& operation_id) {
+        nlohmann::json event{{"command", "queued_file_sent"}, {"success", success}, {"message", message}};
+        set_operation_id(event, operation_id);
+        broadcast_local_event(event.dump());
+    }
+
+    static void expire_outbox() {
+        for (const auto& [fingerprint, entry] : g_outbox.expire()) {
+            const std::string name = std::filesystem::path(entry.path).filename().string();
+            // TRANSLATORS: {} is a file name.
+            report_queued_send(
+                false, tr_format(_("{} was not delivered: the phone did not wake."), name), entry.operation_id);
+        }
+    }
+
+    // Sends what waited for `fingerprint`, now that it said hello. A file the session drops in the middle of goes
+    // back in the queue with everything after it, for the next wake.
+    static void flush_outbox(const std::string& fingerprint, std::vector<Outbox::Entry> entries) {
+        std::thread([fingerprint, entries = std::move(entries)]() mutable {
+            for (size_t i = 0; i < entries.size(); ++i) {
+                const auto& entry = entries[i];
+                const std::string name = std::filesystem::path(entry.path).filename().string();
+                std::string err;
+                Client local;
+                const bool ok = local.connect("", 0) && local.send_file(entry.path, err, fingerprint);
+                if (!ok && !peer_connected(fingerprint)) {
+                    g_outbox.requeue_front(fingerprint, {entries.begin() + i, entries.end()});
+                    return;
+                }
+                report_queued_send(ok,
+                                   ok ? tr_format(_("Sent {}"), name)
+                                      : tr_format(_("Send failed: {}"), err.empty() ? _("unknown error") : err),
+                                   entry.operation_id);
+            }
+        }).detach();
     }
 
     void send_bt_message_async(const std::string& thread,
@@ -1805,6 +1893,9 @@ namespace tether {
                             bc["content"] = resp["content"];
                             broadcast_message(bc.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
                         }
+                        // an explicit share reaches a suspended phone even with auto-share off
+                        if (!image.empty() || !resp["content"].get_ref<const std::string&>().empty())
+                            ring_doorbell(bluetooth::RING_CLIPBOARD);
                         write_plain_packet(client_fd,
                                            resp.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace) + "\n");
                         continue;
@@ -1903,6 +1994,22 @@ namespace tether {
                         std::string path = j["path"];
                         const std::string operation_id = j.value("operation_id", std::string{});
                         const std::string target = j.value("target", std::string{});
+                        expire_outbox();
+                        if (const std::string waiting_for = outbox_target(target); !waiting_for.empty()) {
+                            g_outbox.push(waiting_for, {path, operation_id, Outbox::Clock::now()});
+                            ring_doorbell(bluetooth::RING_FILE, waiting_for);
+                            std::string device = lookup_known_host_name(waiting_for);
+                            if (device.empty())
+                                device = _("the phone");
+                            nlohmann::json resp{{"command", "file_send_complete"}, {"success", true}, {"queued", true}};
+                            set_operation_id(resp, operation_id);
+                            // TRANSLATORS: {0} is a file name, {1} a device name.
+                            resp["message"] = tr_format(_("Queued {0}: it will arrive when {1} wakes."),
+                                                        std::filesystem::path(path).filename().string(),
+                                                        device);
+                            broadcast_local_event(resp.dump());
+                            continue;
+                        }
                         std::thread([path, operation_id, target]() {
                             nlohmann::json resp;
                             resp["command"] = "file_send_complete";
@@ -2520,8 +2627,19 @@ namespace tether {
                             // the phone dials this for the camera stream
                             resp["port"] = bind_port_;
                         }
+                        // Files that waited for this phone. The count tells a phone woken by the doorbell how
+                        // many to receive before it can let the app suspend again.
+                        std::vector<Outbox::Entry> waiting;
+                        if (remote_it != connected_remote_clients.end() && remote_it->second.paired) {
+                            expire_outbox();
+                            waiting = g_outbox.take(remote_it->second.fingerprint);
+                            if (!waiting.empty())
+                                resp["outbox"] = waiting.size();
+                        }
                         std::string payload = resp.dump() + "\n";
                         robust_ssl_write(ssl, payload.c_str(), payload.size());
+                        if (!waiting.empty())
+                            flush_outbox(remote_it->second.fingerprint, std::move(waiting));
                         continue;
                     } else if (j.contains("command") && j["command"] == "camera_start") {
                         if (!camera_handler_) {

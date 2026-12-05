@@ -914,6 +914,12 @@ Only bonded devices can read it. The app finds the computer only while an LE lin
 2026-11-05 below), so a BR/EDR-only bond has no fallback. Without `GattManager1` the service is
 skipped and mDNS works as before.
 
+The same service carries the doorbell (`...b7`, `notify`), see `docs/PROTOCOL.md`. When background
+delivery is on in the app, the app holds an LE connection to the computer and subscribes to it, and
+iOS relaunches the suspended app when it rings. The app then fetches the files or offers the
+clipboard over TCP as usual. Like discovery, it needs LE up, and a force-quit from the app switcher
+stops iOS from relaunching the app until it is opened again. See 2026-11-27 below.
+
 ## Conflicts
 
 The iPhone serves one MAP session at a time. Any other program on any machine holding it will block Tether.
@@ -4096,3 +4102,25 @@ Now the burst starts at the beginning of every session. The run of additions rig
 `StartNotify` is the replay whether or not a copy was kept. The `store()` match stays in place for
 unflagged entries that arrive after the burst ends. The trade-off from #349 now applies to every
 reconnect: a genuinely new notification that arrives inside the burst is listed without a popup.
+
+### 2026-11-27 - The doorbell wakes the app, but the pasteboard stays shut (#316, #336)
+
+| | |
+|---|---|
+| BlueZ | `tetherd` with a test build of the ring characteristic (`...b7`) |
+| Phone | iPhone 18 Pro, dual bond (BR/EDR + LE) |
+| Probe | A spike build of the app with `bluetooth-central` and a restore identifier, removed after this run |
+
+The app held an LE connection, read `...b6` (the fingerprint matched), and subscribed to `...b7`.
+`...b7` showed up without a Bluetooth toggle on the phone. A ring at 19:19:48.104 reached the app,
+which pulled the clipboard over mTLS in 55 ms.
+
+Writing that text to `UIPasteboard.general` failed, both while the phone was locked and right
+after the app was backgrounded on an unlocked phone: reads gave `PBErrorDomain Code=10
+"Pasteboard ... is not available at this time"`, writes gave `Code=11`, and `changeCount` did
+not move. iOS does not let a background app use the general pasteboard.
+
+Decision: keep the doorbell, but carry no data on it. A `file` ring makes the app fetch its queued
+files, which needs no pasteboard. A `clip` ring only posts a local notification, and the app
+fetches and copies the clipboard when the user taps it. Holding the LE connection is opt-in in the
+app until it has run long enough to show it does not upset ANCS or bearer supervision.

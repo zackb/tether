@@ -13,23 +13,22 @@ namespace tether::bluetooth {
     inline constexpr const char* UUID_TETHER_LAN_SERVICE = "ba7a69f7-bf0f-4c09-8c73-cf4ee9afb5b5";
     inline constexpr const char* UUID_TETHER_LAN_INFO = "ba7a69f7-bf0f-4c09-8c73-cf4ee9afb5b6";
 
-    // Clipboard push for a phone that is bonded but has no open TCP session (iOS closes it when the app leaves the
-    // foreground). Both characteristics sit in the LAN service and are readable only over an encrypted link.
-    //   announce: notifies on every change, value `{"v":1,"seq":N,"size":S,"trunc":false}`
-    //   text:     the clipboard as UTF-8, at most CLIPBOARD_MAX_BYTES, cut on a character boundary
-    // A phone subscribes to `announce`; when it fires, it reads `text` (a long read: iOS does the offsets itself).
-    inline constexpr const char* UUID_TETHER_CLIPBOARD_ANNOUNCE = "ba7a69f7-bf0f-4c09-8c73-cf4ee9afb5b7";
-    inline constexpr const char* UUID_TETHER_CLIPBOARD_TEXT = "ba7a69f7-bf0f-4c09-8c73-cf4ee9afb5b8";
+    // Doorbell for a phone that is bonded but has no open TCP session (iOS suspends the app when it leaves the
+    // foreground). Notifying it wakes the app, which then connects over the network as usual. No data rides on it.
+    // Value `{"v":1,"seq":N,"k":"clip"}` when the clipboard may be shared, or `{"v":1,"seq":N,"k":"file","to":"<fp>"}`
+    // when files wait for the phone whose fingerprint starts with `to`.
+    inline constexpr const char* UUID_TETHER_RING = "ba7a69f7-bf0f-4c09-8c73-cf4ee9afb5b7";
+    inline constexpr const char* RING_CLIPBOARD = "clip";
+    inline constexpr const char* RING_FILE = "file";
+    // Hex characters of the target fingerprint a file ring carries: enough to tell phones apart, and short enough
+    // that a ring fits one notification at the ATT MTU iOS negotiates (185).
+    inline constexpr size_t RING_TO_CHARS = 16;
 
     // ATT caps an attribute value at 512 bytes.
     inline constexpr size_t LAN_INFO_MAX_BYTES = 512;
-    inline constexpr size_t CLIPBOARD_MAX_BYTES = 512;
 
-    // `text` cut to at most `max_bytes` without splitting a UTF-8 sequence; `truncated` reports whether it was cut.
-    std::string clipboard_ble_payload(const std::string& text, bool& truncated, size_t max_bytes = CLIPBOARD_MAX_BYTES);
-
-    // The announce characteristic's value for clipboard change number `seq` carrying `size` bytes.
-    std::string encode_clipboard_announce(uint64_t seq, size_t size, bool truncated);
+    // The doorbell's value for ring number `seq`; `to` is cut to RING_TO_CHARS.
+    std::string encode_ring(uint64_t seq, const std::string& kind, const std::string& to = "");
 
     // This host's addresses as "ip/prefix": trusted interfaces that are up, without loopback
     // or IPv6 link-local, IPv4 first.
@@ -59,16 +58,19 @@ namespace tether::bluetooth {
         // called on the monitor's thread each time the bonded phone reads the value
         void set_read_handler(std::function<void()> handler);
 
-        // Makes `text` the clipboard offered to bonded phones and notifies any that subscribed. Any thread.
-        void publish_clipboard(const std::string& text);
+        // called on the monitor's thread when a phone subscribes to the doorbell or the last one leaves
+        void set_ring_subscription_handler(std::function<void(bool)> handler);
+
+        // Notifies subscribed phones. Any thread.
+        void ring(const std::string& kind, const std::string& to = "");
+
+        // Whether a phone is subscribed to the doorbell. Any thread.
+        bool ring_subscribed() const;
 
     private:
         BluezMonitor& monitor_;
         std::string adapter_;
         std::unique_ptr<LanInfoState> state_;
     };
-
-    // The running service, if any, so code without a handle on it (the clipboard callback) can publish.
-    void publish_clipboard_to_phones(const std::string& text);
 
 } // namespace tether::bluetooth

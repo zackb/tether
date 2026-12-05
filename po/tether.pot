@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether 0.3.8\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-04 13:24-0800\n"
+"POT-Creation-Date: 2026-12-05 17:48+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1802,6 +1802,26 @@ msgstr ""
 msgid "Bluetooth scan finished."
 msgstr ""
 
+#. TRANSLATORS: {} is a file name.
+#: src/core/src/net.cpp
+#, c++-format
+msgid "{} was not delivered: the phone did not wake."
+msgstr ""
+
+#: src/core/src/net.cpp
+#, c++-format
+msgid "Sent {}"
+msgstr ""
+
+#: src/core/src/net.cpp
+#, c++-format
+msgid "Send failed: {}"
+msgstr ""
+
+#: src/core/src/net.cpp
+msgid "unknown error"
+msgstr ""
+
 #: src/core/src/net.cpp
 msgid "Another pairing attempt is already in progress."
 msgstr ""
@@ -1837,17 +1857,13 @@ msgid ""
 msgstr ""
 
 #: src/core/src/net.cpp
-#, c++-format
-msgid "Sent {}"
+msgid "the phone"
 msgstr ""
 
+#. TRANSLATORS: {0} is a file name, {1} a device name.
 #: src/core/src/net.cpp
 #, c++-format
-msgid "Send failed: {}"
-msgstr ""
-
-#: src/core/src/net.cpp
-msgid "unknown error"
+msgid "Queued {0}: it will arrive when {1} wakes."
 msgstr ""
 
 #: src/core/src/net.cpp src/gtk/devices_view.cpp src/gtk/messages_view.cpp
@@ -2363,6 +2379,14 @@ msgstr ""
 #, c++-format
 msgid "Sent {0} of {1} file."
 msgid_plural "Sent {0} of {1} files."
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: {} is how many files wait for the phone to wake.
+#: src/gtk/devices_view.cpp
+#, c++-format
+msgid "Queued {} file: it will arrive when the phone wakes."
+msgid_plural "Queued {} files: they will arrive when the phone wakes."
 msgstr[0] ""
 msgstr[1] ""
 

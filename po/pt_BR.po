@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-04 13:24-0800\n"
+"POT-Creation-Date: 2026-12-05 17:48+0000\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -2037,6 +2037,26 @@ msgstr "Uma busca Bluetooth já está em andamento."
 msgid "Bluetooth scan finished."
 msgstr "Busca Bluetooth concluída."
 
+#. TRANSLATORS: {} is a file name.
+#: src/core/src/net.cpp
+#, c++-format
+msgid "{} was not delivered: the phone did not wake."
+msgstr "{} não foi entregue: o telefone não despertou."
+
+#: src/core/src/net.cpp
+#, c++-format
+msgid "Sent {}"
+msgstr "{} enviado"
+
+#: src/core/src/net.cpp
+#, c++-format
+msgid "Send failed: {}"
+msgstr "Falha no envio: {}"
+
+#: src/core/src/net.cpp
+msgid "unknown error"
+msgstr "erro desconhecido"
+
 #: src/core/src/net.cpp
 msgid "Another pairing attempt is already in progress."
 msgstr "Outra tentativa de pareamento já está em andamento."
@@ -2077,18 +2097,14 @@ msgstr ""
 "ativado."
 
 #: src/core/src/net.cpp
-#, c++-format
-msgid "Sent {}"
-msgstr "{} enviado"
+msgid "the phone"
+msgstr "o telefone"
 
+#. TRANSLATORS: {0} is a file name, {1} a device name.
 #: src/core/src/net.cpp
 #, c++-format
-msgid "Send failed: {}"
-msgstr "Falha no envio: {}"
-
-#: src/core/src/net.cpp
-msgid "unknown error"
-msgstr "erro desconhecido"
+msgid "Queued {0}: it will arrive when {1} wakes."
+msgstr "{0} na fila: chegará quando {1} despertar."
 
 #: src/core/src/net.cpp src/gtk/devices_view.cpp src/gtk/messages_view.cpp
 #: src/tui/devices.cpp src/tui/messages.cpp
@@ -2635,6 +2651,14 @@ msgid "Sent {0} of {1} file."
 msgid_plural "Sent {0} of {1} files."
 msgstr[0] "Enviado {0} de {1} arquivo."
 msgstr[1] "Enviados {0} de {1} arquivos."
+
+#. TRANSLATORS: {} is how many files wait for the phone to wake.
+#: src/gtk/devices_view.cpp
+#, c++-format
+msgid "Queued {} file: it will arrive when the phone wakes."
+msgid_plural "Queued {} files: they will arrive when the phone wakes."
+msgstr[0] "{} arquivo na fila: chegará quando o telefone despertar."
+msgstr[1] "{} arquivos na fila: chegarão quando o telefone despertar."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 #, c++-format

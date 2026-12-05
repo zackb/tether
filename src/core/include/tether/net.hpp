@@ -122,6 +122,14 @@ namespace tether {
     void set_clipboard_auto_share(bool enabled);
     bool clipboard_auto_share();
 
+    // The Bluetooth doorbell that wakes a suspended phone (bluetooth::LanInfoService). `ring` takes a kind
+    // (bluetooth::RING_CLIPBOARD or RING_FILE) and, for files, the target fingerprint. Empty handlers unset it.
+    void set_doorbell(std::function<void(const std::string& kind, const std::string& to)> ring,
+                      std::function<bool()> subscribed);
+    void ring_doorbell(const std::string& kind, const std::string& to = "");
+    // Whether a phone is listening on the doorbell, so a file for an absent phone can wait for it.
+    bool doorbell_subscribed();
+
     void set_mdns_available(bool available);
     bool mdns_available();
     nlohmann::json build_mdns_status();
@@ -180,11 +188,8 @@ namespace tether {
 
         // Receives a paired session that sent camera_start. The handler owns fd and ssl;
         // leftover holds bytes already read past the start line.
-        using CameraHandler = std::function<void(int fd,
-                                                 SSL* ssl,
-                                                 const nlohmann::json& start,
-                                                 std::string leftover,
-                                                 const std::string& device_name)>;
+        using CameraHandler = std::function<void(
+            int fd, SSL* ssl, const nlohmann::json& start, std::string leftover, const std::string& device_name)>;
         // Also advertises the camera feature in hello.
         void set_camera_handler(CameraHandler handler);
 

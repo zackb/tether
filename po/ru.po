@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-04 13:24-0800\n"
+"POT-Creation-Date: 2026-12-05 17:48+0000\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Russian\n"
@@ -2031,6 +2031,26 @@ msgstr "Поиск Bluetooth уже выполняется."
 msgid "Bluetooth scan finished."
 msgstr "Поиск Bluetooth завершён."
 
+#. TRANSLATORS: {} is a file name.
+#: src/core/src/net.cpp
+#, c++-format
+msgid "{} was not delivered: the phone did not wake."
+msgstr "{} не доставлен: телефон не проснулся."
+
+#: src/core/src/net.cpp
+#, c++-format
+msgid "Sent {}"
+msgstr "Отправлено {}"
+
+#: src/core/src/net.cpp
+#, c++-format
+msgid "Send failed: {}"
+msgstr "Не удалось отправить: {}"
+
+#: src/core/src/net.cpp
+msgid "unknown error"
+msgstr "неизвестная ошибка"
+
 #: src/core/src/net.cpp
 msgid "Another pairing attempt is already in progress."
 msgstr "Другая попытка сопряжения уже выполняется."
@@ -2071,18 +2091,14 @@ msgstr ""
 "если оно выглядит включённым."
 
 #: src/core/src/net.cpp
-#, c++-format
-msgid "Sent {}"
-msgstr "Отправлено {}"
+msgid "the phone"
+msgstr "телефон"
 
+#. TRANSLATORS: {0} is a file name, {1} a device name.
 #: src/core/src/net.cpp
 #, c++-format
-msgid "Send failed: {}"
-msgstr "Не удалось отправить: {}"
-
-#: src/core/src/net.cpp
-msgid "unknown error"
-msgstr "неизвестная ошибка"
+msgid "Queued {0}: it will arrive when {1} wakes."
+msgstr "{0} в очереди: файл придёт, когда {1} проснётся."
 
 #: src/core/src/net.cpp src/gtk/devices_view.cpp src/gtk/messages_view.cpp
 #: src/tui/devices.cpp src/tui/messages.cpp
@@ -2630,6 +2646,15 @@ msgid_plural "Sent {0} of {1} files."
 msgstr[0] "Отправлен {0} из {1} файла."
 msgstr[1] "Отправлено {0} из {1} файлов."
 msgstr[2] "Отправлено {0} из {1} файлов."
+
+#. TRANSLATORS: {} is how many files wait for the phone to wake.
+#: src/gtk/devices_view.cpp
+#, c++-format
+msgid "Queued {} file: it will arrive when the phone wakes."
+msgid_plural "Queued {} files: they will arrive when the phone wakes."
+msgstr[0] "{} файл в очереди: он придёт, когда телефон проснётся."
+msgstr[1] "{} файла в очереди: они придут, когда телефон проснётся."
+msgstr[2] "{} файлов в очереди: они придут, когда телефон проснётся."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 #, c++-format

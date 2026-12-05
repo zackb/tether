@@ -113,6 +113,7 @@ namespace tether::ui {
             std::vector<std::filesystem::path> pending_send;
             size_t send_batch_total = 0;
             size_t send_failed = 0;
+            size_t send_queued = 0; // waiting in the daemon for a phone to wake
             size_t send_skipped = 0;
             std::string send_last_error;
         };
@@ -788,6 +789,7 @@ namespace tether::ui {
             if (idle) {
                 g_devices.send_batch_total = paths.size();
                 g_devices.send_failed = 0;
+                g_devices.send_queued = 0;
                 g_devices.send_skipped = skipped;
                 g_devices.send_last_error.clear();
             } else {
@@ -1099,6 +1101,15 @@ namespace tether::ui {
             devices.emplace_back(fp, name);
         }
 
+        // No session, but a phone listens on the Bluetooth doorbell: the daemon holds the files and wakes it.
+        if (devices.empty() && g_devices.bt_status.value("doorbell_subscribed", false)) {
+            for (const auto& [fp, name] : g_devices.paired_devices) {
+                const auto kind = g_devices.device_kinds.find(fp);
+                if (kind == g_devices.device_kinds.end() || kind->second != "computer")
+                    devices.emplace_back(fp, name);
+            }
+        }
+
         if (devices.empty()) {
             const std::string message = _("No device is connected.");
             set_status_action(message);
@@ -1117,6 +1128,7 @@ namespace tether::ui {
         g_devices.send_queue.clear();
         g_devices.send_batch_total = 0;
         g_devices.send_failed = 0;
+        g_devices.send_queued = 0;
         g_devices.send_skipped = 0;
         g_devices.send_last_error.clear();
     }
@@ -1516,6 +1528,8 @@ namespace tether::ui {
             if (!event.value("success", true)) {
                 ++g_devices.send_failed;
                 g_devices.send_last_error = event.value("message", "");
+            } else if (event.value("queued", false)) {
+                ++g_devices.send_queued;
             }
             if (!g_devices.send_queue.empty())
                 g_devices.send_queue.pop_front();
@@ -1534,6 +1548,12 @@ namespace tether::ui {
                     tether::tr_format(P_("Sent {0} of {1} file.", "Sent {0} of {1} files.", g_devices.send_batch_total),
                                       sent,
                                       g_devices.send_batch_total);
+                if (g_devices.send_queued > 0)
+                    // TRANSLATORS: {} is how many files wait for the phone to wake.
+                    message = tether::tr_format(P_("Queued {} file: it will arrive when the phone wakes.",
+                                                   "Queued {} files: they will arrive when the phone wakes.",
+                                                   g_devices.send_queued),
+                                                g_devices.send_queued);
                 if (g_devices.send_failed > 0 && !g_devices.send_last_error.empty())
                     message += " " + g_devices.send_last_error;
             }
@@ -1550,8 +1570,19 @@ namespace tether::ui {
 
             g_devices.send_batch_total = 0;
             g_devices.send_failed = 0;
+            g_devices.send_queued = 0;
             g_devices.send_skipped = 0;
             g_devices.send_last_error.clear();
+            return true;
+        }
+        // a file that waited for the phone went out, or gave up, after its batch finished
+        if (command == "queued_file_sent") {
+            const std::string message = event.value("message", "");
+            set_status_action(message);
+            if (event.value("success", true))
+                notify_unless_focused(message);
+            else
+                notify_unless_focused(_("File not sent"), message);
             return true;
         }
         if (command == "clipboard_content") {

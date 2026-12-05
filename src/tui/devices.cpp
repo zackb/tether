@@ -351,6 +351,10 @@ namespace tether::tui {
                     on_file_sent(event);
                     return true;
                 }
+                if (command == "queued_file_sent") {
+                    app::status(event.value("message", std::string{}));
+                    return true;
+                }
                 if (command == "clipboard_content") {
                     action_note_ = (event.value("content", std::string{}).empty() && !event.value("image", false))
                                        ? _("Clipboard is empty.")

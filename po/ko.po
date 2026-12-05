@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-04 13:24-0800\n"
+"POT-Creation-Date: 2026-12-05 17:48+0000\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Korean\n"
@@ -1986,6 +1986,26 @@ msgstr "Bluetooth 검색이 이미 실행 중입니다."
 msgid "Bluetooth scan finished."
 msgstr "Bluetooth 검색이 끝났습니다."
 
+#. TRANSLATORS: {} is a file name.
+#: src/core/src/net.cpp
+#, c++-format
+msgid "{} was not delivered: the phone did not wake."
+msgstr "{}을(를) 전달하지 못했습니다: 휴대폰이 깨어나지 않았습니다."
+
+#: src/core/src/net.cpp
+#, c++-format
+msgid "Sent {}"
+msgstr "{} 보냄"
+
+#: src/core/src/net.cpp
+#, c++-format
+msgid "Send failed: {}"
+msgstr "보내기 실패: {}"
+
+#: src/core/src/net.cpp
+msgid "unknown error"
+msgstr "알 수 없는 오류"
+
 #: src/core/src/net.cpp
 msgid "Another pairing attempt is already in progress."
 msgstr "다른 페어링 시도가 이미 진행 중입니다."
@@ -2025,18 +2045,14 @@ msgstr ""
 "수 있습니다."
 
 #: src/core/src/net.cpp
-#, c++-format
-msgid "Sent {}"
-msgstr "{} 보냄"
+msgid "the phone"
+msgstr "휴대폰"
 
+#. TRANSLATORS: {0} is a file name, {1} a device name.
 #: src/core/src/net.cpp
 #, c++-format
-msgid "Send failed: {}"
-msgstr "보내기 실패: {}"
-
-#: src/core/src/net.cpp
-msgid "unknown error"
-msgstr "알 수 없는 오류"
+msgid "Queued {0}: it will arrive when {1} wakes."
+msgstr "{0} 대기 중: {1}이(가) 깨어나면 도착합니다."
 
 #: src/core/src/net.cpp src/gtk/devices_view.cpp src/gtk/messages_view.cpp
 #: src/tui/devices.cpp src/tui/messages.cpp
@@ -2574,6 +2590,13 @@ msgstr "준비됨"
 msgid "Sent {0} of {1} file."
 msgid_plural "Sent {0} of {1} files."
 msgstr[0] "파일 {1}개 중 {0}개를 보냈습니다."
+
+#. TRANSLATORS: {} is how many files wait for the phone to wake.
+#: src/gtk/devices_view.cpp
+#, c++-format
+msgid "Queued {} file: it will arrive when the phone wakes."
+msgid_plural "Queued {} files: they will arrive when the phone wakes."
+msgstr[0] "파일 {}개 대기 중: 휴대폰이 깨어나면 도착합니다."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 #, c++-format

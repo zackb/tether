@@ -42,6 +42,9 @@ ignore this message.
 | `clipboard_image` | [Clipboard images](#clipboard-images-both-directions) |
 | `camera` | [Camera](#7-camera-iphone-as-a-webcam). Daemon only; its `hello` also carries `"port"`, the TCP port to dial for the stream. |
 
+The daemon's `hello` also carries `"outbox": N` when N files waited for this client; they follow as file transfers.
+See [Outbox](#outbox).
+
 ---
 
 ## 1. Clipboard Sync
@@ -258,23 +261,43 @@ The value is compact UTF-8 JSON of at most 512 bytes, built fresh on every read:
 - The handle is pinned because iOS reads from its cached handle table without rediscovering it,
   and auto-allocated handles move whenever other GATT services register in a different order.
 
-### Bluetooth clipboard push
+### Bluetooth doorbell
 
-A bonded phone with no TCP session (iOS suspends the app) cannot learn that the Host clipboard changed. The
-LAN-info service above carries two more characteristics, both `encrypt-read`:
+iOS suspends the app when it leaves the foreground, so a phone that is bonded but has no TCP session cannot hear
+about a new clipboard or a file waiting for it. The LAN-info service above carries a second characteristic that
+wakes it:
 
 | | |
 |---|---|
-| `ba7a69f7-bf0f-4c09-8c73-cf4ee9afb5b7` (announce) | `encrypt-read`, `notify`. Value `{"v":1,"seq":N,"size":S,"trunc":false}`, notified whenever the clipboard text changes. |
-| `ba7a69f7-bf0f-4c09-8c73-cf4ee9afb5b8` (text) | `encrypt-read`. The Host clipboard as UTF-8. |
+| `ba7a69f7-bf0f-4c09-8c73-cf4ee9afb5b7` (ring) | `encrypt-read`, `notify`. Sits after the LAN-info one, so its value keeps `0xf002`. |
 
-A phone subscribes to announce and reads text when it fires. `seq` rises with every change, `size` is the length
-of the text value, and `trunc` is true when the clipboard was longer than the limit: ATT caps an attribute at
-512 bytes, so the value is cut at 512 bytes on a character boundary and a client that wants the rest uses the
-network session. Text only. Nothing is sent when `clipboard_auto_share` is off.
+The value is compact JSON, notified to every subscribed phone:
 
-The characteristics sit after the LAN-info one, so its handle (`0xf002`) is unchanged. Readers ignore unknown
-keys; a new `v` means an incompatible change.
+```json
+{"v":1,"seq":7,"k":"clip"}
+{"v":1,"seq":8,"k":"file","to":"<first 16 hex of the phone's fingerprint>"}
+```
+
+- `clip`: the Host clipboard changed and may be shared. Rung on a local copy when `clipboard_auto_share` is on, and
+  on every `clipboard_send`. Not rung for a client's `clipboard_set`.
+- `file`: files wait in the outbox for the phone whose fingerprint starts with `to`. Other phones ignore it.
+- `seq` counts rings since the daemon started. It only lets the phone collapse repeats.
+- No data rides on the ring. The phone connects over mTLS as usual and fetches with `clipboard_get`, or says
+  `hello` to receive its queued files.
+- Readers ignore unknown keys and kinds. A new `v` means an incompatible change.
+
+`bt_status` reports `doorbell_subscribed` while a phone is subscribed.
+
+### Outbox
+
+A local `send_file` whose target has no session waits in memory instead of failing, when a phone is subscribed to
+the doorbell and the target is a paired device (with no `target`, when exactly one device is paired). The daemon
+rings `file`, and answers `file_send_complete` with `"queued": true`.
+
+When that phone's [`hello`](#hello-both-directions-paired-only) arrives, the reply carries `"outbox": N` and the
+daemon then sends the N files as ordinary [file transfers](#2-file-transfers). Each result is reported to local
+clients as `queued_file_sent` (`success`, `message`, `operation_id`). A file still in the outbox after 24 hours is
+dropped and reported as failed; a daemon restart forgets the outbox. `tether --send-file` does not queue.
 
 ### `pair_request` (Untrusted Client -> Daemon)
 
