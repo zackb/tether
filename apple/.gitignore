@@ -10,6 +10,7 @@ xcuserdata/
 ## Workspace settings
 *.xcworkspace
 !default.xcworkspace/
+!*.xcodeproj/project.xcworkspace/
 
 ## Derived data
 DerivedData/
