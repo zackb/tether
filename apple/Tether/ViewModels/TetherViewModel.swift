@@ -1089,7 +1089,7 @@ final class TetherViewModel {
         switch message.parsedCommand {
         // clipboard_set comes from another Tether app (a Mac or iPhone) pushing its clipboard.
         case .clipboardUpdated, .clipboardSet:
-            if let content = message.content {
+            if let content = message.content, !content.isEmpty {
                 noteSynced(text: content)
                 recordRemoteClipboard(content, from: sender)
 

@@ -285,6 +285,10 @@ namespace tether {
     void WaylandContext::attach_clipboard() {
         clipboard_->set_update_callback([this](const std::string& data, const std::string& mime) {
             const bool is_image = mime == CLIPBOARD_IMAGE_MIME;
+            // wlroots clears the selection when its owner exits, and a clipboard manager then re-offers the same
+            // text. Don't report the text twice, last one wins.
+            if (data.empty())
+                return;
             bool changed = false;
             {
                 std::lock_guard<std::mutex> lock(clip_mutex_);
