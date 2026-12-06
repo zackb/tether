@@ -1,3 +1,4 @@
+#include "airpods_handoff.hpp"
 #include "notification.hpp"
 #ifdef TETHER_CAMERA
 #include "camera.hpp"
@@ -20,7 +21,6 @@
 #include <sys/eventfd.h>
 #include <sys/timerfd.h>
 #include <tether/app_icons.hpp>
-#include <tether/audio.hpp>
 #include <tether/bluetooth/airpods.hpp>
 #include <tether/bluetooth/config.hpp>
 #include <tether/bluetooth/connection.hpp>
@@ -87,16 +87,6 @@ static uint16_t listen_port() {
     const auto [end, ec] = std::from_chars(text.data(), text.data() + text.size(), port);
     return ec == std::errc() && end == text.data() + text.size() ? port : 0;
 }
-
-// How long to let the phone finish with the buds before reclaiming them.
-constexpr int HANDOFF_SETTLE_SECONDS = 2;
-constexpr int HANDOFF_RECLAIM_ATTEMPTS = 3;
-// How long to wait for the buds' sink to come back before resuming anything.
-constexpr int SINK_RETURN_TIMEOUT_MS = 8000;
-// MPRIS pause, how long to let the player actually stop feeding sink before switching the card off under it.
-constexpr int SINK_QUIET_TIMEOUT_MS = 300;
-// After a rebuilt Bluetooth sink reappears, time for the audio server to move streams back onto it.
-constexpr int SINK_SETTLE_SECONDS = 1;
 
 int main(int argc, char** argv) {
     redirect_output_to_log();
@@ -465,339 +455,12 @@ int main(int argc, char** argv) {
     // Pick the controller before the first capability, a second adapter never comes up bound to the wrong one.
     bluez.set_preferred_adapter(bt_config.adapter);
 
-    // Handing the buds to the iPhone and taking them back after.
-    struct Handoff {
-        mutable std::mutex mutex;
-        std::string released;
-        bool busy = false;
-        bool own_output = false;
-        std::string profile;
-        std::string volume;
-
-        bool holding_buds() const {
-            std::lock_guard<std::mutex> lock(mutex);
-            return !released.empty();
-        }
-    };
-    auto handoff = std::make_shared<Handoff>();
-
-    // Set when the controller presents itself as Apple hardware, which is what makes
-    // the buds offer ownership to this machine instead of only to the phone.
-    std::atomic<bool> native_handoff{false};
-
-    // Apple's own handoff: ownership moves over AAP with the link left up, driven by what the other
-    // hosts report through the buds. Runs on the AirPods worker, the MPRIS watcher and the end of each
-    // handoff thread, so deciding and marking busy is one step.
-    std::function<void(const tether::bluetooth::AirPodsState&)> run_ownership;
-
-    // Takes the buds back on its own thread; the caller has set `busy`. `for_play` is a player that
-    // just started here, which the caller has paused: it takes the buds over from whoever holds them
-    // and resumes once the sink is back.
-    const auto reclaim = [handoff, &run_ownership](bool for_play) {
-        std::thread([handoff, for_play, &run_ownership] {
-            std::string address;
-            std::string profile;
-            std::string volume;
-            bool ours = false;
-            {
-                std::lock_guard<std::mutex> lock(handoff->mutex);
-                address = handoff->released;
-                profile = handoff->profile;
-                volume = handoff->volume;
-                ours = handoff->own_output;
-            }
-
-            auto* airpods = tether::bluetooth::g_airpods;
-            const bool reclaimed = airpods && (for_play || !airpods->state().peer_busy());
-            if (reclaimed && for_play)
-                airpods->take_over();
-            else if (reclaimed)
-                airpods->set_ownership(true);
-
-            // Buds given up without taking the card down only need the claim.
-            if (reclaimed && !address.empty()) {
-                if (profile.empty())
-                    profile = tether::audio::release_bluez_card(address);
-                bool sink_back = true;
-                if (!profile.empty()) {
-                    sink_back = tether::audio::restore_bluez_card(address, profile);
-                    if (!sink_back)
-                        debug::log(WARN, "airpods: the Bluetooth card for {} did not return to {}", address, profile);
-                }
-                if (sink_back && ours)
-                    sink_back = tether::audio::restore_default_sink(address, SINK_RETURN_TIMEOUT_MS);
-                if (sink_back && !profile.empty())
-                    std::this_thread::sleep_for(std::chrono::seconds(SINK_SETTLE_SECONDS));
-                if (!volume.empty() && !tether::audio::set_sink_volume(tether::audio::bluez_sink(address), volume))
-                    debug::log(WARN, "airpods: could not restore the volume on the new sink for {}", address);
-                debug::log(sink_back ? INFO : WARN,
-                           sink_back ? "airpods: took the buds back"
-                                     : "airpods: took the buds back, but their sink did not return");
-            }
-            if (!reclaimed)
-                debug::log(INFO, "airpods: the other host is playing through the buds again; leaving them to it");
-            else if (tether::g_media)
-                tether::g_media->resume();
-
-            {
-                std::lock_guard<std::mutex> lock(handoff->mutex);
-                if (reclaimed) {
-                    handoff->released.clear();
-                    handoff->profile.clear();
-                    handoff->volume.clear();
-                } else {
-                    handoff->profile = profile;
-                }
-                handoff->busy = false;
-            }
-            if (tether::bluetooth::g_airpods)
-                run_ownership(tether::bluetooth::g_airpods->state());
-        }).detach();
-    };
-
-    run_ownership = [handoff, reclaim, &run_ownership](const tether::bluetooth::AirPodsState& state) {
-        const auto config = tether::bluetooth::load_config();
-
-        std::string target;
-        auto action = tether::bluetooth::HandoffAction::None;
-        {
-            std::lock_guard<std::mutex> lock(handoff->mutex);
-            if (handoff->busy || !tether::bluetooth::g_airpods)
-                return;
-            const bool released_now = !handoff->released.empty();
-            target = released_now ? handoff->released : state.address;
-            if (target.empty())
-                return;
-            action = tether::bluetooth::ownership_action(
-                state.peer_busy(), released_now, config.airpods_handoff && config.airpods_enabled);
-            if (action == tether::bluetooth::HandoffAction::None)
-                return;
-            handoff->busy = true;
-            if (action == tether::bluetooth::HandoffAction::Release)
-                handoff->released = target;
-        }
-
-        if (action == tether::bluetooth::HandoffAction::Reclaim) {
-            reclaim(false);
-            return;
-        }
-
-        // Pause first: a card switched off under a playing stream sends it to the speakers.
-        const bool streaming = state.local_audio;
-        std::thread([handoff, target, streaming, &run_ownership] {
-            const size_t paused = tether::g_media ? tether::g_media->pause() : 0;
-            const std::string sink = tether::audio::bluez_sink(target);
-            const bool ours = !sink.empty() && tether::audio::default_sink() == sink;
-            const std::string volume = tether::audio::sink_volume(sink);
-            const bool held = streaming || paused > 0 || (tether::g_media && tether::g_media->holding());
-            if (held)
-                tether::audio::sink_quiet(sink, SINK_QUIET_TIMEOUT_MS);
-            const std::string profile = held ? tether::audio::release_bluez_card(target) : std::string{};
-            if (tether::bluetooth::g_airpods)
-                tether::bluetooth::g_airpods->set_ownership(false);
-            debug::log(INFO,
-                       "airpods: gave the buds to the other host (paused {}, card {}, volume {})",
-                       paused,
-                       profile.empty() ? "left alone" : profile + " -> off",
-                       volume.empty() ? "unknown" : volume);
-            {
-                std::lock_guard<std::mutex> lock(handoff->mutex);
-                handoff->own_output = ours;
-                handoff->volume = volume;
-                handoff->profile = profile;
-                handoff->busy = false;
-            }
-            if (tether::bluetooth::g_airpods)
-                run_ownership(tether::bluetooth::g_airpods->state());
-        }).detach();
-    };
-
-    // A player starting here takes the buds, the way playing on a Mac does. With the card down the
-    // player is paused at once, so nothing reaches the speakers, and the reclaim resumes it.
-    const auto on_local_play = [handoff, reclaim, &native_handoff](const std::string& player, bool playing) {
-        auto* airpods = tether::bluetooth::g_airpods;
-        if (!airpods || !tether::g_media)
-            return;
-        airpods->set_streaming(!tether::g_media->playing().empty());
-        const auto config = tether::bluetooth::load_config();
-        if (!playing || !native_handoff.load() || !config.airpods_enabled || !config.airpods_handoff)
-            return;
-        const auto state = airpods->state();
-        if (state.status != tether::bluetooth::AirPodsStatus::Live)
-            return;
-
-        bool released = false;
-        {
-            std::lock_guard<std::mutex> lock(handoff->mutex);
-            if (!tether::bluetooth::takes_over_for_play(state.owns, state.peer_call, handoff->busy))
-                return;
-            handoff->busy = true;
-            released = !handoff->released.empty();
-        }
-        debug::log(INFO, "airpods: {} started playing here, taking the buds", player);
-        // The players the release paused stay paused: the user already chose what plays.
-        if (released) {
-            tether::g_media->forget();
-            tether::g_media->pause();
-        }
-        reclaim(true);
-    };
-
     // AirPods battery arrives on its own L2CAP channel, not through BlueZ.
     tether::MediaControl media;
-
-    struct {
-        tether::bluetooth::EarState ear;
-        std::optional<bool> owns;
-    } prev;
-
+    tether::AirPodsHandoff handoff(bluez, media);
     tether::bluetooth::AirPodsWatcher airpods(
-        [&media, &prev, handoff, &native_handoff, &run_ownership](const tether::bluetooth::AirPodsState& state) {
-            const auto config = tether::bluetooth::load_config();
-            const auto mode = config.airpods_enabled ? config.airpods_pause : tether::bluetooth::PauseMode::Never;
-            switch (tether::bluetooth::ear_media_action(prev.ear, state.ear, mode, media.holding())) {
-            case tether::bluetooth::MediaAction::Pause:
-                if (const size_t paused = media.pause())
-                    debug::log(INFO, "airpods: paused {} player(s), a bud came out", paused);
-                break;
-            case tether::bluetooth::MediaAction::Resume:
-                if (const size_t resumed = media.resume())
-                    debug::log(INFO, "airpods: resumed {} player(s), the buds went back in", resumed);
-                break;
-            case tether::bluetooth::MediaAction::None:
-                break;
-            }
-
-            if (state.address.empty() && !handoff->holding_buds())
-                media.forget();
-
-            // Losing the owner bit is the first sign another host has taken the buds.
-            if (native_handoff.load() && prev.owns.value_or(false) && state.owns == false && state.local_audio &&
-                !handoff->holding_buds()) {
-                if (const size_t paused = media.pause())
-                    debug::log(INFO, "airpods: paused {} player(s), the phone took the buds", paused);
-            }
-            prev.owns = state.owns;
-
-            if (native_handoff.load())
-                run_ownership(state);
-
-            prev.ear = state.ear;
-
-            tether::broadcast_local_event(tether::bluetooth::to_json(state).dump());
-        },
-        [&media](tether::bluetooth::StemPress press) {
-            if (press != tether::bluetooth::StemPress::Single)
-                return;
-            debug::log(INFO, "airpods: stem press, toggled {} player(s)", media.toggle());
-        });
-    const auto run_handoff = [&bluez, &media, handoff, &native_handoff](const nlohmann::json& calls) {
-        // Ownership handoff follows the phone's own smart-routing reports instead.
-        if (native_handoff.load())
-            return;
-
-        const auto config = tether::bluetooth::load_config();
-        const bool active = tether::bluetooth::call_wants_audio(calls);
-
-        std::string target;
-        bool released_now = false;
-        {
-            std::lock_guard<std::mutex> lock(handoff->mutex);
-            if (handoff->busy)
-                return;
-            released_now = !handoff->released.empty();
-            target = handoff->released;
-        }
-
-        // The snapshot has to outlive the pointer into it.
-        const auto snapshot = bluez.snapshot();
-        const auto* device = tether::bluetooth::find_airpods(snapshot);
-        if (!released_now && device)
-            target = device->address;
-
-        const auto action = tether::bluetooth::handoff_action(
-            active, device != nullptr, released_now, config.airpods_handoff && config.airpods_enabled);
-        if (action == tether::bluetooth::HandoffAction::None || target.empty())
-            return;
-
-        {
-            std::lock_guard<std::mutex> lock(handoff->mutex);
-            handoff->busy = true;
-        }
-
-        if (action == tether::bluetooth::HandoffAction::Release) {
-            media.pause();
-            const bool ours = tether::audio::default_sink() == tether::audio::bluez_sink(target);
-            {
-                std::lock_guard<std::mutex> lock(handoff->mutex);
-                handoff->released = target;
-                handoff->own_output = ours;
-            }
-            std::string err;
-            const bool ok = tether::bluetooth::disconnect_device(bluez, target, err);
-            std::lock_guard<std::mutex> lock(handoff->mutex);
-            handoff->busy = false;
-            if (ok) {
-                debug::log(INFO, "airpods: handed the buds to the iPhone for a call");
-            } else {
-                handoff->released.clear();
-                debug::log(WARN, "airpods: could not release the buds: {}", err);
-            }
-            return;
-        }
-
-        std::thread([handoff, target] {
-            // The phone does not drop them the instant the call ends.
-            std::this_thread::sleep_for(std::chrono::seconds(HANDOFF_SETTLE_SECONDS));
-            bool ok = false;
-            for (int attempt = 0; attempt < HANDOFF_RECLAIM_ATTEMPTS && !ok; ++attempt) {
-                std::string err;
-                ok = tether::bluetooth::g_bluez &&
-                     tether::bluetooth::connect_device(*tether::bluetooth::g_bluez, target, err);
-                if (!ok) {
-                    debug::log(DEBUG, "airpods: reclaim attempt {} failed: {}", attempt + 1, err);
-                    std::this_thread::sleep_for(std::chrono::seconds(HANDOFF_SETTLE_SECONDS));
-                }
-            }
-            bool ours = false;
-            {
-                std::lock_guard<std::mutex> lock(handoff->mutex);
-                ours = handoff->own_output;
-            }
-            // The buds are back on the link, but their sink takes a moment longer.
-            if (ok && ours)
-                tether::audio::restore_default_sink(target, SINK_RETURN_TIMEOUT_MS);
-            if (tether::g_media) {
-                if (ok)
-                    tether::g_media->resume();
-                else
-                    tether::g_media->forget();
-            }
-            debug::log(ok ? INFO : WARN,
-                       ok ? "airpods: took the buds back after the call"
-                          : "airpods: the buds did not come back; leaving them to the phone");
-            std::lock_guard<std::mutex> lock(handoff->mutex);
-            handoff->released.clear();
-            handoff->busy = false;
-        }).detach();
-    };
-
-    // The buds this callback last saw connected, so the profile check runs on the connect edge.
-    std::string airpods_at;
-    const auto follow_airpods = [&bluez, &airpods, &native_handoff, handoff, &airpods_at]() {
-        const auto snapshot = bluez.snapshot();
-        const auto* device = tether::bluetooth::find_airpods(snapshot);
-        // The buds report this machine back in their own peer list.
-        const auto* adapter = tether::bluetooth::preferred_adapter(snapshot, bluez.preferred_adapter_id());
-        native_handoff.store(adapter != nullptr && adapter->presents_as_apple());
-        const std::string now_at = device != nullptr ? device->address : std::string{};
-        if (!now_at.empty() && now_at != airpods_at && !handoff->holding_buds())
-            tether::audio::revive_bluez_card(now_at);
-        airpods_at = now_at;
-        airpods.set_device(device ? device->address : std::string{},
-                           device ? device->name : std::string{},
-                           adapter ? adapter->address : std::string{});
-    };
+        [&handoff](const tether::bluetooth::AirPodsState& state) { handoff.on_state(state); },
+        [&handoff](tether::bluetooth::StemPress press) { handoff.on_stem(press); });
     airpods.set_enabled(bt_config.airpods_enabled);
 
     // Tells a bonded phone where to dial when mDNS is blocked.
@@ -830,18 +493,18 @@ int main(int argc, char** argv) {
         place_lan_info();
         tether::bluetooth::g_airpods = &airpods;
         tether::g_media = &media;
-        media.watch(on_local_play);
+        media.watch([&handoff](const std::string& player, bool playing) { handoff.on_local_play(player, playing); });
         phone_audio.configure(tether::bluetooth::supervised_address(bt_config), bt_config.phone_audio);
         tether::bluetooth::g_phone_audio = &phone_audio;
-        loop.addFd(bluez.event_fd(), [&bluez, &follow_airpods, &phone_audio, &place_lan_info](int) {
+        loop.addFd(bluez.event_fd(), [&bluez, &handoff, &airpods, &phone_audio, &place_lan_info](int) {
             bluez.drain();
             place_lan_info();
             tether::broadcast_local_event(tether::build_bt_devices().dump());
             tether::broadcast_local_event(tether::build_bt_status().dump());
-            follow_airpods();
+            handoff.follow(airpods);
             phone_audio.update(bluez.snapshot(), bluez.connection());
         });
-        follow_airpods();
+        handoff.follow(airpods);
         phone_audio.update(bluez.snapshot(), bluez.connection());
         auto cap = bluez.capability();
         debug::log(INFO, "Bluetooth: {} mode", tether::bluetooth::to_string(cap.mode));
@@ -910,8 +573,8 @@ int main(int argc, char** argv) {
                 });
         }
 
-        connections.set_call_handler([&run_handoff](const nlohmann::json& calls) {
-            run_handoff(calls);
+        connections.set_call_handler([&handoff](const nlohmann::json& calls) {
+            handoff.on_calls(calls);
 
             nlohmann::json event;
             event["command"] = "bt_calls";
