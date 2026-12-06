@@ -68,7 +68,8 @@ namespace tether::tui {
                 if (mutable_app) {
                     const std::string app_name = n->value("app_name", app_id);
                     rows.push_back(action_row(tr_format(_("Mute {} popups"), app_name), [app_id, app_name] {
-                        app::send({{"command", "bt_mute_app"}, {"app_id", app_id}, {"app_name", app_name}, {"muted", true}});
+                        app::send(
+                            {{"command", "bt_mute_app"}, {"app_id", app_id}, {"app_name", app_name}, {"muted", true}});
                         app::status(tr_format(_("Popups from {} muted."), app_name));
                     }));
                 }

@@ -26,7 +26,7 @@ namespace tether::ui {
             std::vector<tether::DiscoveredDevice> pending_pairing_requests;
             std::vector<std::pair<std::string, std::string>> paired_devices; // fp, name
             std::vector<std::string> connected_fps;                          // active connections
-            std::map<std::string, std::string> device_kinds; // fp -> "phone", "tablet" or "computer"
+            std::map<std::string, std::string> device_kinds;                 // fp -> "phone", "tablet" or "computer"
 
             // false when avahi-daemon is down
             bool mdns_ok = true;
@@ -834,10 +834,9 @@ namespace tether::ui {
             if (GdkVisual* rgba = gdk_screen_get_rgba_visual(gtk_widget_get_screen(window)))
                 gtk_widget_set_visual(window, rgba);
             style(window, "tether-picker-window");
-            g_object_set_data_full(
-                G_OBJECT(window), "paths", new PathList(std::move(paths)), [](gpointer data) {
-                    delete static_cast<PathList*>(data);
-                });
+            g_object_set_data_full(G_OBJECT(window), "paths", new PathList(std::move(paths)), [](gpointer data) {
+                delete static_cast<PathList*>(data);
+            });
             g_signal_connect(window,
                              "key-press-event",
                              G_CALLBACK(+[](GtkWidget* window, GdkEventKey* event, gpointer) -> gboolean {

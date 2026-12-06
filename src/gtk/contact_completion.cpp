@@ -91,7 +91,8 @@ namespace tether::ui {
 
         gtk_list_store_clear(model());
         static const nlohmann::json none;
-        for (const ContactEntry& entry : contact_entries(event.contains("contacts") ? event["contacts"] : none, g_names)) {
+        for (const ContactEntry& entry :
+             contact_entries(event.contains("contacts") ? event["contacts"] : none, g_names)) {
             GtkTreeIter iter;
             gtk_list_store_append(model(), &iter);
             gtk_list_store_set(model(),

@@ -13,10 +13,10 @@
 #include <netdb.h>
 #include <nlohmann/json.hpp>
 #include <poll.h>
+#include <string_view>
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <sys/wait.h>
-#include <string_view>
 #include <tether/log.hpp>
 #include <unistd.h>
 

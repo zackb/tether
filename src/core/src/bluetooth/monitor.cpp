@@ -357,8 +357,8 @@ namespace tether::bluetooth {
             preferred = preferred_adapter_id;
         }
         Capability resolved = resolve_capability(parsed, std::nullopt, preferred);
-        resolved = resolve_capability(
-            parsed, read_secure_connections(resolved.adapter_id), preferred, l2cap_ertm_disabled());
+        resolved =
+            resolve_capability(parsed, read_secure_connections(resolved.adapter_id), preferred, l2cap_ertm_disabled());
 
         {
             std::lock_guard<std::mutex> lock(mutex);

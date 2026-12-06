@@ -26,7 +26,7 @@
     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
     FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
     DEALINGS IN THE SOFTWARE.
-  
+
 */
 
 #define private public
@@ -35,7 +35,7 @@
 #undef private
 #define F std::function
 
-static const wl_interface* extIdleNotifyV1_dummyTypes[] = { nullptr };
+static const wl_interface* extIdleNotifyV1_dummyTypes[] = {nullptr};
 
 // Reference all other interfaces.
 // The reason why this is in snake is to
@@ -62,7 +62,8 @@ wl_proxy* CCExtIdleNotifierV1::sendGetIdleNotification(uint32_t timeout, wl_prox
     if (!pResource)
         return nullptr;
 
-    auto proxy = wl_proxy_marshal_flags(pResource, 1, &ext_idle_notification_v1_interface, wl_proxy_get_version(pResource), 0, nullptr, timeout, seat);
+    auto proxy = wl_proxy_marshal_flags(
+        pResource, 1, &ext_idle_notification_v1_interface, wl_proxy_get_version(pResource), 0, nullptr, timeout, seat);
 
     return proxy;
 }
@@ -71,7 +72,8 @@ wl_proxy* CCExtIdleNotifierV1::sendGetInputIdleNotification(uint32_t timeout, wl
     if (!pResource)
         return nullptr;
 
-    auto proxy = wl_proxy_marshal_flags(pResource, 2, &ext_idle_notification_v1_interface, wl_proxy_get_version(pResource), 0, nullptr, timeout, seat);
+    auto proxy = wl_proxy_marshal_flags(
+        pResource, 2, &ext_idle_notification_v1_interface, wl_proxy_get_version(pResource), 0, nullptr, timeout, seat);
 
     return proxy;
 }
@@ -87,15 +89,20 @@ static const wl_interface* _CExtIdleNotifierV1GetInputIdleNotificationTypes[] = 
 };
 
 static const wl_message _CExtIdleNotifierV1Requests[] = {
-    { .name = "destroy", .signature = "", .types = extIdleNotifyV1_dummyTypes + 0},
-    { .name = "get_idle_notification", .signature = "nuo", .types = _CExtIdleNotifierV1GetIdleNotificationTypes + 0},
-    { .name = "get_input_idle_notification", .signature = "2nuo", .types = _CExtIdleNotifierV1GetInputIdleNotificationTypes + 0},
+    {.name = "destroy", .signature = "", .types = extIdleNotifyV1_dummyTypes + 0},
+    {.name = "get_idle_notification", .signature = "nuo", .types = _CExtIdleNotifierV1GetIdleNotificationTypes + 0},
+    {.name = "get_input_idle_notification",
+     .signature = "2nuo",
+     .types = _CExtIdleNotifierV1GetInputIdleNotificationTypes + 0},
 };
 
 const wl_interface ext_idle_notifier_v1_interface = {
-    .name = "ext_idle_notifier_v1", .version = 2,
-    .method_count = 3, .methods = _CExtIdleNotifierV1Requests,
-    .event_count = 0, .events = nullptr,
+    .name = "ext_idle_notifier_v1",
+    .version = 2,
+    .method_count = 3,
+    .methods = _CExtIdleNotifierV1Requests,
+    .event_count = 0,
+    .events = nullptr,
 };
 
 CCExtIdleNotifierV1::CCExtIdleNotifierV1(wl_proxy* resource) : pResource(resource) {
@@ -138,18 +145,21 @@ void CCExtIdleNotificationV1::sendDestroy() {
 }
 
 static const wl_message _CExtIdleNotificationV1Requests[] = {
-    { .name = "destroy", .signature = "", .types = extIdleNotifyV1_dummyTypes + 0},
+    {.name = "destroy", .signature = "", .types = extIdleNotifyV1_dummyTypes + 0},
 };
 
 static const wl_message _CExtIdleNotificationV1Events[] = {
-    { .name = "idled", .signature = "", .types = extIdleNotifyV1_dummyTypes + 0},
-    { .name = "resumed", .signature = "", .types = extIdleNotifyV1_dummyTypes + 0},
+    {.name = "idled", .signature = "", .types = extIdleNotifyV1_dummyTypes + 0},
+    {.name = "resumed", .signature = "", .types = extIdleNotifyV1_dummyTypes + 0},
 };
 
 const wl_interface ext_idle_notification_v1_interface = {
-    .name = "ext_idle_notification_v1", .version = 2,
-    .method_count = 1, .methods = _CExtIdleNotificationV1Requests,
-    .event_count = 2, .events = _CExtIdleNotificationV1Events,
+    .name = "ext_idle_notification_v1",
+    .version = 2,
+    .method_count = 1,
+    .methods = _CExtIdleNotificationV1Requests,
+    .event_count = 2,
+    .events = _CExtIdleNotificationV1Events,
 };
 
 CCExtIdleNotificationV1::CCExtIdleNotificationV1(wl_proxy* resource) : pResource(resource) {
@@ -165,11 +175,11 @@ CCExtIdleNotificationV1::~CCExtIdleNotificationV1() {
         sendDestroy();
 }
 
-void CCExtIdleNotificationV1::setIdled(F<void(CCExtIdleNotificationV1*)> &&handler) {
+void CCExtIdleNotificationV1::setIdled(F<void(CCExtIdleNotificationV1*)>&& handler) {
     requests.idled = std::move(handler);
 }
 
-void CCExtIdleNotificationV1::setResumed(F<void(CCExtIdleNotificationV1*)> &&handler) {
+void CCExtIdleNotificationV1::setResumed(F<void(CCExtIdleNotificationV1*)>&& handler) {
     requests.resumed = std::move(handler);
 }
 
