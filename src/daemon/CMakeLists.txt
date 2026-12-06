@@ -1,4 +1,5 @@
 add_executable(tetherd
+    airpods_handoff.cpp
     main.cpp
     notification.cpp
 )
