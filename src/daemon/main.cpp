@@ -19,6 +19,7 @@
 #include <string_view>
 #include <sys/eventfd.h>
 #include <sys/timerfd.h>
+#include <tether/app_icons.hpp>
 #include <tether/audio.hpp>
 #include <tether/bluetooth/airpods.hpp>
 #include <tether/bluetooth/config.hpp>
@@ -408,7 +409,8 @@ int main(int argc, char** argv) {
             if (backfill || message.outgoing || message.read)
                 return;
 
-            const bool hide_unknown = tether::bluetooth::load_config().hide_unknown_senders;
+            const auto config = tether::bluetooth::load_config();
+            const bool hide_unknown = config.hide_unknown_senders;
             std::string who;
             bool unknown = false;
             bool hidden = false;
@@ -434,6 +436,8 @@ int main(int argc, char** argv) {
                 who = message.peer_name.empty() ? message.peer_address : message.peer_name;
             tether::bluetooth::ancs::Notification as_notification;
             as_notification.app_id = tether::bluetooth::ancs::APP_ID_MESSAGES;
+            if (config.app_icons_enabled)
+                as_notification.icon_file = tether::app_icons::cached_icon(as_notification.app_id);
             // The reply action is only offered for a thread that has a route back.
             tether::bluetooth::Recipient recipient;
             std::string reply_error;
