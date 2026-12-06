@@ -172,7 +172,9 @@ namespace tether::tui {
         return lines;
     }
 
-    void Keymap::bind(std::vector<std::string> keys, std::string action) { bindings_[std::move(keys)] = std::move(action); }
+    void Keymap::bind(std::vector<std::string> keys, std::string action) {
+        bindings_[std::move(keys)] = std::move(action);
+    }
 
     bool Keymap::is_prefix(const std::vector<std::string>& keys) const {
         for (auto it = bindings_.lower_bound(keys); it != bindings_.end(); ++it) {

@@ -269,36 +269,35 @@ namespace tether::ui {
                 g_variant_builder_add(&props, "{sv}", key, g_variant_new_string(value.c_str()));
             };
             switch (id) {
-                case MENU_ROOT:
-                    add_str("children-display", "submenu");
-                    break;
-                case MENU_SHOW:
-                    add_str("label", _("Show Tether"));
-                    break;
-                case MENU_SEP_BT:
-                    add_str("type", "separator");
-                    g_variant_builder_add(&props, "{sv}", "visible", g_variant_new_boolean(bt_item_visible()));
-                    break;
-                case MENU_BLUETOOTH:
-                    add_str("label", bt_item_label());
-                    add_str("icon-name", g_bt_enabled ? "bluetooth-disabled-symbolic" : "bluetooth-active-symbolic");
-                    g_variant_builder_add(&props, "{sv}", "visible", g_variant_new_boolean(bt_item_visible()));
-                    break;
-                case MENU_SEP_QUIT:
-                    add_str("type", "separator");
-                    break;
-                case MENU_QUIT:
-                    add_str("label", _("Quit"));
-                    break;
-                case MENU_TRUST:
-                    // TRANSLATORS: {} is a Wi-Fi or network connection name.
-                    add_str("label", tether::tr_format(_("Show Tether on {}"), g_hidden_network_name));
-                    add_str("icon-name", "network-wireless-symbolic");
-                    g_variant_builder_add(
-                        &props, "{sv}", "visible", g_variant_new_boolean(!g_hidden_network_key.empty()));
-                    break;
-                default:
-                    break;
+            case MENU_ROOT:
+                add_str("children-display", "submenu");
+                break;
+            case MENU_SHOW:
+                add_str("label", _("Show Tether"));
+                break;
+            case MENU_SEP_BT:
+                add_str("type", "separator");
+                g_variant_builder_add(&props, "{sv}", "visible", g_variant_new_boolean(bt_item_visible()));
+                break;
+            case MENU_BLUETOOTH:
+                add_str("label", bt_item_label());
+                add_str("icon-name", g_bt_enabled ? "bluetooth-disabled-symbolic" : "bluetooth-active-symbolic");
+                g_variant_builder_add(&props, "{sv}", "visible", g_variant_new_boolean(bt_item_visible()));
+                break;
+            case MENU_SEP_QUIT:
+                add_str("type", "separator");
+                break;
+            case MENU_QUIT:
+                add_str("label", _("Quit"));
+                break;
+            case MENU_TRUST:
+                // TRANSLATORS: {} is a Wi-Fi or network connection name.
+                add_str("label", tether::tr_format(_("Show Tether on {}"), g_hidden_network_name));
+                add_str("icon-name", "network-wireless-symbolic");
+                g_variant_builder_add(&props, "{sv}", "visible", g_variant_new_boolean(!g_hidden_network_key.empty()));
+                break;
+            default:
+                break;
             }
             return g_variant_builder_end(&props);
         }
@@ -333,28 +332,28 @@ namespace tether::ui {
 
         void menu_activate(gint32 id) {
             switch (id) {
-                case MENU_SHOW:
-                    present_window();
-                    break;
-                case MENU_TRUST:
-                    if (!g_hidden_network_key.empty())
-                        daemon_send({{"command", "trust_network"}, {"key", g_hidden_network_key}});
-                    break;
-                case MENU_BLUETOOTH: {
-                    const bool enable = !g_bt_enabled;
-                    if (daemon_send({{"command", "bt_set_enabled"}, {"enabled", enable}})) {
-                        // The daemon confirms with bt_status; flip now so a quick reopen is not stale.
-                        g_bt_enabled = enable;
-                        menu_layout_changed();
-                    }
-                    break;
+            case MENU_SHOW:
+                present_window();
+                break;
+            case MENU_TRUST:
+                if (!g_hidden_network_key.empty())
+                    daemon_send({{"command", "trust_network"}, {"key", g_hidden_network_key}});
+                break;
+            case MENU_BLUETOOTH: {
+                const bool enable = !g_bt_enabled;
+                if (daemon_send({{"command", "bt_set_enabled"}, {"enabled", enable}})) {
+                    // The daemon confirms with bt_status; flip now so a quick reopen is not stale.
+                    g_bt_enabled = enable;
+                    menu_layout_changed();
                 }
-                case MENU_QUIT:
-                    if (GApplication* app = g_application_get_default())
-                        g_application_quit(app);
-                    break;
-                default:
-                    break;
+                break;
+            }
+            case MENU_QUIT:
+                if (GApplication* app = g_application_get_default())
+                    g_application_quit(app);
+                break;
+            default:
+                break;
             }
         }
 
@@ -496,13 +495,9 @@ namespace tether::ui {
                 return;
             GError* error = nullptr;
             // The menu goes first so the item's Menu property already points at it when the host reads it.
-            if (g_menu_node && g_dbus_connection_register_object(connection,
-                                                                 MENU_PATH,
-                                                                 g_menu_node->interfaces[0],
-                                                                 &MENU_VTABLE,
-                                                                 nullptr,
-                                                                 nullptr,
-                                                                 &error) != 0) {
+            if (g_menu_node &&
+                g_dbus_connection_register_object(
+                    connection, MENU_PATH, g_menu_node->interfaces[0], &MENU_VTABLE, nullptr, nullptr, &error) != 0) {
                 g_menu_exported = true;
             } else {
                 debug::log(WARN, "tray: could not export the menu ({})", error ? error->message : "unknown");

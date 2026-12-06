@@ -26,20 +26,19 @@
     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
     FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
     DEALINGS IN THE SOFTWARE.
-  
+
 */
 
 #pragma once
 
-#include <functional>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <wayland-client.h>
 
 #define F std::function
 
 struct wl_proxy;
-
 
 class CCExtIdleNotifierV1;
 class CCExtIdleNotificationV1;
@@ -54,40 +53,47 @@ extern const wl_interface ext_idle_notification_v1_interface;
 
 #endif
 
-
 class CCExtIdleNotifierV1 {
-  public:
+public:
     CCExtIdleNotifierV1(wl_proxy*);
     ~CCExtIdleNotifierV1();
 
-
     // set the data for this resource
-    void setData(void* data) {{
-        pData = data;
-    }}
+    void setData(void* data) {
+        {
+            pData = data;
+        }
+    }
 
     // get the data for this resource
-    void* data() {{
-        return pData;
-    }}
+    void* data() {
+        {
+            return pData;
+        }
+    }
 
     // get the raw wl_resource (wl_proxy) ptr
-    wl_proxy* resource() {{
-        return pResource;
-    }}
+    wl_proxy* resource() {
+        {
+            return pResource;
+        }
+    }
 
     // get the raw wl_proxy ptr
-    wl_proxy* proxy() {{
-        return pResource;
-    }}
+    wl_proxy* proxy() {
+        {
+            return pResource;
+        }
+    }
 
     // get the resource version
-    int version() {{
-        return wl_proxy_get_version(pResource);
-    }}
-            
-    // --------------- Requests --------------- //
+    int version() {
+        {
+            return wl_proxy_get_version(pResource);
+        }
+    }
 
+    // --------------- Requests --------------- //
 
     // --------------- Events --------------- //
 
@@ -95,7 +101,7 @@ class CCExtIdleNotifierV1 {
     wl_proxy* sendGetIdleNotification(uint32_t, wl_proxy*);
     wl_proxy* sendGetInputIdleNotification(uint32_t, wl_proxy*);
 
-  private:
+private:
     struct {
     } requests;
 
@@ -106,49 +112,56 @@ class CCExtIdleNotifierV1 {
     void* pData = nullptr;
 };
 
-
-
 class CCExtIdleNotificationV1 {
-  public:
+public:
     CCExtIdleNotificationV1(wl_proxy*);
     ~CCExtIdleNotificationV1();
 
-
     // set the data for this resource
-    void setData(void* data) {{
-        pData = data;
-    }}
+    void setData(void* data) {
+        {
+            pData = data;
+        }
+    }
 
     // get the data for this resource
-    void* data() {{
-        return pData;
-    }}
+    void* data() {
+        {
+            return pData;
+        }
+    }
 
     // get the raw wl_resource (wl_proxy) ptr
-    wl_proxy* resource() {{
-        return pResource;
-    }}
+    wl_proxy* resource() {
+        {
+            return pResource;
+        }
+    }
 
     // get the raw wl_proxy ptr
-    wl_proxy* proxy() {{
-        return pResource;
-    }}
+    wl_proxy* proxy() {
+        {
+            return pResource;
+        }
+    }
 
     // get the resource version
-    int version() {{
-        return wl_proxy_get_version(pResource);
-    }}
-            
+    int version() {
+        {
+            return wl_proxy_get_version(pResource);
+        }
+    }
+
     // --------------- Requests --------------- //
 
-    void setIdled(F<void(CCExtIdleNotificationV1*)> &&handler);
-    void setResumed(F<void(CCExtIdleNotificationV1*)> &&handler);
+    void setIdled(F<void(CCExtIdleNotificationV1*)>&& handler);
+    void setResumed(F<void(CCExtIdleNotificationV1*)>&& handler);
 
     // --------------- Events --------------- //
 
     void sendDestroy();
 
-  private:
+private:
     struct {
         F<void(CCExtIdleNotificationV1*)> idled;
         F<void(CCExtIdleNotificationV1*)> resumed;
@@ -160,7 +173,5 @@ class CCExtIdleNotificationV1 {
 
     void* pData = nullptr;
 };
-
-
 
 #undef F

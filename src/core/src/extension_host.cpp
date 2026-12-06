@@ -120,8 +120,8 @@ namespace tether {
 
         // A Flatpak can always write its own ~/.var/app dir, which browsers on the host can exec.
         const std::string app_id = flatpak_app_id();
-        const fs::path wrapper = app_id.empty() ? home / ".local/bin/tether-native-host"
-                                                : home / ".var/app" / app_id / "tether-native-host";
+        const fs::path wrapper =
+            app_id.empty() ? home / ".local/bin/tether-native-host" : home / ".var/app" / app_id / "tether-native-host";
         result.wrapper = wrapper.string();
 
         const std::string script = "#!/bin/sh\n"
