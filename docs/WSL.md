@@ -6,6 +6,11 @@ to Linux.
 
 ## Validated reference environment
 
+Last version check: 2026-12-08 on the Windows/Fedora WSL2 workstation. The
+software versions below describe the reference deployment; the current audit
+confirmed the installed versions but did not reproduce an attached Bluetooth
+controller or an active PipeWire/WirePlumber audio session.
+
 - Windows 11
 - Fedora Linux 45 on WSL2
 - Mirrored networking
@@ -55,7 +60,8 @@ the Bluetooth controller is assigned to WSL.
 
 The reference environment required local workarounds for:
 
-- WSLg clipboard crashes tracked in microsoft/wslg#1407.
+- WSLg clipboard crashes reported in microsoft/wslg#1407; this issue was not
+  revalidated on the workstation's current WSLg 1.0.79.
 - OBEX initialization in the WSL login environment.
 - WirePlumber Bluetooth seat monitoring.
 - Isolation of the Linux PipeWire PulseAudio socket from WSLg.
