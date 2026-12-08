@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-06 00:54+0100\n"
+"POT-Creation-Date: 2026-12-07 18:30-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -54,9 +54,9 @@ msgid "Send a file through tether."
 msgstr "Enviar um arquivo pelo tether."
 
 #: src/cli/main.cpp
-msgid "With --send-file, send to one connected device (name or fingerprint)."
+msgid "With --send-file, send to one paired device (name or fingerprint)."
 msgstr ""
-"Com --send-file, enviar para um dispositivo conectado (nome ou impressão "
+"Com --send-file, enviar para um dispositivo pareado (nome ou impressão "
 "digital)."
 
 #: src/cli/main.cpp
@@ -963,16 +963,24 @@ msgstr "Não foi possível ler o estado do daemon.\n"
 
 #: src/cli/main.cpp
 #, c++-format
-msgid "No connected device named {}. Run 'tether status' to see them.\n"
+msgid "No paired device named {}. Run 'tether status' to see them.\n"
 msgstr ""
-"Nenhum dispositivo conectado chamado {}. Execute 'tether status' para vê-"
-"los.\n"
+"Nenhum dispositivo pareado chamado {}. Execute 'tether status' para vê-los.\n"
 
 #: src/cli/main.cpp
 #, c++-format
 msgid "More than one device is named {}; pass its fingerprint instead.\n"
 msgstr ""
 "Mais de um dispositivo se chama {}; informe a impressão digital dele.\n"
+
+#: src/cli/main.cpp
+#, c++-format
+msgid "Transfer Failed: {}"
+msgstr "Falha na transferência: {}"
+
+#: src/cli/main.cpp
+msgid "Daemon closed the connection before the file was sent.\n"
+msgstr "O daemon fechou a conexão antes de o arquivo ser enviado.\n"
 
 #: src/cli/main.cpp
 msgid "shown on every network"
@@ -1208,11 +1216,6 @@ msgstr "--forget espera uma impressão digital.\n"
 #: src/cli/main.cpp
 msgid "No paired device with that fingerprint.\n"
 msgstr "Nenhum dispositivo pareado com essa impressão digital.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Transfer Failed: {}"
-msgstr "Falha na transferência: {}"
 
 #: src/cli/main.cpp
 msgid "A number is required, e.g. --bt-call +15551234567\n"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether 0.3.9\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-06 00:54+0100\n"
+"POT-Creation-Date: 2026-12-07 18:30-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -51,7 +51,7 @@ msgid "Send a file through tether."
 msgstr ""
 
 #: src/cli/main.cpp
-msgid "With --send-file, send to one connected device (name or fingerprint)."
+msgid "With --send-file, send to one paired device (name or fingerprint)."
 msgstr ""
 
 #: src/cli/main.cpp
@@ -874,12 +874,21 @@ msgstr ""
 
 #: src/cli/main.cpp
 #, c++-format
-msgid "No connected device named {}. Run 'tether status' to see them.\n"
+msgid "No paired device named {}. Run 'tether status' to see them.\n"
 msgstr ""
 
 #: src/cli/main.cpp
 #, c++-format
 msgid "More than one device is named {}; pass its fingerprint instead.\n"
+msgstr ""
+
+#: src/cli/main.cpp
+#, c++-format
+msgid "Transfer Failed: {}"
+msgstr ""
+
+#: src/cli/main.cpp
+msgid "Daemon closed the connection before the file was sent.\n"
 msgstr ""
 
 #: src/cli/main.cpp
@@ -1090,11 +1099,6 @@ msgstr ""
 
 #: src/cli/main.cpp
 msgid "No paired device with that fingerprint.\n"
-msgstr ""
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Transfer Failed: {}"
 msgstr ""
 
 #: src/cli/main.cpp

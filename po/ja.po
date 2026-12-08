@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-06 00:54+0100\n"
+"POT-Creation-Date: 2026-12-07 18:30-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Japanese\n"
@@ -52,10 +52,10 @@ msgid "Send a file through tether."
 msgstr "tether 経由でファイルを送信します。"
 
 #: src/cli/main.cpp
-msgid "With --send-file, send to one connected device (name or fingerprint)."
+msgid "With --send-file, send to one paired device (name or fingerprint)."
 msgstr ""
-"--send-file と併用し、接続中の 1 台のデバイスに送信します (名前またはフィン"
-"ガープリント)。"
+"--send-file と併用し、ペアリング済みの 1 台のデバイスに送信します (名前または"
+"フィンガープリント)。"
 
 #: src/cli/main.cpp
 msgid "Start the browser Native Messaging Host proxy loop."
@@ -957,10 +957,10 @@ msgstr "デーモンの状態を読み取れませんでした。\n"
 
 #: src/cli/main.cpp
 #, c++-format
-msgid "No connected device named {}. Run 'tether status' to see them.\n"
+msgid "No paired device named {}. Run 'tether status' to see them.\n"
 msgstr ""
-"{} という名前の接続中のデバイスはありません。'tether status' で確認してくださ"
-"い。\n"
+"{} という名前のペアリング済みデバイスはありません。'tether status' で確認して"
+"ください。\n"
 
 #: src/cli/main.cpp
 #, c++-format
@@ -968,6 +968,15 @@ msgid "More than one device is named {}; pass its fingerprint instead.\n"
 msgstr ""
 "{} という名前のデバイスが複数あります。代わりにフィンガープリントを指定してく"
 "ださい。\n"
+
+#: src/cli/main.cpp
+#, c++-format
+msgid "Transfer Failed: {}"
+msgstr "転送に失敗しました: {}"
+
+#: src/cli/main.cpp
+msgid "Daemon closed the connection before the file was sent.\n"
+msgstr "ファイルが送信される前にデーモンが接続を閉じました。\n"
 
 #: src/cli/main.cpp
 msgid "shown on every network"
@@ -1203,11 +1212,6 @@ msgstr "--forget にはフィンガープリントを指定してください。
 #: src/cli/main.cpp
 msgid "No paired device with that fingerprint.\n"
 msgstr "そのフィンガープリントを持つペアリング済みデバイスはありません。\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Transfer Failed: {}"
-msgstr "転送に失敗しました: {}"
 
 #: src/cli/main.cpp
 msgid "A number is required, e.g. --bt-call +15551234567\n"

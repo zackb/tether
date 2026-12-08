@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-06 00:54+0100\n"
+"POT-Creation-Date: 2026-12-07 18:30-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Dutch\n"
@@ -52,9 +52,9 @@ msgid "Send a file through tether."
 msgstr "Een bestand via tether versturen."
 
 #: src/cli/main.cpp
-msgid "With --send-file, send to one connected device (name or fingerprint)."
+msgid "With --send-file, send to one paired device (name or fingerprint)."
 msgstr ""
-"Met --send-file naar één verbonden apparaat versturen (naam of vingerafdruk)."
+"Met --send-file naar één gekoppeld apparaat versturen (naam of vingerafdruk)."
 
 #: src/cli/main.cpp
 msgid "Start the browser Native Messaging Host proxy loop."
@@ -963,9 +963,9 @@ msgstr "Kon de status van de daemon niet lezen.\n"
 
 #: src/cli/main.cpp
 #, c++-format
-msgid "No connected device named {}. Run 'tether status' to see them.\n"
+msgid "No paired device named {}. Run 'tether status' to see them.\n"
 msgstr ""
-"Geen verbonden apparaat met de naam {}. Voer 'tether status' uit om ze te "
+"Geen gekoppeld apparaat met de naam {}. Voer 'tether status' uit om ze te "
 "zien.\n"
 
 #: src/cli/main.cpp
@@ -973,6 +973,15 @@ msgstr ""
 msgid "More than one device is named {}; pass its fingerprint instead.\n"
 msgstr ""
 "Meer dan één apparaat heet {}; geef in plaats daarvan de vingerafdruk op.\n"
+
+#: src/cli/main.cpp
+#, c++-format
+msgid "Transfer Failed: {}"
+msgstr "Overdracht mislukt: {}"
+
+#: src/cli/main.cpp
+msgid "Daemon closed the connection before the file was sent.\n"
+msgstr "De daemon sloot de verbinding voordat het bestand verstuurd was.\n"
 
 #: src/cli/main.cpp
 msgid "shown on every network"
@@ -1208,11 +1217,6 @@ msgstr "--forget verwacht een vingerafdruk.\n"
 #: src/cli/main.cpp
 msgid "No paired device with that fingerprint.\n"
 msgstr "Geen gekoppeld apparaat met die vingerafdruk.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Transfer Failed: {}"
-msgstr "Overdracht mislukt: {}"
 
 #: src/cli/main.cpp
 msgid "A number is required, e.g. --bt-call +15551234567\n"

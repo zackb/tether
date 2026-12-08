@@ -30,7 +30,9 @@ Retrieve the current Wayland clipboard text from the daemon.
 Copy the provided string (or stdin if omitted) to the local Wayland clipboard.
 .TP
 \fB\-f, \-\-send-file\fR \fIFILE\fR
-Send a file to the currently connected device.
+Send a file to a paired device. When the iPhone app is asleep with background sync on, the file is
+queued and sent when the phone wakes; the daemon reads it then, so do not move or delete it before that.
+With \fB\-\-host\fR, the file goes only to a connected device.
 .TP
 \fB\-n, \-\-native-host\fR
 Start the browser Native Messaging Host proxy loop (used by browser extensions).
