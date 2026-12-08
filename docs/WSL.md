@@ -17,7 +17,7 @@ controller or an active PipeWire/WirePlumber audio session.
 - USBIPD-WIN 5.3.0
 - Intel AX210 Bluetooth
 - BlueZ 5.88
-- Tether 0.3.8
+- Tether 0.3.9 (working tree `c5df132`)
 - PipeWire 1.6.12
 - WirePlumber 0.5.19
 
