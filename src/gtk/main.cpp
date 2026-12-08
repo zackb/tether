@@ -444,6 +444,7 @@ namespace {
             if (event.value("command", "") == "bt_status") {
                 set_calls_tab_visible(event.value("calls_enabled", false));
                 contacts_view_set_sort(event.value("contacts_by_last_name", false));
+                notifications_view_set_muted(event.value("muted_apps", nlohmann::json::array()));
             }
             if (devices_view_handle_event(event))
                 return;

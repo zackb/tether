@@ -2,6 +2,7 @@
 
 #include <ctime>
 #include <message_format.hpp>
+#include <set>
 #include <tether/bluetooth/ancs/protocol.hpp>
 #include <tether/i18n.hpp>
 #include <ui_text.hpp>
@@ -67,10 +68,16 @@ namespace tether::tui {
                 }
                 if (mutable_app) {
                     const std::string app_name = n->value("app_name", app_id);
-                    rows.push_back(action_row(tr_format(_("Mute {} popups"), app_name), [app_id, app_name] {
-                        app::send(
-                            {{"command", "bt_mute_app"}, {"app_id", app_id}, {"app_name", app_name}, {"muted", true}});
-                        app::status(tr_format(_("Popups from {} muted."), app_name));
+                    const bool muted = muted_.contains(app_id);
+                    const std::string label =
+                        muted ? tr_format(_("Unmute {}"), app_name) : tr_format(_("Mute {} popups"), app_name);
+                    rows.push_back(action_row(label, [app_id, app_name, muted] {
+                        app::send({{"command", "bt_mute_app"},
+                                   {"app_id", app_id},
+                                   {"app_name", app_name},
+                                   {"muted", !muted}});
+                        app::status(
+                            tr_format(muted ? _("Popups from {} unmuted.") : _("Popups from {} muted."), app_name));
                     }));
                 }
                 return rows;
@@ -91,6 +98,12 @@ namespace tether::tui {
 
             bool handle_event(const json& event) override {
                 const std::string command = event.value("command", "");
+                if (command == "bt_status") {
+                    muted_.clear();
+                    for (const auto& app : event.value("muted_apps", json::array()))
+                        muted_.insert(app.value("app_id", ""));
+                    return false;
+                }
                 if (command == "bt_notifications") {
                     notifications_ = event.contains("notifications") && event["notifications"].is_array()
                                          ? event["notifications"]
@@ -149,6 +162,7 @@ namespace tether::tui {
             }
 
             json notifications_ = json::array();
+            std::set<std::string> muted_;
             std::string selected_;
             std::string status_ = _("Waiting for the iPhone.");
             bool visible_ = false;

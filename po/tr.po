@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-07 18:30-0800\n"
+"POT-Creation-Date: 2026-12-07 18:53-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Turkish\n"
@@ -869,7 +869,7 @@ msgstr "'{}' sessize alınmamış.\n"
 msgid "Popups from {} muted."
 msgstr "{} açılır bildirimleri sessize alındı."
 
-#: src/cli/main.cpp
+#: src/cli/main.cpp src/tui/notifications.cpp
 #, c++-format
 msgid "Popups from {} unmuted."
 msgstr "{} açılır bildirimlerinin sesi açıldı."
@@ -3030,10 +3030,11 @@ msgstr "Gönder"
 msgid "Retry"
 msgstr "Yeniden dene"
 
-#: src/gtk/notifications_view.cpp
-msgid "Stop popups from this app. Undo in Settings."
-msgstr ""
-"Bu uygulamanın açılır bildirimlerini durdurur. Ayarlar'dan geri alınabilir."
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+#: src/tui/settings.cpp
+#, c++-format
+msgid "Unmute {}"
+msgstr "{} sesini aç"
 
 #. TRANSLATORS: Spoken name of the button that stops desktop popups from the named app.
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
@@ -3544,11 +3545,6 @@ msgstr "Sessize alınan uygulamalar"
 
 #: src/tui/settings.cpp
 #, c++-format
-msgid "Unmute {}"
-msgstr "{} sesini aç"
-
-#: src/tui/settings.cpp
-#, c++-format
 msgid "Settings: {}"
 msgstr "Ayarlar: {}"
 
@@ -3658,6 +3654,11 @@ msgstr "iPhone;iOS;SMS;Mesajlar;Pano;Dosyalar;Bildirimler;Aramalar;AirPods;"
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Tether ile gönder"
+
+#~ msgid "Stop popups from this app. Undo in Settings."
+#~ msgstr ""
+#~ "Bu uygulamanın açılır bildirimlerini durdurur. Ayarlar'dan geri "
+#~ "alınabilir."
 
 #, c++-format
 #~ msgid "Mute {}"
