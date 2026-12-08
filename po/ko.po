@@ -51,9 +51,8 @@ msgid "Send a file through tether."
 msgstr "tether를 통해 파일을 보냅니다."
 
 #: src/cli/main.cpp
-#, fuzzy
 msgid "With --send-file, send to one paired device (name or fingerprint)."
-msgstr "--send-file와 함께 연결된 기기 하나로 보냅니다(이름 또는 지문)."
+msgstr "--send-file와 함께 페어링된 기기 하나로 보냅니다(이름 또는 지문)."
 
 #: src/cli/main.cpp
 msgid "Start the browser Native Messaging Host proxy loop."
@@ -941,10 +940,11 @@ msgid "Could not read the daemon's state.\n"
 msgstr "데몬의 상태를 읽을 수 없습니다.\n"
 
 #: src/cli/main.cpp
-#, fuzzy, c++-format
+#, c++-format
 msgid "No paired device named {}. Run 'tether status' to see them.\n"
 msgstr ""
-"{}(이)라는 연결된 기기가 없습니다. 'tether status'를 실행하여 확인하십시오.\n"
+"{}(이)라는 페어링된 기기가 없습니다. 'tether status'를 실행하여 확인하십시"
+"오.\n"
 
 #: src/cli/main.cpp
 #, c++-format
@@ -957,9 +957,8 @@ msgid "Transfer Failed: {}"
 msgstr "전송 실패: {}"
 
 #: src/cli/main.cpp
-#, fuzzy
 msgid "Daemon closed the connection before the file was sent.\n"
-msgstr "메시지가 전송되기 전에 데몬이 연결을 닫았습니다.\n"
+msgstr "파일이 전송되기 전에 데몬이 연결을 닫았습니다.\n"
 
 #: src/cli/main.cpp
 msgid "shown on every network"

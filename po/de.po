@@ -52,10 +52,9 @@ msgid "Send a file through tether."
 msgstr "Eine Datei über tether senden."
 
 #: src/cli/main.cpp
-#, fuzzy
 msgid "With --send-file, send to one paired device (name or fingerprint)."
 msgstr ""
-"Mit --send-file an ein verbundenes Gerät senden (Name oder Fingerabdruck)."
+"Mit --send-file an ein gekoppeltes Gerät senden (Name oder Fingerabdruck)."
 
 #: src/cli/main.cpp
 msgid "Start the browser Native Messaging Host proxy loop."
@@ -972,10 +971,10 @@ msgid "Could not read the daemon's state.\n"
 msgstr "Der Zustand des Daemons konnte nicht gelesen werden.\n"
 
 #: src/cli/main.cpp
-#, fuzzy, c++-format
+#, c++-format
 msgid "No paired device named {}. Run 'tether status' to see them.\n"
 msgstr ""
-"Kein verbundenes Gerät namens {}. Führen Sie 'tether status' aus, um sie "
+"Kein gekoppeltes Gerät namens {}. Führen Sie 'tether status' aus, um sie "
 "anzuzeigen.\n"
 
 #: src/cli/main.cpp
@@ -990,11 +989,9 @@ msgid "Transfer Failed: {}"
 msgstr "Übertragung fehlgeschlagen: {}"
 
 #: src/cli/main.cpp
-#, fuzzy
 msgid "Daemon closed the connection before the file was sent.\n"
 msgstr ""
-"Der Daemon hat die Verbindung geschlossen, bevor die Nachricht gesendet "
-"wurde.\n"
+"Der Daemon hat die Verbindung geschlossen, bevor die Datei gesendet wurde.\n"
 
 #: src/cli/main.cpp
 msgid "shown on every network"

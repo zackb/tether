@@ -51,9 +51,8 @@ msgid "Send a file through tether."
 msgstr "tether üzerinden bir dosya gönder."
 
 #: src/cli/main.cpp
-#, fuzzy
 msgid "With --send-file, send to one paired device (name or fingerprint)."
-msgstr "--send-file ile bağlı tek bir aygıta gönder (ad veya parmak izi)."
+msgstr "--send-file ile eşleşmiş tek bir aygıta gönder (ad veya parmak izi)."
 
 #: src/cli/main.cpp
 msgid "Start the browser Native Messaging Host proxy loop."
@@ -955,9 +954,10 @@ msgid "Could not read the daemon's state.\n"
 msgstr "Arka plandaki tetherd sürecinin durumu okunamadı.\n"
 
 #: src/cli/main.cpp
-#, fuzzy, c++-format
+#, c++-format
 msgid "No paired device named {}. Run 'tether status' to see them.\n"
-msgstr "{} adında bağlı aygıt yok. Görmek için 'tether status' çalıştırın.\n"
+msgstr ""
+"{} adında eşleşmiş aygıt yok. Görmek için 'tether status' çalıştırın.\n"
 
 #: src/cli/main.cpp
 #, c++-format
@@ -970,9 +970,8 @@ msgid "Transfer Failed: {}"
 msgstr "Aktarım başarısız: {}"
 
 #: src/cli/main.cpp
-#, fuzzy
 msgid "Daemon closed the connection before the file was sent.\n"
-msgstr "Arka plan hizmeti, mesaj gönderilmeden bağlantıyı kapattı.\n"
+msgstr "Arka plan hizmeti, dosya gönderilmeden bağlantıyı kapattı.\n"
 
 #: src/cli/main.cpp
 msgid "shown on every network"
