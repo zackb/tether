@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-07 18:30-0800\n"
+"POT-Creation-Date: 2026-12-07 18:53-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Korean\n"
@@ -856,7 +856,7 @@ msgstr "'{}'은(는) 음소거되어 있지 않습니다.\n"
 msgid "Popups from {} muted."
 msgstr "{} 팝업을 음소거했습니다."
 
-#: src/cli/main.cpp
+#: src/cli/main.cpp src/tui/notifications.cpp
 #, c++-format
 msgid "Popups from {} unmuted."
 msgstr "{} 팝업 음소거를 해제했습니다."
@@ -2995,9 +2995,11 @@ msgstr "보내기"
 msgid "Retry"
 msgstr "다시 시도"
 
-#: src/gtk/notifications_view.cpp
-msgid "Stop popups from this app. Undo in Settings."
-msgstr "이 앱의 팝업을 중지합니다. 설정에서 되돌릴 수 있습니다."
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+#: src/tui/settings.cpp
+#, c++-format
+msgid "Unmute {}"
+msgstr "{} 음소거 해제"
 
 #. TRANSLATORS: Spoken name of the button that stops desktop popups from the named app.
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
@@ -3500,11 +3502,6 @@ msgstr "음소거된 앱"
 
 #: src/tui/settings.cpp
 #, c++-format
-msgid "Unmute {}"
-msgstr "{} 음소거 해제"
-
-#: src/tui/settings.cpp
-#, c++-format
 msgid "Settings: {}"
 msgstr "설정: {}"
 
@@ -3614,6 +3611,9 @@ msgstr "iPhone;iOS;SMS;메시지;클립보드;파일;알림;통화;AirPods;"
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Tether로 보내기"
+
+#~ msgid "Stop popups from this app. Undo in Settings."
+#~ msgstr "이 앱의 팝업을 중지합니다. 설정에서 되돌릴 수 있습니다."
 
 #, c++-format
 #~ msgid "Mute {}"

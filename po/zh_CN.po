@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-07 18:30-0800\n"
+"POT-Creation-Date: 2026-12-07 18:53-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Simplified Chinese\n"
@@ -833,7 +833,7 @@ msgstr "“{}”未静音。\n"
 msgid "Popups from {} muted."
 msgstr "已静音 {} 的弹窗。"
 
-#: src/cli/main.cpp
+#: src/cli/main.cpp src/tui/notifications.cpp
 #, c++-format
 msgid "Popups from {} unmuted."
 msgstr "已取消静音 {} 的弹窗。"
@@ -2922,9 +2922,11 @@ msgstr "发送"
 msgid "Retry"
 msgstr "重试"
 
-#: src/gtk/notifications_view.cpp
-msgid "Stop popups from this app. Undo in Settings."
-msgstr "停止此应用的弹窗。可在设置中撤销。"
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+#: src/tui/settings.cpp
+#, c++-format
+msgid "Unmute {}"
+msgstr "取消静音 {}"
 
 #. TRANSLATORS: Spoken name of the button that stops desktop popups from the named app.
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
@@ -3412,11 +3414,6 @@ msgstr "已静音的应用"
 
 #: src/tui/settings.cpp
 #, c++-format
-msgid "Unmute {}"
-msgstr "取消静音 {}"
-
-#: src/tui/settings.cpp
-#, c++-format
 msgid "Settings: {}"
 msgstr "设置：{}"
 
@@ -3526,6 +3523,9 @@ msgstr "iPhone;iOS;SMS;信息;剪贴板;文件;通知;通话;AirPods;"
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "使用 Tether 发送"
+
+#~ msgid "Stop popups from this app. Undo in Settings."
+#~ msgstr "停止此应用的弹窗。可在设置中撤销。"
 
 #, c++-format
 #~ msgid "Mute {}"

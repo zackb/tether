@@ -13,4 +13,7 @@ namespace tether::ui {
     // Notifications are only re-read while the view is on screen.
     void notifications_view_set_visible(bool visible);
 
+    // Muted apps from bt_status, for the mute toggle's state.
+    void notifications_view_set_muted(const nlohmann::json& muted_apps);
+
 } // namespace tether::ui

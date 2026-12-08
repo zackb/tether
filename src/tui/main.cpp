@@ -258,6 +258,7 @@ namespace tether::tui {
             find_tab("settings")->page->handle_event(event);
             if (event.value("command", "") == "bt_status") {
                 find_tab("calls")->page->handle_event(event);
+                find_tab("notifications")->page->handle_event(event);
                 if (!tab().page->shown())
                     switch_tab(0);
             }

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-07 18:30-0800\n"
+"POT-Creation-Date: 2026-12-07 18:53-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Polish\n"
@@ -881,7 +881,7 @@ msgstr "'{}' nie jest wyciszona.\n"
 msgid "Popups from {} muted."
 msgstr "Wyciszono powiadomienia z {}."
 
-#: src/cli/main.cpp
+#: src/cli/main.cpp src/tui/notifications.cpp
 #, c++-format
 msgid "Popups from {} unmuted."
 msgstr "Przywrócono powiadomienia z {}."
@@ -3064,11 +3064,11 @@ msgstr "Wyślij"
 msgid "Retry"
 msgstr "Ponów"
 
-#: src/gtk/notifications_view.cpp
-msgid "Stop popups from this app. Undo in Settings."
-msgstr ""
-"Wyłącza wyskakujące powiadomienia z tej aplikacji. Można cofnąć w "
-"Ustawieniach."
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+#: src/tui/settings.cpp
+#, c++-format
+msgid "Unmute {}"
+msgstr "Wyłącz wyciszenie {}"
 
 #. TRANSLATORS: Spoken name of the button that stops desktop popups from the named app.
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
@@ -3577,11 +3577,6 @@ msgstr "Wyciszone aplikacje"
 
 #: src/tui/settings.cpp
 #, c++-format
-msgid "Unmute {}"
-msgstr "Wyłącz wyciszenie {}"
-
-#: src/tui/settings.cpp
-#, c++-format
 msgid "Settings: {}"
 msgstr "Ustawienia: {}"
 
@@ -3691,6 +3686,11 @@ msgstr "iPhone;iOS;SMS;Wiadomości;Schowek;Pliki;Powiadomienia;Połączenia;AirP
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Wyślij przez Tether"
+
+#~ msgid "Stop popups from this app. Undo in Settings."
+#~ msgstr ""
+#~ "Wyłącza wyskakujące powiadomienia z tej aplikacji. Można cofnąć w "
+#~ "Ustawieniach."
 
 #, c++-format
 #~ msgid "Mute {}"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-07 18:30-0800\n"
+"POT-Creation-Date: 2026-12-07 18:53-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Dutch\n"
@@ -877,7 +877,7 @@ msgstr "'{}' is niet gedempt.\n"
 msgid "Popups from {} muted."
 msgstr "Meldingen van {} gedempt."
 
-#: src/cli/main.cpp
+#: src/cli/main.cpp src/tui/notifications.cpp
 #, c++-format
 msgid "Popups from {} unmuted."
 msgstr "Meldingen van {} weer aan."
@@ -3065,9 +3065,11 @@ msgstr "Versturen"
 msgid "Retry"
 msgstr "Opnieuw proberen"
 
-#: src/gtk/notifications_view.cpp
-msgid "Stop popups from this app. Undo in Settings."
-msgstr "Stopt meldingen van deze app. Ongedaan maken in Instellingen."
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+#: src/tui/settings.cpp
+#, c++-format
+msgid "Unmute {}"
+msgstr "Dempen van {} opheffen"
 
 #. TRANSLATORS: Spoken name of the button that stops desktop popups from the named app.
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
@@ -3578,11 +3580,6 @@ msgstr "Gedempte apps"
 
 #: src/tui/settings.cpp
 #, c++-format
-msgid "Unmute {}"
-msgstr "Dempen van {} opheffen"
-
-#: src/tui/settings.cpp
-#, c++-format
 msgid "Settings: {}"
 msgstr "Instellingen: {}"
 
@@ -3692,6 +3689,9 @@ msgstr "iPhone;iOS;SMS;Berichten;Klembord;Bestanden;Meldingen;Gesprekken;AirPods
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Versturen met Tether"
+
+#~ msgid "Stop popups from this app. Undo in Settings."
+#~ msgstr "Stopt meldingen van deze app. Ongedaan maken in Instellingen."
 
 #, c++-format
 #~ msgid "Mute {}"

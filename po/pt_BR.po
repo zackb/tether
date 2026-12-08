@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-07 18:30-0800\n"
+"POT-Creation-Date: 2026-12-07 18:53-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -877,7 +877,7 @@ msgstr "'{}' não está silenciado.\n"
 msgid "Popups from {} muted."
 msgstr "Pop-ups de {} silenciados."
 
-#: src/cli/main.cpp
+#: src/cli/main.cpp src/tui/notifications.cpp
 #, c++-format
 msgid "Popups from {} unmuted."
 msgstr "Pop-ups de {} reativados."
@@ -3064,9 +3064,11 @@ msgstr "Enviar"
 msgid "Retry"
 msgstr "Tentar novamente"
 
-#: src/gtk/notifications_view.cpp
-msgid "Stop popups from this app. Undo in Settings."
-msgstr "Para os pop-ups deste app. Desfaça em Configurações."
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+#: src/tui/settings.cpp
+#, c++-format
+msgid "Unmute {}"
+msgstr "Reativar {}"
 
 #. TRANSLATORS: Spoken name of the button that stops desktop popups from the named app.
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
@@ -3573,11 +3575,6 @@ msgstr "Apps silenciados"
 
 #: src/tui/settings.cpp
 #, c++-format
-msgid "Unmute {}"
-msgstr "Reativar {}"
-
-#: src/tui/settings.cpp
-#, c++-format
 msgid "Settings: {}"
 msgstr "Configurações: {}"
 
@@ -3689,6 +3686,9 @@ msgstr ""
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Enviar com o Tether"
+
+#~ msgid "Stop popups from this app. Undo in Settings."
+#~ msgstr "Para os pop-ups deste app. Desfaça em Configurações."
 
 #, c++-format
 #~ msgid "Mute {}"

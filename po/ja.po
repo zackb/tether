@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-07 18:30-0800\n"
+"POT-Creation-Date: 2026-12-07 18:53-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Japanese\n"
@@ -871,7 +871,7 @@ msgstr "'{}' はミュートされていません。\n"
 msgid "Popups from {} muted."
 msgstr "{} のポップアップをミュートしました。"
 
-#: src/cli/main.cpp
+#: src/cli/main.cpp src/tui/notifications.cpp
 #, c++-format
 msgid "Popups from {} unmuted."
 msgstr "{} のポップアップのミュートを解除しました。"
@@ -3039,9 +3039,11 @@ msgstr "送信"
 msgid "Retry"
 msgstr "再試行"
 
-#: src/gtk/notifications_view.cpp
-msgid "Stop popups from this app. Undo in Settings."
-msgstr "このアプリのポップアップを止めます。設定で元に戻せます。"
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+#: src/tui/settings.cpp
+#, c++-format
+msgid "Unmute {}"
+msgstr "{} のミュートを解除"
 
 #. TRANSLATORS: Spoken name of the button that stops desktop popups from the named app.
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
@@ -3549,11 +3551,6 @@ msgstr "ミュート中のアプリ"
 
 #: src/tui/settings.cpp
 #, c++-format
-msgid "Unmute {}"
-msgstr "{} のミュートを解除"
-
-#: src/tui/settings.cpp
-#, c++-format
 msgid "Settings: {}"
 msgstr "設定: {}"
 
@@ -3663,6 +3660,9 @@ msgstr "iPhone;iOS;SMS;メッセージ;クリップボード;ファイル;通知
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Tetherで送信"
+
+#~ msgid "Stop popups from this app. Undo in Settings."
+#~ msgstr "このアプリのポップアップを止めます。設定で元に戻せます。"
 
 #, c++-format
 #~ msgid "Mute {}"
