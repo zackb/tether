@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-06 00:54+0100\n"
+"POT-Creation-Date: 2026-12-07 18:30-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Simplified Chinese\n"
@@ -51,7 +51,8 @@ msgid "Send a file through tether."
 msgstr "通过 tether 发送文件。"
 
 #: src/cli/main.cpp
-msgid "With --send-file, send to one connected device (name or fingerprint)."
+#, fuzzy
+msgid "With --send-file, send to one paired device (name or fingerprint)."
 msgstr "与 --send-file 配合使用，发送到一台已连接的设备（名称或指纹）。"
 
 #: src/cli/main.cpp
@@ -916,14 +917,24 @@ msgid "Could not read the daemon's state.\n"
 msgstr "无法读取守护进程的状态。\n"
 
 #: src/cli/main.cpp
-#, c++-format
-msgid "No connected device named {}. Run 'tether status' to see them.\n"
+#, fuzzy, c++-format
+msgid "No paired device named {}. Run 'tether status' to see them.\n"
 msgstr "没有名为 {} 的已连接设备。运行 'tether status' 查看。\n"
 
 #: src/cli/main.cpp
 #, c++-format
 msgid "More than one device is named {}; pass its fingerprint instead.\n"
 msgstr "有多台设备名为 {}；请改为指定其指纹。\n"
+
+#: src/cli/main.cpp
+#, c++-format
+msgid "Transfer Failed: {}"
+msgstr "传输失败：{}"
+
+#: src/cli/main.cpp
+#, fuzzy
+msgid "Daemon closed the connection before the file was sent.\n"
+msgstr "信息发送前守护进程已关闭连接。\n"
 
 #: src/cli/main.cpp
 msgid "shown on every network"
@@ -1153,11 +1164,6 @@ msgstr "--forget 需要一个指纹。\n"
 #: src/cli/main.cpp
 msgid "No paired device with that fingerprint.\n"
 msgstr "没有使用该指纹的已配对设备。\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Transfer Failed: {}"
-msgstr "传输失败：{}"
 
 #: src/cli/main.cpp
 msgid "A number is required, e.g. --bt-call +15551234567\n"

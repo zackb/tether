@@ -6,6 +6,7 @@
 #include <csignal>
 #include <cstring>
 #include <ctime>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
@@ -186,7 +187,7 @@ static const Opt kOptions[] = {
     {"-s, --set-clipboard", N_("Take string input and copy it to the local Wayland clipboard.")},
     {"--share-clipboard", N_("Send the current Wayland clipboard to connected devices.")},
     {"-f, --send-file", N_("Send a file through tether.")},
-    {"--to <name>", N_("With --send-file, send to one connected device (name or fingerprint).")},
+    {"--to <name>", N_("With --send-file, send to one paired device (name or fingerprint).")},
     {"-n, --native-host", N_("Start the browser Native Messaging Host proxy loop.")},
     {"-d, --discover", N_("Scan the local network for tetherd instances via mDNS.")},
     {"--host <ip>", N_("Connect over TCP to daemon ip instead of UNIX Socket.")},
@@ -1323,7 +1324,8 @@ static nlohmann::json state_snapshot(tether::Client& client) {
     return snapshot;
 }
 
-// Matches a paired, connected peer by fingerprint or case-insensitive name.
+// Matches a paired peer by fingerprint or case-insensitive name. It need not be connected: the daemon queues a
+// file for a phone that is asleep.
 static bool resolve_send_target(tether::Client& client, const std::string& wanted, std::string& fingerprint) {
     nlohmann::json snap;
     try {
@@ -1334,9 +1336,9 @@ static bool resolve_send_target(tether::Client& client, const std::string& wante
     }
 
     std::set<std::string> matches;
-    for (const auto& c : snap.value("connected_clients", nlohmann::json::array())) {
+    for (const auto& c : snap.value("paired_devices", nlohmann::json::array())) {
         const std::string print = c.value("fingerprint", "");
-        if (!c.value("paired", false) || print.empty())
+        if (print.empty())
             continue;
         if (print == wanted || strcasecmp(c.value("device_name", "").c_str(), wanted.c_str()) == 0)
             matches.insert(print);
@@ -1347,10 +1349,62 @@ static bool resolve_send_target(tether::Client& client, const std::string& wante
         return true;
     }
     if (matches.empty())
-        debug::log(ERR, _("No connected device named {}. Run 'tether status' to see them.\n"), wanted);
+        debug::log(ERR, _("No paired device named {}. Run 'tether status' to see them.\n"), wanted);
     else
         debug::log(ERR, _("More than one device is named {}; pass its fingerprint instead.\n"), wanted);
     return false;
+}
+
+// Send the file path to the daemon via send_file. Queues the file and wakes the phoneif needed.
+static int send_file_via_daemon(tether::Client& client, const std::string& path, const std::string& target) {
+    std::error_code ec;
+    if (path.empty() || !std::filesystem::is_regular_file(path, ec)) {
+        debug::log(ERR, _("Transfer Failed: {}"), "Invalid or missing file path.\n");
+        return 1;
+    }
+    const std::string absolute = std::filesystem::absolute(path, ec).string();
+    const std::string operation_id = "send_file-" + std::to_string(getpid());
+
+    nlohmann::json request{{"command", "send_file"}, {"path", absolute}, {"operation_id", operation_id}};
+    if (!target.empty())
+        request["target"] = target;
+    client.send("{\"command\":\"subscribe\"}\n");
+    if (!client.send(request.dump() + "\n")) {
+        debug::log(ERR, _("Could not reach the daemon.\n"));
+        return 1;
+    }
+
+    std::string buffer;
+    char buf[8192];
+    while (true) {
+        const ssize_t n = client.read(buf, sizeof(buf));
+        if (n <= 0) {
+            debug::log(ERR, _("Daemon closed the connection before the file was sent.\n"));
+            return 1;
+        }
+        buffer.append(buf, n);
+
+        size_t pos;
+        while ((pos = buffer.find('\n')) != std::string::npos) {
+            const std::string line = buffer.substr(0, pos);
+            buffer.erase(0, pos + 1);
+            nlohmann::json event;
+            try {
+                event = nlohmann::json::parse(line);
+            } catch (const std::exception&) {
+                continue;
+            }
+            if (event.value("command", "") != "file_send_complete" || event.value("operation_id", "") != operation_id)
+                continue;
+            const std::string message = event.value("message", "");
+            if (event.value("success", false)) {
+                debug::log(INFO, "{}\n", message);
+                return 0;
+            }
+            debug::log(ERR, "{}\n", message);
+            return 1;
+        }
+    }
 }
 
 // Where Tether shows itself, from the state snapshot.
@@ -1858,6 +1912,9 @@ int main(int argc, char* argv[]) {
         if (!send_to.empty() && !resolve_send_target(client, send_to, target))
             return 1;
         debug::log(INFO, "Sending {}...", arg_val);
+        // --host streams the bytes
+        if (host.empty())
+            return send_file_via_daemon(client, arg_val, target);
         if (!client.send_file(arg_val, err, target)) {
             debug::log(ERR, _("Transfer Failed: {}"), err);
             return 1;

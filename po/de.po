@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-06 00:54+0100\n"
+"POT-Creation-Date: 2026-12-07 18:30-0800\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: German\n"
@@ -52,7 +52,8 @@ msgid "Send a file through tether."
 msgstr "Eine Datei über tether senden."
 
 #: src/cli/main.cpp
-msgid "With --send-file, send to one connected device (name or fingerprint)."
+#, fuzzy
+msgid "With --send-file, send to one paired device (name or fingerprint)."
 msgstr ""
 "Mit --send-file an ein verbundenes Gerät senden (Name oder Fingerabdruck)."
 
@@ -971,8 +972,8 @@ msgid "Could not read the daemon's state.\n"
 msgstr "Der Zustand des Daemons konnte nicht gelesen werden.\n"
 
 #: src/cli/main.cpp
-#, c++-format
-msgid "No connected device named {}. Run 'tether status' to see them.\n"
+#, fuzzy, c++-format
+msgid "No paired device named {}. Run 'tether status' to see them.\n"
 msgstr ""
 "Kein verbundenes Gerät namens {}. Führen Sie 'tether status' aus, um sie "
 "anzuzeigen.\n"
@@ -982,6 +983,18 @@ msgstr ""
 msgid "More than one device is named {}; pass its fingerprint instead.\n"
 msgstr ""
 "Mehrere Geräte heißen {}; geben Sie stattdessen den Fingerabdruck an.\n"
+
+#: src/cli/main.cpp
+#, c++-format
+msgid "Transfer Failed: {}"
+msgstr "Übertragung fehlgeschlagen: {}"
+
+#: src/cli/main.cpp
+#, fuzzy
+msgid "Daemon closed the connection before the file was sent.\n"
+msgstr ""
+"Der Daemon hat die Verbindung geschlossen, bevor die Nachricht gesendet "
+"wurde.\n"
 
 #: src/cli/main.cpp
 msgid "shown on every network"
@@ -1219,11 +1232,6 @@ msgstr "--forget erwartet einen Fingerabdruck.\n"
 #: src/cli/main.cpp
 msgid "No paired device with that fingerprint.\n"
 msgstr "Kein gekoppeltes Gerät mit diesem Fingerabdruck.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Transfer Failed: {}"
-msgstr "Übertragung fehlgeschlagen: {}"
 
 #: src/cli/main.cpp
 msgid "A number is required, e.g. --bt-call +15551234567\n"

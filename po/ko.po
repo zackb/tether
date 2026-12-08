@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-06 00:54+0100\n"
+"POT-Creation-Date: 2026-12-07 18:30-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Korean\n"
@@ -51,7 +51,8 @@ msgid "Send a file through tether."
 msgstr "tether를 통해 파일을 보냅니다."
 
 #: src/cli/main.cpp
-msgid "With --send-file, send to one connected device (name or fingerprint)."
+#, fuzzy
+msgid "With --send-file, send to one paired device (name or fingerprint)."
 msgstr "--send-file와 함께 연결된 기기 하나로 보냅니다(이름 또는 지문)."
 
 #: src/cli/main.cpp
@@ -940,8 +941,8 @@ msgid "Could not read the daemon's state.\n"
 msgstr "데몬의 상태를 읽을 수 없습니다.\n"
 
 #: src/cli/main.cpp
-#, c++-format
-msgid "No connected device named {}. Run 'tether status' to see them.\n"
+#, fuzzy, c++-format
+msgid "No paired device named {}. Run 'tether status' to see them.\n"
 msgstr ""
 "{}(이)라는 연결된 기기가 없습니다. 'tether status'를 실행하여 확인하십시오.\n"
 
@@ -949,6 +950,16 @@ msgstr ""
 #, c++-format
 msgid "More than one device is named {}; pass its fingerprint instead.\n"
 msgstr "{}(이)라는 기기가 여러 대입니다. 대신 지문을 지정하십시오.\n"
+
+#: src/cli/main.cpp
+#, c++-format
+msgid "Transfer Failed: {}"
+msgstr "전송 실패: {}"
+
+#: src/cli/main.cpp
+#, fuzzy
+msgid "Daemon closed the connection before the file was sent.\n"
+msgstr "메시지가 전송되기 전에 데몬이 연결을 닫았습니다.\n"
 
 #: src/cli/main.cpp
 msgid "shown on every network"
@@ -1181,11 +1192,6 @@ msgstr "--forget에는 지문을 지정해야 합니다.\n"
 #: src/cli/main.cpp
 msgid "No paired device with that fingerprint.\n"
 msgstr "해당 지문을 가진 페어링된 기기가 없습니다.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Transfer Failed: {}"
-msgstr "전송 실패: {}"
 
 #: src/cli/main.cpp
 msgid "A number is required, e.g. --bt-call +15551234567\n"

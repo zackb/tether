@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-06 00:54+0100\n"
+"POT-Creation-Date: 2026-12-07 18:30-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Italian\n"
@@ -52,7 +52,8 @@ msgid "Send a file through tether."
 msgstr "Invia un file tramite tether."
 
 #: src/cli/main.cpp
-msgid "With --send-file, send to one connected device (name or fingerprint)."
+#, fuzzy
+msgid "With --send-file, send to one paired device (name or fingerprint)."
 msgstr ""
 "Con --send-file, invia a un solo dispositivo connesso (nome o impronta)."
 
@@ -964,8 +965,8 @@ msgid "Could not read the daemon's state.\n"
 msgstr "Impossibile leggere lo stato del demone.\n"
 
 #: src/cli/main.cpp
-#, c++-format
-msgid "No connected device named {}. Run 'tether status' to see them.\n"
+#, fuzzy, c++-format
+msgid "No paired device named {}. Run 'tether status' to see them.\n"
 msgstr ""
 "Nessun dispositivo connesso di nome {}. Esegui 'tether status' per vederli.\n"
 
@@ -973,6 +974,17 @@ msgstr ""
 #, c++-format
 msgid "More than one device is named {}; pass its fingerprint instead.\n"
 msgstr "Più dispositivi si chiamano {}; indica invece la sua impronta.\n"
+
+#: src/cli/main.cpp
+#, c++-format
+msgid "Transfer Failed: {}"
+msgstr "Trasferimento non riuscito: {}"
+
+#: src/cli/main.cpp
+#, fuzzy
+msgid "Daemon closed the connection before the file was sent.\n"
+msgstr ""
+"Il daemon ha chiuso la connessione prima che il messaggio fosse inviato.\n"
 
 #: src/cli/main.cpp
 msgid "shown on every network"
@@ -1206,11 +1218,6 @@ msgstr "--forget richiede un'impronta.\n"
 #: src/cli/main.cpp
 msgid "No paired device with that fingerprint.\n"
 msgstr "Nessun dispositivo accoppiato con quell'impronta.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Transfer Failed: {}"
-msgstr "Trasferimento non riuscito: {}"
 
 #: src/cli/main.cpp
 msgid "A number is required, e.g. --bt-call +15551234567\n"
