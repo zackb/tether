@@ -115,7 +115,7 @@ namespace tether {
                                   const std::vector<bluetooth::Message>& messages,
                                   std::optional<int64_t> newest_known) {
         const auto config = bluetooth::load_config();
-        if (!config.missed_message_popups)
+        if (!config.desktop_popups_enabled)
             return;
 
         // A code that arrived while the phone was away has most likely expired,

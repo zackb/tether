@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-06 13:02-0600\n"
+"POT-Creation-Date: 2026-12-09 10:12-0600\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Simplified Chinese\n"
@@ -3109,17 +3109,6 @@ msgid "Off shows only the sender."
 msgstr "关闭后仅显示发件人。"
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Show messages missed while away"
-msgstr "显示离开期间错过的消息"
-
-#: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid ""
-"When the iPhone reconnects, unread messages that arrived meanwhile pop up. "
-"More than three become one summary."
-msgstr ""
-"iPhone 重新连接时，会弹出这段时间收到的未读消息。超过三条时合并为一条摘要。"
-
-#: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Security"
 msgstr "安全"
 
@@ -3550,6 +3539,16 @@ msgstr "iPhone;iOS;SMS;信息;剪贴板;文件;通知;通话;AirPods;"
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "使用 Tether 发送"
+
+#~ msgid "Show messages missed while away"
+#~ msgstr "显示离开期间错过的消息"
+
+#~ msgid ""
+#~ "When the iPhone reconnects, unread messages that arrived meanwhile pop "
+#~ "up. More than three become one summary."
+#~ msgstr ""
+#~ "iPhone 重新连接时，会弹出这段时间收到的未读消息。超过三条时合并为一条摘"
+#~ "要。"
 
 #, c++-format
 #~ msgid "Mute {}"

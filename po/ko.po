@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-06 13:02-0600\n"
+"POT-Creation-Date: 2026-12-09 10:12-0600\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Korean\n"
@@ -3185,18 +3185,6 @@ msgid "Off shows only the sender."
 msgstr "끄면 보낸 사람만 표시합니다."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Show messages missed while away"
-msgstr "자리를 비운 동안 놓친 메시지 표시"
-
-#: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid ""
-"When the iPhone reconnects, unread messages that arrived meanwhile pop up. "
-"More than three become one summary."
-msgstr ""
-"iPhone이 다시 연결되면 그 사이 도착한 읽지 않은 메시지가 표시됩니다. 세 개가 "
-"넘으면 하나의 요약으로 묶입니다."
-
-#: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Security"
 msgstr "보안"
 
@@ -3638,6 +3626,16 @@ msgstr "iPhone;iOS;SMS;메시지;클립보드;파일;알림;통화;AirPods;"
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Tether로 보내기"
+
+#~ msgid "Show messages missed while away"
+#~ msgstr "자리를 비운 동안 놓친 메시지 표시"
+
+#~ msgid ""
+#~ "When the iPhone reconnects, unread messages that arrived meanwhile pop "
+#~ "up. More than three become one summary."
+#~ msgstr ""
+#~ "iPhone이 다시 연결되면 그 사이 도착한 읽지 않은 메시지가 표시됩니다. 세 개"
+#~ "가 넘으면 하나의 요약으로 묶입니다."
 
 #, c++-format
 #~ msgid "Mute {}"

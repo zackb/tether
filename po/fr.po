@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-06 13:02-0600\n"
+"POT-Creation-Date: 2026-12-09 10:12-0600\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: French\n"
@@ -3289,18 +3289,6 @@ msgid "Off shows only the sender."
 msgstr "Désactivé, seul l'expéditeur est affiché."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Show messages missed while away"
-msgstr "Afficher les messages manqués pendant l'absence"
-
-#: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid ""
-"When the iPhone reconnects, unread messages that arrived meanwhile pop up. "
-"More than three become one summary."
-msgstr ""
-"Quand l'iPhone se reconnecte, les messages non lus arrivés entre-temps "
-"s'affichent. Au-delà de trois, ils sont regroupés en un seul résumé."
-
-#: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid "Security"
 msgstr "Sécurité"
 
@@ -3749,6 +3737,16 @@ msgstr ""
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Envoyer avec Tether"
+
+#~ msgid "Show messages missed while away"
+#~ msgstr "Afficher les messages manqués pendant l'absence"
+
+#~ msgid ""
+#~ "When the iPhone reconnects, unread messages that arrived meanwhile pop "
+#~ "up. More than three become one summary."
+#~ msgstr ""
+#~ "Quand l'iPhone se reconnecte, les messages non lus arrivés entre-temps "
+#~ "s'affichent. Au-delà de trois, ils sont regroupés en un seul résumé."
 
 #, c++-format
 #~ msgid "Mute {}"
