@@ -8,6 +8,7 @@
 #include <cerrno>
 #include <cstdlib>
 #include <cstring>
+#include <fcntl.h>
 #include <filesystem>
 #include <fstream>
 #include <netdb.h>
@@ -71,29 +72,32 @@ namespace tether {
         return Crypto::get_peer_fingerprint(ssl_);
     }
 
-    // systemd owns the daemon once its user unit is enabled, and the wants
-    // symlink is what 'systemctl --user enable' writes. Spawning our own tetherd
-    // alongside it leaves an orphan holding the TCP listener, which the unit then
-    // cannot bind, so it would restart into the failure until systemd gives up.
-    static bool systemd_owns_tetherd() {
-        std::filesystem::path config;
-        if (const char* config_home = std::getenv("XDG_CONFIG_HOME"); config_home && *config_home == '/')
-            config = config_home;
-        else if (const char* home = std::getenv("HOME"); home && *home)
-            config = std::filesystem::path(home) / ".config";
-        else
+    // Runs 'systemctl --user <verb> tetherd.service' and reports whether it succeeded.
+    static bool systemctl_user(const char* verb) {
+        const pid_t pid = fork();
+        if (pid < 0)
             return false;
-
-        std::error_code ec;
-        return std::filesystem::exists(config / "systemd/user/default.target.wants/tetherd.service", ec);
+        if (pid == 0) {
+            if (const int null = open("/dev/null", O_RDWR); null >= 0) {
+                dup2(null, STDIN_FILENO);
+                dup2(null, STDOUT_FILENO);
+                dup2(null, STDERR_FILENO);
+            }
+            execlp("systemctl", "systemctl", "--user", "--quiet", verb, "tetherd.service", nullptr);
+            _exit(127);
+        }
+        int status = 0;
+        return waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0;
     }
 
     void spawn_daemon() {
         // A container/process supervisor owns the daemon, including while it is down.
         if (const char* value = std::getenv("TETHER_NO_AUTOSTART"); value && std::string_view(value) == "1")
             return;
-        // Let systemd start it, and stay out of the way when it already does.
-        if (systemd_owns_tetherd())
+        // When the user unit is enabled, however that was done, let systemd start it. Spawning our own alongside it
+        // leaves an orphan holding the TCP listener, which the unit then cannot bind. A masked unit, no user manager
+        // or no systemctl all fail here, and we spawn our own as before.
+        if (systemctl_user("is-enabled") && systemctl_user("start"))
             return;
 
         // everything the child needs is resolved before the fork
