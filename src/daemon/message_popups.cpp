@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <mutex>
+#include <unordered_map>
 #include <tether/app_icons.hpp>
 #include <tether/bluetooth/ancs/notifications.hpp>
 #include <tether/bluetooth/ancs/protocol.hpp>
@@ -121,16 +122,21 @@ namespace tether {
         // A code that arrived while the phone was away has most likely expired,
         // so it neither lets a hidden thread through nor offers a copy action.
         const std::string no_code;
+        // The popup each eligible message earns, kept by its handle so the
+        // per-message branch below does not look the sender up a second time.
         std::vector<bluetooth::Message> missed;
+        std::unordered_map<std::string, NotificationSpec> popups;
         for (const auto& message : messages)
-            if (popup_for(message, no_code, config.hide_unknown_senders, config.app_icons_enabled))
+            if (auto popup = popup_for(message, no_code, config.hide_unknown_senders, config.app_icons_enabled)) {
+                popups.emplace(message.handle, std::move(*popup));
                 missed.push_back(message);
+            }
 
         const auto plan = bluetooth::plan_catch_up(std::move(missed), newest_known);
         if (const auto* each = std::get_if<bluetooth::CatchUpEach>(&plan)) {
             for (const auto& message : each->messages)
-                if (auto popup = popup_for(message, no_code, config.hide_unknown_senders, config.app_icons_enabled))
-                    notifier.notify(*popup);
+                if (const auto found = popups.find(message.handle); found != popups.end())
+                    notifier.notify(found->second);
             return;
         }
 
