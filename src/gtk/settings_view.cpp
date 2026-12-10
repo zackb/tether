@@ -551,6 +551,7 @@ namespace tether::ui {
             g_signal_connect(g_settings.sw_previews, "notify::active", G_CALLBACK(on_previews_toggled), nullptr);
             g_settings.row_previews =
                 add_row(popups, _("Show message previews"), _("Off shows only the sender."), g_settings.sw_previews);
+
             g_settings.list_popups = popups;
 
             // Security

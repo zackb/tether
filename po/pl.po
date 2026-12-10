@@ -1875,9 +1875,9 @@ msgstr ""
 
 #. TRANSLATORS: the feature name Tether shows for this profile.
 #: src/core/src/bluetooth/profile_supervisor.cpp src/daemon/main.cpp
-#: src/gtk/devices_view.cpp src/gtk/main.cpp src/gtk/messages_view.cpp
-#: src/gtk/settings_view.cpp src/tui/devices.cpp src/tui/messages.cpp
-#: src/tui/settings.cpp
+#: src/daemon/message_popups.cpp src/gtk/devices_view.cpp src/gtk/main.cpp
+#: src/gtk/messages_view.cpp src/gtk/settings_view.cpp src/tui/devices.cpp
+#: src/tui/messages.cpp src/tui/settings.cpp
 msgid "Messages"
 msgstr "Wiadomości"
 
@@ -2147,6 +2147,27 @@ msgid ""
 msgstr ""
 "avahi-daemon nie działa, więc Tether nie może ogłaszać się w sieci. Uruchom "
 "go poleceniem: sudo systemctl enable --now avahi-daemon"
+
+#: src/daemon/message_popups.cpp
+#, c++-format
+msgid "{0} and {1} other"
+msgid_plural "{0} and {1} others"
+msgstr[0] "{0} i {1} inna osoba"
+msgstr[1] "{0} i {1} inne osoby"
+msgstr[2] "{0} i {1} innych osób"
+
+#: src/daemon/message_popups.cpp
+#, c++-format
+msgid "{0} and {1}"
+msgstr "{0} i {1}"
+
+#: src/daemon/message_popups.cpp
+#, c++-format
+msgid "{} new message"
+msgid_plural "{} new messages"
+msgstr[0] "{} nowa wiadomość"
+msgstr[1] "{} nowe wiadomości"
+msgstr[2] "{} nowych wiadomości"
 
 #: src/daemon/notification.cpp
 #, c++-format
