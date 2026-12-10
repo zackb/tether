@@ -299,7 +299,7 @@ rings `file`, and answers `file_send_complete` with `"queued": true`.
 When that phone's [`hello`](#hello-both-directions-paired-only) arrives, the reply carries `"outbox": N` and the
 daemon then sends the N files as ordinary [file transfers](#2-file-transfers). Each result is reported to local
 clients as `queued_file_sent` (`success`, `message`, `operation_id`). A file still in the outbox after 24 hours is
-dropped and reported as failed; a daemon restart forgets the outbox. `tether --send-file` does not queue.
+dropped and reported as failed; a daemon restart forgets the outbox. `tether --send-file --host` streams the file itself and does not queue.
 
 ### `pair_request` (Untrusted Client -> Daemon)
 

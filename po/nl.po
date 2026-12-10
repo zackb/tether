@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-09 10:12-0600\n"
+"POT-Creation-Date: 2026-12-07 18:53-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Dutch\n"
@@ -52,9 +52,9 @@ msgid "Send a file through tether."
 msgstr "Een bestand via tether versturen."
 
 #: src/cli/main.cpp
-msgid "With --send-file, send to one connected device (name or fingerprint)."
+msgid "With --send-file, send to one paired device (name or fingerprint)."
 msgstr ""
-"Met --send-file naar één verbonden apparaat versturen (naam of vingerafdruk)."
+"Met --send-file naar één gekoppeld apparaat versturen (naam of vingerafdruk)."
 
 #: src/cli/main.cpp
 msgid "Start the browser Native Messaging Host proxy loop."
@@ -877,7 +877,7 @@ msgstr "'{}' is niet gedempt.\n"
 msgid "Popups from {} muted."
 msgstr "Meldingen van {} gedempt."
 
-#: src/cli/main.cpp
+#: src/cli/main.cpp src/tui/notifications.cpp
 #, c++-format
 msgid "Popups from {} unmuted."
 msgstr "Meldingen van {} weer aan."
@@ -963,9 +963,9 @@ msgstr "Kon de status van de daemon niet lezen.\n"
 
 #: src/cli/main.cpp
 #, c++-format
-msgid "No connected device named {}. Run 'tether status' to see them.\n"
+msgid "No paired device named {}. Run 'tether status' to see them.\n"
 msgstr ""
-"Geen verbonden apparaat met de naam {}. Voer 'tether status' uit om ze te "
+"Geen gekoppeld apparaat met de naam {}. Voer 'tether status' uit om ze te "
 "zien.\n"
 
 #: src/cli/main.cpp
@@ -973,6 +973,15 @@ msgstr ""
 msgid "More than one device is named {}; pass its fingerprint instead.\n"
 msgstr ""
 "Meer dan één apparaat heet {}; geef in plaats daarvan de vingerafdruk op.\n"
+
+#: src/cli/main.cpp
+#, c++-format
+msgid "Transfer Failed: {}"
+msgstr "Overdracht mislukt: {}"
+
+#: src/cli/main.cpp
+msgid "Daemon closed the connection before the file was sent.\n"
+msgstr "De daemon sloot de verbinding voordat het bestand verstuurd was.\n"
 
 #: src/cli/main.cpp
 msgid "shown on every network"
@@ -1208,11 +1217,6 @@ msgstr "--forget verwacht een vingerafdruk.\n"
 #: src/cli/main.cpp
 msgid "No paired device with that fingerprint.\n"
 msgstr "Geen gekoppeld apparaat met die vingerafdruk.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Transfer Failed: {}"
-msgstr "Overdracht mislukt: {}"
 
 #: src/cli/main.cpp
 msgid "A number is required, e.g. --bt-call +15551234567\n"
@@ -3080,9 +3084,11 @@ msgstr "Versturen"
 msgid "Retry"
 msgstr "Opnieuw proberen"
 
-#: src/gtk/notifications_view.cpp
-msgid "Stop popups from this app. Undo in Settings."
-msgstr "Stopt meldingen van deze app. Ongedaan maken in Instellingen."
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+#: src/tui/settings.cpp
+#, c++-format
+msgid "Unmute {}"
+msgstr "Dempen van {} opheffen"
 
 #. TRANSLATORS: Spoken name of the button that stops desktop popups from the named app.
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
@@ -3593,11 +3599,6 @@ msgstr "Gedempte apps"
 
 #: src/tui/settings.cpp
 #, c++-format
-msgid "Unmute {}"
-msgstr "Dempen van {} opheffen"
-
-#: src/tui/settings.cpp
-#, c++-format
 msgid "Settings: {}"
 msgstr "Instellingen: {}"
 
@@ -3708,15 +3709,8 @@ msgstr "iPhone;iOS;SMS;Berichten;Klembord;Bestanden;Meldingen;Gesprekken;AirPods
 msgid "Send with Tether"
 msgstr "Versturen met Tether"
 
-#~ msgid "Show messages missed while away"
-#~ msgstr "Gemiste berichten tonen"
-
-#~ msgid ""
-#~ "When the iPhone reconnects, unread messages that arrived meanwhile pop "
-#~ "up. More than three become one summary."
-#~ msgstr ""
-#~ "Als de iPhone opnieuw verbindt, verschijnen ongelezen berichten die "
-#~ "intussen zijn binnengekomen. Meer dan drie worden één samenvatting."
+#~ msgid "Stop popups from this app. Undo in Settings."
+#~ msgstr "Stopt meldingen van deze app. Ongedaan maken in Instellingen."
 
 #, c++-format
 #~ msgid "Mute {}"

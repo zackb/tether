@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-09 10:12-0600\n"
+"POT-Creation-Date: 2026-12-07 18:53-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Simplified Chinese\n"
@@ -51,8 +51,8 @@ msgid "Send a file through tether."
 msgstr "通过 tether 发送文件。"
 
 #: src/cli/main.cpp
-msgid "With --send-file, send to one connected device (name or fingerprint)."
-msgstr "与 --send-file 配合使用，发送到一台已连接的设备（名称或指纹）。"
+msgid "With --send-file, send to one paired device (name or fingerprint)."
+msgstr "与 --send-file 配合使用，发送到一台已配对的设备（名称或指纹）。"
 
 #: src/cli/main.cpp
 msgid "Start the browser Native Messaging Host proxy loop."
@@ -833,7 +833,7 @@ msgstr "“{}”未静音。\n"
 msgid "Popups from {} muted."
 msgstr "已静音 {} 的弹窗。"
 
-#: src/cli/main.cpp
+#: src/cli/main.cpp src/tui/notifications.cpp
 #, c++-format
 msgid "Popups from {} unmuted."
 msgstr "已取消静音 {} 的弹窗。"
@@ -917,13 +917,22 @@ msgstr "无法读取守护进程的状态。\n"
 
 #: src/cli/main.cpp
 #, c++-format
-msgid "No connected device named {}. Run 'tether status' to see them.\n"
-msgstr "没有名为 {} 的已连接设备。运行 'tether status' 查看。\n"
+msgid "No paired device named {}. Run 'tether status' to see them.\n"
+msgstr "没有名为 {} 的已配对设备。运行 'tether status' 查看。\n"
 
 #: src/cli/main.cpp
 #, c++-format
 msgid "More than one device is named {}; pass its fingerprint instead.\n"
 msgstr "有多台设备名为 {}；请改为指定其指纹。\n"
+
+#: src/cli/main.cpp
+#, c++-format
+msgid "Transfer Failed: {}"
+msgstr "传输失败：{}"
+
+#: src/cli/main.cpp
+msgid "Daemon closed the connection before the file was sent.\n"
+msgstr "文件发送前守护进程已关闭连接。\n"
 
 #: src/cli/main.cpp
 msgid "shown on every network"
@@ -1153,11 +1162,6 @@ msgstr "--forget 需要一个指纹。\n"
 #: src/cli/main.cpp
 msgid "No paired device with that fingerprint.\n"
 msgstr "没有使用该指纹的已配对设备。\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Transfer Failed: {}"
-msgstr "传输失败：{}"
 
 #: src/cli/main.cpp
 msgid "A number is required, e.g. --bt-call +15551234567\n"
@@ -2935,9 +2939,11 @@ msgstr "发送"
 msgid "Retry"
 msgstr "重试"
 
-#: src/gtk/notifications_view.cpp
-msgid "Stop popups from this app. Undo in Settings."
-msgstr "停止此应用的弹窗。可在设置中撤销。"
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+#: src/tui/settings.cpp
+#, c++-format
+msgid "Unmute {}"
+msgstr "取消静音 {}"
 
 #. TRANSLATORS: Spoken name of the button that stops desktop popups from the named app.
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
@@ -3425,11 +3431,6 @@ msgstr "已静音的应用"
 
 #: src/tui/settings.cpp
 #, c++-format
-msgid "Unmute {}"
-msgstr "取消静音 {}"
-
-#: src/tui/settings.cpp
-#, c++-format
 msgid "Settings: {}"
 msgstr "设置：{}"
 
@@ -3540,15 +3541,8 @@ msgstr "iPhone;iOS;SMS;信息;剪贴板;文件;通知;通话;AirPods;"
 msgid "Send with Tether"
 msgstr "使用 Tether 发送"
 
-#~ msgid "Show messages missed while away"
-#~ msgstr "显示离开期间错过的消息"
-
-#~ msgid ""
-#~ "When the iPhone reconnects, unread messages that arrived meanwhile pop "
-#~ "up. More than three become one summary."
-#~ msgstr ""
-#~ "iPhone 重新连接时，会弹出这段时间收到的未读消息。超过三条时合并为一条摘"
-#~ "要。"
+#~ msgid "Stop popups from this app. Undo in Settings."
+#~ msgstr "停止此应用的弹窗。可在设置中撤销。"
 
 #, c++-format
 #~ msgid "Mute {}"

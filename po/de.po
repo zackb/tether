@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-09 10:12-0600\n"
+"POT-Creation-Date: 2026-12-07 18:53-0800\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: German\n"
@@ -52,9 +52,9 @@ msgid "Send a file through tether."
 msgstr "Eine Datei über tether senden."
 
 #: src/cli/main.cpp
-msgid "With --send-file, send to one connected device (name or fingerprint)."
+msgid "With --send-file, send to one paired device (name or fingerprint)."
 msgstr ""
-"Mit --send-file an ein verbundenes Gerät senden (Name oder Fingerabdruck)."
+"Mit --send-file an ein gekoppeltes Gerät senden (Name oder Fingerabdruck)."
 
 #: src/cli/main.cpp
 msgid "Start the browser Native Messaging Host proxy loop."
@@ -884,7 +884,7 @@ msgstr "'{}' ist nicht stummgeschaltet.\n"
 msgid "Popups from {} muted."
 msgstr "Benachrichtigungen von {} stummgeschaltet."
 
-#: src/cli/main.cpp
+#: src/cli/main.cpp src/tui/notifications.cpp
 #, c++-format
 msgid "Popups from {} unmuted."
 msgstr "Benachrichtigungen von {} wieder aktiv."
@@ -972,9 +972,9 @@ msgstr "Der Zustand des Daemons konnte nicht gelesen werden.\n"
 
 #: src/cli/main.cpp
 #, c++-format
-msgid "No connected device named {}. Run 'tether status' to see them.\n"
+msgid "No paired device named {}. Run 'tether status' to see them.\n"
 msgstr ""
-"Kein verbundenes Gerät namens {}. Führen Sie 'tether status' aus, um sie "
+"Kein gekoppeltes Gerät namens {}. Führen Sie 'tether status' aus, um sie "
 "anzuzeigen.\n"
 
 #: src/cli/main.cpp
@@ -982,6 +982,16 @@ msgstr ""
 msgid "More than one device is named {}; pass its fingerprint instead.\n"
 msgstr ""
 "Mehrere Geräte heißen {}; geben Sie stattdessen den Fingerabdruck an.\n"
+
+#: src/cli/main.cpp
+#, c++-format
+msgid "Transfer Failed: {}"
+msgstr "Übertragung fehlgeschlagen: {}"
+
+#: src/cli/main.cpp
+msgid "Daemon closed the connection before the file was sent.\n"
+msgstr ""
+"Der Daemon hat die Verbindung geschlossen, bevor die Datei gesendet wurde.\n"
 
 #: src/cli/main.cpp
 msgid "shown on every network"
@@ -1219,11 +1229,6 @@ msgstr "--forget erwartet einen Fingerabdruck.\n"
 #: src/cli/main.cpp
 msgid "No paired device with that fingerprint.\n"
 msgstr "Kein gekoppeltes Gerät mit diesem Fingerabdruck.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Transfer Failed: {}"
-msgstr "Übertragung fehlgeschlagen: {}"
 
 #: src/cli/main.cpp
 msgid "A number is required, e.g. --bt-call +15551234567\n"
@@ -3120,11 +3125,11 @@ msgstr "Senden"
 msgid "Retry"
 msgstr "Erneut versuchen"
 
-#: src/gtk/notifications_view.cpp
-msgid "Stop popups from this app. Undo in Settings."
-msgstr ""
-"Keine Benachrichtigungen mehr von dieser App. Rückgängig in den "
-"Einstellungen."
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+#: src/tui/settings.cpp
+#, c++-format
+msgid "Unmute {}"
+msgstr "Stummschaltung für {} aufheben"
 
 #. TRANSLATORS: Spoken name of the button that stops desktop popups from the named app.
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
@@ -3636,11 +3641,6 @@ msgstr "Stummgeschaltete Apps"
 
 #: src/tui/settings.cpp
 #, c++-format
-msgid "Unmute {}"
-msgstr "Stummschaltung für {} aufheben"
-
-#: src/tui/settings.cpp
-#, c++-format
 msgid "Settings: {}"
 msgstr "Einstellungen: {}"
 
@@ -3752,16 +3752,10 @@ msgstr "iPhone;iOS;SMS;Nachrichten;Zwischenablage;Dateien;Mitteilungen;Anrufe;Ai
 msgid "Send with Tether"
 msgstr "Mit Tether senden"
 
-#~ msgid "Show messages missed while away"
-#~ msgstr "Verpasste Nachrichten anzeigen"
-
-#~ msgid ""
-#~ "When the iPhone reconnects, unread messages that arrived meanwhile pop "
-#~ "up. More than three become one summary."
+#~ msgid "Stop popups from this app. Undo in Settings."
 #~ msgstr ""
-#~ "Wenn sich das iPhone wieder verbindet, erscheinen ungelesene Nachrichten, "
-#~ "die in der Zwischenzeit angekommen sind. Mehr als drei werden zu einer "
-#~ "Zusammenfassung."
+#~ "Keine Benachrichtigungen mehr von dieser App. Rückgängig in den "
+#~ "Einstellungen."
 
 #, c++-format
 #~ msgid "Mute {}"

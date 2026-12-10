@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-09 10:12-0600\n"
+"POT-Creation-Date: 2026-12-07 18:53-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Korean\n"
@@ -51,8 +51,8 @@ msgid "Send a file through tether."
 msgstr "tether를 통해 파일을 보냅니다."
 
 #: src/cli/main.cpp
-msgid "With --send-file, send to one connected device (name or fingerprint)."
-msgstr "--send-file와 함께 연결된 기기 하나로 보냅니다(이름 또는 지문)."
+msgid "With --send-file, send to one paired device (name or fingerprint)."
+msgstr "--send-file와 함께 페어링된 기기 하나로 보냅니다(이름 또는 지문)."
 
 #: src/cli/main.cpp
 msgid "Start the browser Native Messaging Host proxy loop."
@@ -856,7 +856,7 @@ msgstr "'{}'은(는) 음소거되어 있지 않습니다.\n"
 msgid "Popups from {} muted."
 msgstr "{} 팝업을 음소거했습니다."
 
-#: src/cli/main.cpp
+#: src/cli/main.cpp src/tui/notifications.cpp
 #, c++-format
 msgid "Popups from {} unmuted."
 msgstr "{} 팝업 음소거를 해제했습니다."
@@ -941,14 +941,24 @@ msgstr "데몬의 상태를 읽을 수 없습니다.\n"
 
 #: src/cli/main.cpp
 #, c++-format
-msgid "No connected device named {}. Run 'tether status' to see them.\n"
+msgid "No paired device named {}. Run 'tether status' to see them.\n"
 msgstr ""
-"{}(이)라는 연결된 기기가 없습니다. 'tether status'를 실행하여 확인하십시오.\n"
+"{}(이)라는 페어링된 기기가 없습니다. 'tether status'를 실행하여 확인하십시"
+"오.\n"
 
 #: src/cli/main.cpp
 #, c++-format
 msgid "More than one device is named {}; pass its fingerprint instead.\n"
 msgstr "{}(이)라는 기기가 여러 대입니다. 대신 지문을 지정하십시오.\n"
+
+#: src/cli/main.cpp
+#, c++-format
+msgid "Transfer Failed: {}"
+msgstr "전송 실패: {}"
+
+#: src/cli/main.cpp
+msgid "Daemon closed the connection before the file was sent.\n"
+msgstr "파일이 전송되기 전에 데몬이 연결을 닫았습니다.\n"
 
 #: src/cli/main.cpp
 msgid "shown on every network"
@@ -1181,11 +1191,6 @@ msgstr "--forget에는 지문을 지정해야 합니다.\n"
 #: src/cli/main.cpp
 msgid "No paired device with that fingerprint.\n"
 msgstr "해당 지문을 가진 페어링된 기기가 없습니다.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Transfer Failed: {}"
-msgstr "전송 실패: {}"
 
 #: src/cli/main.cpp
 msgid "A number is required, e.g. --bt-call +15551234567\n"
@@ -3007,9 +3012,11 @@ msgstr "보내기"
 msgid "Retry"
 msgstr "다시 시도"
 
-#: src/gtk/notifications_view.cpp
-msgid "Stop popups from this app. Undo in Settings."
-msgstr "이 앱의 팝업을 중지합니다. 설정에서 되돌릴 수 있습니다."
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+#: src/tui/settings.cpp
+#, c++-format
+msgid "Unmute {}"
+msgstr "{} 음소거 해제"
 
 #. TRANSLATORS: Spoken name of the button that stops desktop popups from the named app.
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
@@ -3512,11 +3519,6 @@ msgstr "음소거된 앱"
 
 #: src/tui/settings.cpp
 #, c++-format
-msgid "Unmute {}"
-msgstr "{} 음소거 해제"
-
-#: src/tui/settings.cpp
-#, c++-format
 msgid "Settings: {}"
 msgstr "설정: {}"
 
@@ -3627,15 +3629,8 @@ msgstr "iPhone;iOS;SMS;메시지;클립보드;파일;알림;통화;AirPods;"
 msgid "Send with Tether"
 msgstr "Tether로 보내기"
 
-#~ msgid "Show messages missed while away"
-#~ msgstr "자리를 비운 동안 놓친 메시지 표시"
-
-#~ msgid ""
-#~ "When the iPhone reconnects, unread messages that arrived meanwhile pop "
-#~ "up. More than three become one summary."
-#~ msgstr ""
-#~ "iPhone이 다시 연결되면 그 사이 도착한 읽지 않은 메시지가 표시됩니다. 세 개"
-#~ "가 넘으면 하나의 요약으로 묶입니다."
+#~ msgid "Stop popups from this app. Undo in Settings."
+#~ msgstr "이 앱의 팝업을 중지합니다. 설정에서 되돌릴 수 있습니다."
 
 #, c++-format
 #~ msgid "Mute {}"

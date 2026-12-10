@@ -5,6 +5,7 @@
 #include <tether/i18n.hpp>
 
 #include <ctime>
+#include <set>
 #include <string>
 #include <tether/app_icons.hpp>
 #include <tether/bluetooth/ancs/notifications.hpp>
@@ -19,6 +20,9 @@ namespace tether::ui {
             GtkWidget* stack = nullptr;
             bool visible = false;
             bool ready = false;
+            std::set<std::string> muted;
+            // last bt_notifications event
+            nlohmann::json last = nlohmann::json::object();
         };
 
         NotificationsState g_notifications;
@@ -68,11 +72,13 @@ namespace tether::ui {
             gtk_widget_set_sensitive(GTK_WIDGET(button), FALSE);
         }
 
-        void on_mute_clicked(GtkButton* button, gpointer) {
+        void on_mute_toggled(GtkToggleButton* button, gpointer) {
             const auto* app_id = static_cast<const char*>(g_object_get_data(G_OBJECT(button), "app_id"));
             const auto* app_name = static_cast<const char*>(g_object_get_data(G_OBJECT(button), "app_name"));
-            daemon_send({{"command", "bt_mute_app"}, {"app_id", app_id}, {"app_name", app_name}, {"muted", true}});
-            gtk_widget_set_sensitive(GTK_WIDGET(button), FALSE);
+            daemon_send({{"command", "bt_mute_app"},
+                         {"app_id", app_id},
+                         {"app_name", app_name},
+                         {"muted", static_cast<bool>(gtk_toggle_button_get_active(button))}});
         }
 
         GtkWidget* build_row(const nlohmann::json& notification) {
@@ -105,15 +111,23 @@ namespace tether::ui {
 
             const std::string app_id = notification.value("app_id", "");
             if (!app_id.empty() && app_id != bluetooth::ancs::APP_ID_MESSAGES) {
-                GtkWidget* mute =
-                    gtk_button_new_from_icon_name("notifications-disabled-symbolic", GTK_ICON_SIZE_BUTTON);
+                const bool muted = g_notifications.muted.contains(app_id);
+                GtkWidget* mute = gtk_toggle_button_new();
+                gtk_button_set_image(
+                    GTK_BUTTON(mute),
+                    gtk_image_new_from_icon_name("notifications-disabled-symbolic", GTK_ICON_SIZE_BUTTON));
                 gtk_button_set_relief(GTK_BUTTON(mute), GTK_RELIEF_NONE);
-                gtk_widget_set_tooltip_text(mute, _("Stop popups from this app. Undo in Settings."));
-                // TRANSLATORS: Spoken name of the button that stops desktop popups from the named app.
-                set_accessible_name(mute, tether::tr_format(_("Mute {} popups"), app));
+                // Set before the handler connects so it does not echo back to the daemon.
+                gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(mute), muted);
+                const std::string label =
+                    muted ? tether::tr_format(_("Unmute {}"), app)
+                          // TRANSLATORS: Spoken name of the button that stops desktop popups from the named app.
+                          : tether::tr_format(_("Mute {} popups"), app);
+                gtk_widget_set_tooltip_text(mute, label.c_str());
+                set_accessible_name(mute, label);
                 g_object_set_data_full(G_OBJECT(mute), "app_id", g_strdup(app_id.c_str()), g_free);
                 g_object_set_data_full(G_OBJECT(mute), "app_name", g_strdup(app.c_str()), g_free);
-                g_signal_connect(mute, "clicked", G_CALLBACK(on_mute_clicked), nullptr);
+                g_signal_connect(mute, "toggled", G_CALLBACK(on_mute_toggled), nullptr);
                 gtk_box_pack_start(GTK_BOX(header), mute, FALSE, FALSE, 0);
             }
 
@@ -162,6 +176,7 @@ namespace tether::ui {
         }
 
         void show_notifications(const nlohmann::json& event) {
+            g_notifications.last = event;
             clear_list_box(g_notifications.list);
             const bool empty = !event.contains("notifications") || event["notifications"].empty();
             if (!empty) {
@@ -178,6 +193,17 @@ namespace tether::ui {
         g_notifications.visible = visible;
         if (visible)
             request_notifications();
+    }
+
+    void notifications_view_set_muted(const nlohmann::json& muted_apps) {
+        std::set<std::string> muted;
+        for (const auto& app : muted_apps)
+            muted.insert(app.value("app_id", ""));
+        if (muted == g_notifications.muted)
+            return;
+        g_notifications.muted = std::move(muted);
+        if (g_notifications.last.contains("notifications"))
+            show_notifications(nlohmann::json(g_notifications.last));
     }
 
     bool notifications_view_handle_event(const nlohmann::json& event) {

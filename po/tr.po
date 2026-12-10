@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-09 10:12-0600\n"
+"POT-Creation-Date: 2026-12-07 18:53-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Turkish\n"
@@ -51,8 +51,8 @@ msgid "Send a file through tether."
 msgstr "tether üzerinden bir dosya gönder."
 
 #: src/cli/main.cpp
-msgid "With --send-file, send to one connected device (name or fingerprint)."
-msgstr "--send-file ile bağlı tek bir aygıta gönder (ad veya parmak izi)."
+msgid "With --send-file, send to one paired device (name or fingerprint)."
+msgstr "--send-file ile eşleşmiş tek bir aygıta gönder (ad veya parmak izi)."
 
 #: src/cli/main.cpp
 msgid "Start the browser Native Messaging Host proxy loop."
@@ -869,7 +869,7 @@ msgstr "'{}' sessize alınmamış.\n"
 msgid "Popups from {} muted."
 msgstr "{} açılır bildirimleri sessize alındı."
 
-#: src/cli/main.cpp
+#: src/cli/main.cpp src/tui/notifications.cpp
 #, c++-format
 msgid "Popups from {} unmuted."
 msgstr "{} açılır bildirimlerinin sesi açıldı."
@@ -955,13 +955,23 @@ msgstr "Arka plandaki tetherd sürecinin durumu okunamadı.\n"
 
 #: src/cli/main.cpp
 #, c++-format
-msgid "No connected device named {}. Run 'tether status' to see them.\n"
-msgstr "{} adında bağlı aygıt yok. Görmek için 'tether status' çalıştırın.\n"
+msgid "No paired device named {}. Run 'tether status' to see them.\n"
+msgstr ""
+"{} adında eşleşmiş aygıt yok. Görmek için 'tether status' çalıştırın.\n"
 
 #: src/cli/main.cpp
 #, c++-format
 msgid "More than one device is named {}; pass its fingerprint instead.\n"
 msgstr "{} adında birden fazla aygıt var; bunun yerine parmak izini verin.\n"
+
+#: src/cli/main.cpp
+#, c++-format
+msgid "Transfer Failed: {}"
+msgstr "Aktarım başarısız: {}"
+
+#: src/cli/main.cpp
+msgid "Daemon closed the connection before the file was sent.\n"
+msgstr "Arka plan hizmeti, dosya gönderilmeden bağlantıyı kapattı.\n"
 
 #: src/cli/main.cpp
 msgid "shown on every network"
@@ -1196,11 +1206,6 @@ msgstr "--forget bir parmak izi bekliyor.\n"
 #: src/cli/main.cpp
 msgid "No paired device with that fingerprint.\n"
 msgstr "Bu parmak izine sahip eşleşmiş aygıt yok.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Transfer Failed: {}"
-msgstr "Aktarım başarısız: {}"
 
 #: src/cli/main.cpp
 msgid "A number is required, e.g. --bt-call +15551234567\n"
@@ -3044,10 +3049,11 @@ msgstr "Gönder"
 msgid "Retry"
 msgstr "Yeniden dene"
 
-#: src/gtk/notifications_view.cpp
-msgid "Stop popups from this app. Undo in Settings."
-msgstr ""
-"Bu uygulamanın açılır bildirimlerini durdurur. Ayarlar'dan geri alınabilir."
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+#: src/tui/settings.cpp
+#, c++-format
+msgid "Unmute {}"
+msgstr "{} sesini aç"
 
 #. TRANSLATORS: Spoken name of the button that stops desktop popups from the named app.
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
@@ -3558,11 +3564,6 @@ msgstr "Sessize alınan uygulamalar"
 
 #: src/tui/settings.cpp
 #, c++-format
-msgid "Unmute {}"
-msgstr "{} sesini aç"
-
-#: src/tui/settings.cpp
-#, c++-format
 msgid "Settings: {}"
 msgstr "Ayarlar: {}"
 
@@ -3673,15 +3674,10 @@ msgstr "iPhone;iOS;SMS;Mesajlar;Pano;Dosyalar;Bildirimler;Aramalar;AirPods;"
 msgid "Send with Tether"
 msgstr "Tether ile gönder"
 
-#~ msgid "Show messages missed while away"
-#~ msgstr "Uzaktayken kaçırılan mesajları göster"
-
-#~ msgid ""
-#~ "When the iPhone reconnects, unread messages that arrived meanwhile pop "
-#~ "up. More than three become one summary."
+#~ msgid "Stop popups from this app. Undo in Settings."
 #~ msgstr ""
-#~ "iPhone yeniden bağlandığında, bu arada gelen okunmamış mesajlar "
-#~ "gösterilir. Üçten fazlası tek bir özette birleştirilir."
+#~ "Bu uygulamanın açılır bildirimlerini durdurur. Ayarlar'dan geri "
+#~ "alınabilir."
 
 #, c++-format
 #~ msgid "Mute {}"
