@@ -340,6 +340,33 @@ namespace {
         }
     }
 
+    TEST_F(HeadlessRuntime, CliLeavesAnEnabledUnitToSystemd) {
+        fs::remove(root / "bin/tetherd");
+        std::ofstream(root / "bin/tetherd") << "#!/bin/sh\nprintf invoked > '" << (root / "spawned").string() << "'\n";
+        fs::permissions(root / "bin/tetherd", fs::perms::owner_all);
+        env["TETHER_NO_AUTOSTART"] = "";
+        env["PATH"] = (root / "bin").string() + ":/usr/bin:/bin";
+        struct Case {
+            int is_enabled, start;
+            bool spawns;
+        };
+        // enabled and started; disabled or masked; enabled but failing to start
+        for (const auto& [is_enabled, start, spawns] : {Case{0, 0, false}, Case{1, 0, true}, Case{0, 1, true}}) {
+            std::ofstream(root / "bin/systemctl") << "#!/bin/sh\necho \"$*\" >> '" << (root / "systemctl.log").string()
+                                                  << "'\ncase \"$3\" in is-enabled) exit " << is_enabled
+                                                  << ";; start) exit " << start << ";; esac\nexit 1\n";
+            fs::permissions(root / "bin/systemctl", fs::perms::owner_all);
+            EXPECT_NE(finish(spawn({(root / "bin/tether").string(), "status"}, "cli.log")), 0);
+            EXPECT_EQ(fs::exists(root / "spawned"), spawns) << is_enabled << start;
+            EXPECT_EQ(contents(root / "systemctl.log").find("--user --quiet start tetherd.service") !=
+                          std::string::npos,
+                      is_enabled == 0)
+                << is_enabled << start;
+            fs::remove(root / "spawned");
+            fs::remove(root / "systemctl.log");
+        }
+    }
+
     TEST_F(HeadlessRuntime, StatusRejectsWrongRepliesAndAcceptsFirstLineSnapshots) {
         fs::create_directory(root / "runtime/tether");
         const auto path = (root / "runtime/tether/tetherd.sock").string();
