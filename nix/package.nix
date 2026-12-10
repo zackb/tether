@@ -30,6 +30,8 @@
   gnugrep,
   coreutils,
   procps,
+  # The commit this was built from, which the flake passes
+  rev ? null,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
@@ -109,7 +111,10 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeBool "FETCHCONTENT_FULLY_DISCONNECTED" true)
     (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON" "${nlohmann_json.src}")
     (lib.cmakeFeature "FETCHCONTENT_SOURCE_DIR_GOOGLETEST" "${gtest.src}")
-    (lib.cmakeFeature "TETHER_VERSION" finalAttrs.version)
+    # With a commit, builds between two releases report different versions
+    (lib.cmakeFeature "TETHER_VERSION" (
+      finalAttrs.version + lib.optionalString (rev != null) "-g${rev}"
+    ))
     (lib.cmakeFeature "BLUETOOTHD_PATH" "${bluez}/libexec/bluetooth/bluetoothd")
     (lib.cmakeFeature "SYSTEMD_UNIT_DIR" "lib/systemd/system")
     (lib.cmakeFeature "CHROME_MESSAGING_DIR" "${placeholder "out"}/etc/chromium/native-messaging-hosts")

@@ -11,7 +11,15 @@
         "aarch64-linux"
       ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
-      tetherModule = import ./nix/module.nix;
+      # Absent from a source that is not a git checkout
+      rev = self.shortRev or self.dirtyShortRev or null;
+      tetherModule =
+        { lib, pkgs, ... }:
+        {
+          imports = [ ./nix/module.nix ];
+          # The module's own default cannot see the flake's commit
+          programs.tether.package = lib.mkDefault (pkgs.callPackage ./nix/package.nix { inherit rev; });
+        };
     in
     {
       packages = forAllSystems (
@@ -19,6 +27,7 @@
         let
           pkgs = import nixpkgs { inherit system; };
           tether = pkgs.callPackage ./nix/package.nix {
+            inherit rev;
             npmConfigHook = pkgs.npmHooks.npmConfigHook;
           };
         in
@@ -57,6 +66,7 @@
 
       overlays.default = final: _prev: {
         tether = final.callPackage ./nix/package.nix {
+          inherit rev;
           npmConfigHook = final.npmHooks.npmConfigHook;
         };
       };
