@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-07 18:53-0800\n"
+"POT-Creation-Date: 2026-12-12 15:52-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Korean\n"
@@ -18,430 +18,171 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/cli/main.cpp
-msgid "yes"
-msgstr "예"
+#: src/cli/bt_commands.cpp
+msgid "Bluetooth enabled.\n"
+msgstr "Bluetooth를 켰습니다.\n"
 
-#: src/cli/main.cpp
-msgid "no"
-msgstr "아니오"
-
-#: src/cli/main.cpp
-msgid "Show this help message."
-msgstr "이 도움말을 표시합니다."
-
-#: src/cli/main.cpp
-msgid "Print the tether version."
-msgstr "tether 버전을 표시합니다."
-
-#: src/cli/main.cpp
-msgid "Retrieve the current Wayland clipboard text."
-msgstr "Wayland 클립보드의 현재 텍스트를 가져옵니다."
-
-#: src/cli/main.cpp
-msgid "Take string input and copy it to the local Wayland clipboard."
-msgstr "입력에서 텍스트를 읽어 로컬 Wayland 클립보드에 복사합니다."
-
-#: src/cli/main.cpp
-msgid "Send the current Wayland clipboard to connected devices."
-msgstr "현재 Wayland 클립보드를 연결된 기기로 보냅니다."
-
-#: src/cli/main.cpp
-msgid "Send a file through tether."
-msgstr "tether를 통해 파일을 보냅니다."
-
-#: src/cli/main.cpp
-msgid "With --send-file, send to one paired device (name or fingerprint)."
-msgstr "--send-file와 함께 페어링된 기기 하나로 보냅니다(이름 또는 지문)."
-
-#: src/cli/main.cpp
-msgid "Start the browser Native Messaging Host proxy loop."
-msgstr "브라우저의 Native Messaging Host 프록시 루프를 시작합니다."
-
-#: src/cli/main.cpp
-msgid "Scan the local network for tetherd instances via mDNS."
-msgstr "mDNS로 로컬 네트워크에서 tetherd 인스턴스를 찾습니다."
-
-#: src/cli/main.cpp
-msgid "Connect over TCP to daemon ip instead of UNIX Socket."
-msgstr "UNIX 소켓 대신 TCP로 데몬 ip에 연결합니다."
-
-#: src/cli/main.cpp
-msgid "Connect over TCP port (default 5134)."
-msgstr "연결에 사용할 TCP 포트 (기본값 5134)."
-
-#: src/cli/main.cpp
-msgid "Discovery scan duration in milliseconds (default 3000)."
-msgstr "검색 시간(밀리초) (기본값 3000)."
-
-#: src/cli/main.cpp
-msgid "List all paired connection devices."
-msgstr "페어링된 모든 기기를 나열합니다."
-
-#: src/cli/main.cpp
-msgid "List the networks this computer is on and whether Tether shows on them."
+#: src/cli/bt_commands.cpp
+msgid ""
+"Bluetooth disabled. Tether will not reconnect the iPhone. A link that is\n"
+"already up stays up until you disconnect it or the phone goes out of range.\n"
 msgstr ""
-"이 컴퓨터가 연결된 네트워크와 각 네트워크에서 Tether가 표시되는지 나열합니다."
+"Bluetooth를 껐습니다. Tether는 iPhone에 다시 연결하지 않습니다. 이미 연결된\n"
+"링크는 연결을 끊거나 iPhone이 범위를 벗어날 때까지 유지됩니다.\n"
 
-#: src/cli/main.cpp
-msgid "Show Tether on a network. Without a key, the one hidden network."
+#: src/cli/bt_commands.cpp
+msgid "Notification mirroring enabled."
+msgstr "알림 미러링을 켰습니다."
+
+#: src/cli/bt_commands.cpp
+msgid "Notification mirroring disabled."
+msgstr "알림 미러링을 껐습니다."
+
+#: src/cli/bt_commands.cpp
+msgid "Notification contents enabled."
+msgstr "알림 내용을 켰습니다."
+
+#: src/cli/bt_commands.cpp
+msgid "Notification contents disabled."
+msgstr "알림 내용을 껐습니다."
+
+#: src/cli/bt_commands.cpp
+msgid "Real app icons enabled."
+msgstr "실제 앱 아이콘을 켰습니다."
+
+#: src/cli/bt_commands.cpp
+msgid "Real app icons disabled."
+msgstr "실제 앱 아이콘을 껐습니다."
+
+#: src/cli/bt_commands.cpp
+msgid "Call control enabled."
+msgstr "통화 제어를 켰습니다."
+
+#: src/cli/bt_commands.cpp
+msgid "Call control disabled."
+msgstr "통화 제어를 껐습니다."
+
+#: src/cli/bt_commands.cpp
+msgid "The session will lock when the iPhone goes out of range."
+msgstr "iPhone이 범위를 벗어나면 세션을 잠급니다."
+
+#: src/cli/bt_commands.cpp
+msgid "Locking on the iPhone going out of range is off."
+msgstr "iPhone이 범위를 벗어날 때 잠그는 기능이 꺼져 있습니다."
+
+#: src/cli/bt_commands.cpp
+msgid ""
+"Messages and contacts will be released while this computer is locked or idle."
+msgstr "이 컴퓨터가 잠겨 있거나 유휴 상태인 동안 메시지와 연락처가 해제됩니다."
+
+#: src/cli/bt_commands.cpp
+msgid ""
+"Messages and contacts stay connected while this computer is locked or idle."
 msgstr ""
-"네트워크에 Tether를 표시합니다. 키가 없으면 유일하게 숨겨진 네트워크가 대상입"
+"이 컴퓨터가 잠겨 있거나 유휴 상태여도 메시지와 연락처는 연결된 상태로 유지됩"
 "니다."
 
-#: src/cli/main.cpp
-msgid "Hide Tether on a network again."
-msgstr "네트워크에서 Tether를 다시 숨깁니다."
+#: src/cli/bt_commands.cpp
+msgid "Tether is managing the AirPods."
+msgstr "Tether가 AirPods를 관리하고 있습니다."
 
-#: src/cli/main.cpp
-msgid "Show Tether on trusted networks only, or on every network."
-msgstr "Tether를 신뢰하는 네트워크에만 표시하거나 모든 네트워크에 표시합니다."
+#: src/cli/bt_commands.cpp
+msgid "Tether has released the AirPods channel for another program."
+msgstr "Tether가 다른 프로그램을 위해 AirPods 채널을 해제했습니다."
 
-#: src/cli/main.cpp
-msgid "Show the one-time system setup Bluetooth still needs."
-msgstr "Bluetooth에 아직 필요한 일회성 시스템 설정을 표시합니다."
-
-#: src/cli/main.cpp
-msgid "Show Bluetooth adapter capability and delivery mode."
-msgstr "Bluetooth 어댑터의 기능과 전달 모드를 표시합니다."
-
-#: src/cli/main.cpp
-msgid "List Bluetooth devices known to BlueZ."
-msgstr "BlueZ가 알고 있는 Bluetooth 기기를 나열합니다."
-
-#: src/cli/main.cpp
-msgid "Show Bluetooth link and profile connection state."
-msgstr "Bluetooth 링크와 프로파일의 연결 상태를 표시합니다."
-
-#: src/cli/main.cpp
-msgid "Show AirPods and case battery."
-msgstr "AirPods 및 케이스 배터리를 표시합니다."
-
-#: src/cli/main.cpp
-msgid "Manage AirPods from Tether at all: on or off."
-msgstr "Tether에서 AirPods를 관리할지 여부: on 또는 off."
-
-#: src/cli/main.cpp
-msgid "Set the AirPods listening mode: off, anc, transparency, adaptive."
-msgstr "AirPods 청취 모드를 설정합니다: off, anc, transparency, adaptive."
-
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid ""
-"Pause local playback when an AirPod is removed: never, one-removed, both-"
-"removed."
+"An iPhone call will hand the AirPods to the phone and take them back after."
 msgstr ""
-"AirPod을 뺐을 때 로컬 재생을 일시정지합니다: never, one-removed, both-"
-"removed."
+"iPhone 통화 시 AirPods를 전화기에 넘기고 통화가 끝나면 다시 가져옵니다."
 
-#: src/cli/main.cpp
-msgid "Hand the AirPods to the iPhone during a call: on or off."
-msgstr "통화 중에 AirPods를 iPhone에 넘깁니다: on 또는 off."
+#: src/cli/bt_commands.cpp
+msgid "AirPods handoff is off."
+msgstr "AirPods 전환이 꺼져 있습니다."
 
-#: src/cli/main.cpp
-msgid "Lock the session when the iPhone goes out of range: on or off."
-msgstr "iPhone이 범위를 벗어나면 세션을 잠급니다: on 또는 off."
+#: src/cli/bt_commands.cpp src/cli/daemon_io.cpp src/cli/network_commands.cpp
+msgid "Could not reach the daemon.\n"
+msgstr "데몬에 연결하지 못했습니다.\n"
 
-#: src/cli/main.cpp
-msgid ""
-"Release messages and contacts while this computer is locked or idle: on or "
-"off."
-msgstr ""
-"이 컴퓨터가 잠겨 있거나 유휴 상태인 동안 메시지와 연락처를 해제합니다: on 또"
-"는 off."
+#: src/cli/bt_commands.cpp src/gtk/calls_view.cpp src/tui/calls.cpp
+msgid "The call could not be placed."
+msgstr "전화를 걸 수 없습니다."
 
-#: src/cli/main.cpp
-msgid ""
-"Release a profile for another computer until claimed: map, pbap, ancs, or "
-"all."
-msgstr ""
-"다시 가져올 때까지 다른 컴퓨터를 위해 프로필을 해제합니다: map, pbap, ancs 또"
-"는 all."
-
-#: src/cli/main.cpp
-msgid "Take back a released profile: map, pbap, ancs, or all."
-msgstr "해제한 프로필을 다시 가져옵니다: map, pbap, ancs 또는 all."
-
-#: src/cli/main.cpp
-msgid "List iPhone message conversations."
-msgstr "iPhone의 메시지 대화를 나열합니다."
-
-#: src/cli/main.cpp
-msgid "Show messages in one conversation."
-msgstr "한 대화의 메시지를 표시합니다."
-
-#: src/cli/main.cpp
-msgid "Reply in one conversation."
-msgstr "한 대화에서 답장합니다."
-
-#: src/cli/main.cpp
-msgid "List iPhone contacts, or search them by name or number."
-msgstr "iPhone 연락처를 나열하거나 이름 또는 번호로 검색합니다."
-
-#: src/cli/main.cpp
-msgid "List contacts by first or last name."
-msgstr "연락처를 이름 또는 성으로 정렬합니다."
-
-#: src/cli/main.cpp
-msgid "Pair with an iPhone over Bluetooth."
-msgstr "Bluetooth로 iPhone과 페어링합니다."
-
-#: src/cli/main.cpp
-msgid ""
-"Ask the iPhone to authenticate directly instead of connecting first. Tether "
-"falls back to this on its own; use it to skip straight there."
-msgstr ""
-"먼저 연결하는 대신 iPhone에 직접 인증을 요청합니다. Tether가 자동으로 이 방식"
-"으로 전환합니다. 바로 사용하려면 지정하세요."
-
-#: src/cli/main.cpp
-msgid "Remove a Bluetooth bond."
-msgstr "Bluetooth 본드를 제거합니다."
-
-#: src/cli/main.cpp
-msgid ""
-"Re-advertise for ANCS so the iPhone shows its permission toggles again, "
-"without removing the bond."
-msgstr ""
-"ANCS를 위해 다시 광고하여, 본드를 제거하지 않고 iPhone이 권한 설정을 다시 표"
-"시하도록 합니다."
-
-#: src/cli/main.cpp
-msgid "Connect to the iPhone over Bluetooth, or stop."
-msgstr "Bluetooth로 iPhone에 연결하거나 중지합니다."
-
-#: src/cli/main.cpp
-msgid "Turn notification mirroring on or off."
-msgstr "알림 미러링을 켜거나 끕니다."
-
-#: src/cli/main.cpp
-msgid "Mirror notification titles and bodies, not just the app."
-msgstr "앱뿐 아니라 알림의 제목과 본문도 미러링합니다."
-
-#: src/cli/main.cpp
-msgid ""
-"Download each notifying app's real icon from Apple's App Store. Only the "
-"app's identifier is sent."
-msgstr ""
-"알림을 보내는 각 앱의 실제 아이콘을 Apple App Store에서 다운로드합니다. 앱 식"
-"별자만 전송됩니다."
-
-#: src/cli/main.cpp
-msgid ""
-"Stop desktop popups from an iPhone app, by name or bundle id. It still lists "
-"in --bt-notifications."
-msgstr ""
-"iPhone 앱의 데스크톱 팝업을 중지합니다(이름 또는 번들 ID로 지정). --bt-"
-"notifications에는 계속 표시됩니다."
-
-#: src/cli/main.cpp
-msgid "Show desktop popups from a muted iPhone app again."
-msgstr "음소거한 iPhone 앱의 데스크톱 팝업을 다시 표시합니다."
-
-#: src/cli/main.cpp
-msgid ""
-"How message history and contacts are kept on disk. Encrypted uses a key from "
-"the desktop keyring; none deletes what is stored and keeps nothing further."
-msgstr ""
-"메시지 기록과 연락처를 디스크에 보관하는 방식입니다. encrypted는 데스크톱 키"
-"링의 키를 사용하고, none은 저장된 내용을 삭제하며 이후 아무것도 보관하지 않습"
-"니다."
-
-#: src/cli/main.cpp
-msgid "Choose which Bluetooth controller to use."
-msgstr "사용할 Bluetooth 어댑터를 선택합니다."
-
-#: src/cli/main.cpp
-msgid "List mirrored iPhone notifications."
-msgstr "미러링된 iPhone 알림을 나열합니다."
-
-#: src/cli/main.cpp
-msgid "List calls on the iPhone."
-msgstr "iPhone의 통화를 나열합니다."
-
-#: src/cli/main.cpp
-msgid "Place a call from the iPhone."
-msgstr "iPhone에서 전화를 겁니다."
-
-#: src/cli/main.cpp
-msgid "Answer the ringing call."
-msgstr "수신 중인 통화를 받습니다."
-
-#: src/cli/main.cpp
-msgid "Hang up every call."
-msgstr "모든 통화를 종료합니다."
-
-#: src/cli/main.cpp
-msgid ""
-"Turn call control on or off. Calls run over Bluetooth Hands-Free; the audio "
-"stays on the iPhone."
-msgstr ""
-"통화 제어를 켜거나 끕니다. 통화는 Bluetooth 핸즈프리를 사용하며 오디오는 "
-"iPhone에 남습니다."
-
-#: src/cli/main.cpp
-msgid ""
-"Play call audio on this computer, or leave it on the iPhone. Needs PipeWire "
-"to be the stack holding Hands-Free; off applies from the next call."
-msgstr ""
-"통화 오디오를 이 컴퓨터에서 재생하거나 iPhone에 그대로 둡니다. PipeWire가 핸"
-"즈프리를 처리하고 있어야 하며, off는 다음 통화부터 적용됩니다."
-
-#: src/cli/main.cpp
-msgid ""
-"Play the iPhone's music and sounds on this computer, or keep them on the "
-"iPhone. auto leaves it to the iPhone and the audio server. Without an "
-"argument, show where it plays."
-msgstr ""
-"iPhone의 음악과 소리를 이 컴퓨터에서 재생하거나 iPhone에 둡니다. auto는 "
-"iPhone과 오디오 서버에 맡깁니다. 인수가 없으면 재생 위치를 표시합니다."
-
-#: src/cli/main.cpp
-msgid "Print a redacted Bluetooth report for a bug report."
-msgstr "버그 리포트용으로 민감 정보를 가린 Bluetooth 보고서를 출력합니다."
-
-#: src/cli/main.cpp
-msgid ""
-"Install the browser and mail extension's native messaging manifests for this "
-"user. Needed only for portable builds; the distro packages install them "
-"system-wide."
-msgstr ""
-"브라우저 및 메일 확장 프로그램의 네이티브 메시징 매니페스트를 이 사용자에게 "
-"설치합니다. 휴대용 빌드에만 필요하며, 배포판 패키지는 시스템 전체에 설치합니"
-"다."
-
-#: src/cli/main.cpp
-msgid ""
-"Write the tether-btclass@.service unit, which sets the Bluetooth adapter "
-"class iOS requires. Needs root, and never enables it. Needed only for "
-"portable builds; the distro packages install it."
-msgstr ""
-"iOS가 요구하는 블루투스 어댑터 클래스를 설정하는 tether-btclass@.service 유닛"
-"을 씁니다. root가 필요하며 활성화는 하지 않습니다. 포터블 빌드에만 필요합니"
-"다. 배포판 패키지는 직접 설치합니다."
-
-#: src/cli/main.cpp
-msgid ""
-"Write the tetherd systemd user service for this user, and print how to "
-"enable it. Needed only for portable builds; the distro packages install it."
-msgstr ""
-"이 사용자를 위한 tetherd systemd 사용자 서비스를 작성하고 활성화 방법을 출력"
-"합니다. 포터블 빌드에만 필요하며, 배포판 패키지는 직접 설치합니다."
-
-#: src/cli/main.cpp
-msgid "Remove the tetherd systemd user service this user installed."
-msgstr "이 사용자가 설치한 tetherd systemd 사용자 서비스를 제거합니다."
-
-#: src/cli/main.cpp
-msgid "Show what the daemon is doing: devices, links, and recent transfers."
-msgstr "데몬의 상태를 표시합니다: 기기, 연결, 최근 전송."
-
-#: src/cli/main.cpp
-msgid "List Wi-Fi pairing requests waiting to be accepted."
-msgstr "수락을 기다리는 Wi-Fi 페어링 요청을 나열합니다."
-
-#: src/cli/main.cpp
-msgid "Accept a pending pairing request locally."
-msgstr "대기 중인 페어링 요청을 로컬에서 수락합니다."
-
-#: src/cli/main.cpp
-msgid "Remove a Wi-Fi pairing and drop its session."
-msgstr "Wi-Fi 페어링을 제거하고 해당 세션을 종료합니다."
-
-#: src/cli/main.cpp
-msgid "Send a pair_request over TCP to the daemon."
-msgstr "TCP로 데몬에 pair_request를 보냅니다."
-
-#: src/cli/main.cpp
-msgid "tether - Wayland companion CLI"
-msgstr "tether - Wayland용 보조 CLI"
-
-#: src/cli/main.cpp
-msgid "Options:"
-msgstr "옵션:"
-
-#: src/cli/main.cpp
-msgid "Commands:"
-msgstr "명령:"
-
-#: src/cli/main.cpp
-msgid "Any --bt-<name> flag, as a subcommand."
-msgstr "모든 --bt-<name> 플래그를 하위 명령으로."
-
-#: src/cli/main.cpp
-msgid "Examples:"
-msgstr "예제:"
-
-#: src/cli/main.cpp
-#, c-format
-msgid "Installed %s\n"
-msgstr "%s 설치됨\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid ""
-"The Flatpak cannot see any browser or mail client yet. For each one you use, "
-"run its line, then run this again:\n"
-"\n"
-msgstr ""
-"Flatpak에서 아직 브라우저나 메일 클라이언트를 볼 수 없습니다. 사용하는 각 프"
-"로그램의 줄을 실행한 다음 이 명령을 다시 실행하세요:\n"
-"\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid ""
-"No browser or mail client profile was found for this user, so nothing was "
-"installed. Start Firefox, Thunderbird, or Chromium once and run this again.\n"
-msgstr ""
-"이 사용자의 브라우저나 메일 클라이언트 프로필을 찾지 못해 아무것도 설치하지 "
-"않았습니다. Firefox, Thunderbird 또는 Chromium을 한 번 실행한 뒤 다시 실행하"
-"세요.\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid ""
-"\n"
-"Restart the browser or mail client to pick this up.\n"
-msgstr ""
-"\n"
-"적용하려면 브라우저나 메일 클라이언트를 다시 시작하세요.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Writing {} needs root. Run this with sudo.\n"
-msgstr "{} 쓰기에는 root가 필요합니다. sudo로 실행하세요.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Could not write {}.\n"
-msgstr "{}을(를) 쓸 수 없습니다.\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid ""
-"\n"
-"It is not enabled. Run 'systemctl daemon-reload', then 'systemctl enable --"
-"now tether-btclass@hci0' to apply it.\n"
-msgstr ""
-"\n"
-"활성화되지 않았습니다. 적용하려면 'systemctl daemon-reload'를 실행한 다음 "
-"'systemctl enable --now tether-btclass@hci0'을 실행하세요.\n"
-
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Could not read Bluetooth status from the daemon.\n"
 msgstr "데몬에서 Bluetooth 상태를 읽지 못했습니다.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
+msgid "The iPhone's audio plays on this computer."
+msgstr "iPhone 오디오가 이 컴퓨터에서 재생됩니다."
+
+#: src/cli/bt_commands.cpp
+msgid "The iPhone's audio stays on the iPhone."
+msgstr "iPhone 오디오가 iPhone에 남아 있습니다."
+
+#: src/cli/bt_commands.cpp
+msgid ""
+"Unavailable: the iPhone is not connected over Classic, or the audio server "
+"does not offer the a2dp_sink role."
+msgstr ""
+"사용할 수 없음: iPhone이 Bluetooth Classic으로 연결되어 있지 않거나 오디오 서"
+"버가 a2dp_sink 역할을 제공하지 않습니다."
+
+#: src/cli/bt_commands.cpp
+#, c++-format
+msgid "Remembered choice: {}"
+msgstr "기억된 선택: {}"
+
+#: src/cli/bt_commands.cpp
+#, c-format
+msgid ""
+"\n"
+"  Cannot confirm the pairing code: input is not a terminal.\n"
+msgstr ""
+"\n"
+"  페어링 코드를 확인할 수 없습니다: 입력이 터미널이 아닙니다.\n"
+
+#: src/cli/bt_commands.cpp
+#, c-format
+msgid ""
+"\n"
+"  The iPhone should be showing this code: %s\n"
+"  Does it match? [y/N] "
+msgstr ""
+"\n"
+"  iPhone에 이 코드가 표시되어야 합니다: %s\n"
+"  일치합니까? [y/N] "
+
+#: src/cli/bt_commands.cpp
+msgid "Daemon closed the connection before the operation finished.\n"
+msgstr "작업이 끝나기 전에 데몬이 연결을 닫았습니다.\n"
+
+#: src/cli/bt_commands.cpp src/gtk/devices_view.cpp src/tui/devices.cpp
+#, c++-format
+msgid ""
+"The running tetherd is {}, but this is tether {}. Stop it and it\n"
+"restarts on demand:\n"
+"    pkill tetherd\n"
+msgstr ""
+"실행 중인 tetherd는 {}이지만 이것은 tether {}입니다. 중지하면 필요할 때 다시 "
+"시작됩니다:\n"
+"    pkill tetherd\n"
+
+#: src/cli/bt_commands.cpp src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "an older build"
+msgstr "이전 빌드"
+
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid "Bluetooth: unavailable (is bluetoothd running?)\n"
 msgstr "Bluetooth: 사용할 수 없음 (bluetoothd가 실행 중입니까?)\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid "Bluetooth setup is complete. Nothing to do.\n"
 msgstr "Bluetooth 설정이 완료되었습니다. 할 일이 없습니다.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid ""
 "\n"
@@ -453,7 +194,7 @@ msgstr[0] ""
 "\n"
 "iPhone Bluetooth 기능이 동작하기까지 %zu단계 남았습니다:\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid ""
 "\n"
@@ -462,123 +203,83 @@ msgstr ""
 "\n"
 "그 후 확인을 위해 'tether --bt-setup'을 다시 실행하십시오.\n"
 
-#: src/cli/main.cpp
-msgid "Could not read status from the daemon.\n"
-msgstr "데몬에서 상태를 읽을 수 없습니다.\n"
-
-#: src/cli/main.cpp
-msgid "Tether shows on every network."
-msgstr "Tether가 모든 네트워크에 표시됩니다."
-
-#: src/cli/main.cpp
-msgid "Tether shows on trusted networks only."
-msgstr "Tether가 신뢰하는 네트워크에만 표시됩니다."
-
-#: src/cli/main.cpp
-msgid "shown "
-msgstr "표시됨"
-
-#: src/cli/main.cpp
-msgid "hidden"
-msgstr "숨김"
-
-#: src/cli/main.cpp
-msgid "Expected trusted or all, e.g. --lan-scope trusted\n"
-msgstr "trusted 또는 all이 필요합니다. 예: --lan-scope trusted\n"
-
-#: src/cli/main.cpp
-msgid "No network to change.\n"
-msgstr "변경할 네트워크가 없습니다.\n"
-
-#: src/cli/main.cpp
-msgid "More than one network; pass a key from --networks.\n"
-msgstr "네트워크가 둘 이상입니다. --networks의 키를 지정하세요.\n"
-
-#: src/cli/main.cpp
-msgid "Could not reach the daemon.\n"
-msgstr "데몬에 연결하지 못했습니다.\n"
-
-#: src/cli/main.cpp
-msgid "Done."
-msgstr "완료했습니다."
-
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Mode"
 msgstr "모드"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Bearer API"
 msgstr "Bearer API"
 
-#: src/cli/main.cpp src/core/src/bluetooth/pairing.cpp
+#: src/cli/bt_commands.cpp src/core/src/bluetooth/pairing.cpp
 msgid "unknown"
 msgstr "알 수 없음"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Adapter"
 msgstr "어댑터"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c++-format
 msgid "powered={0} central={1} peripheral={2} advertising={3} class={4}"
 msgstr "전원={0} 센트럴={1} 페리퍼럴={2} 광고={3} 클래스={4}"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "ok"
 msgstr "정상"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "wrong"
 msgstr "잘못됨"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c++-format
 msgid "secure-connections={}"
 msgstr "Secure Connections={}"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Bond"
 msgstr "본드"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "BR/EDR, notifications live"
 msgstr "BR/EDR, 알림 활성"
 
-#: src/cli/main.cpp src/gtk/devices_view.cpp src/gtk/main.cpp
+#: src/cli/bt_commands.cpp src/gtk/devices_view.cpp src/gtk/main.cpp
 #: src/tui/devices.cpp src/tui/notifications.cpp
 msgid "Notifications"
 msgstr "알림"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "mirroring on"
 msgstr "미러링 켬"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "mirroring off (tether --bt-ancs on)"
 msgstr "미러링 끔 (tether --bt-ancs on)"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Muted"
 msgstr "음소거됨"
 
-#: src/cli/main.cpp src/daemon/main.cpp src/gtk/main.cpp
+#: src/cli/bt_commands.cpp src/daemon/main.cpp src/gtk/main.cpp
 #: src/gtk/tether-gtk.desktop.in
 msgid "Tether"
 msgstr "Tether"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "connecting"
 msgstr "연결 중"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "off (--bt-enable on)"
 msgstr "꺼짐 (--bt-enable on)"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "History"
 msgstr "기록"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid ""
 "paused - the desktop keyring has no key to offer yet.\n"
 "Unlock it, or run 'tether --bt-retention plaintext'."
@@ -586,16 +287,16 @@ msgstr ""
 "일시 중지됨 - 데스크톱 키링에 아직 키가 없습니다.\n"
 "키링을 잠금 해제하거나 'tether --bt-retention plaintext'를 실행하세요."
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "in use"
 msgstr "사용 중"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c++-format
 msgid "Controller {} is not present; using the first powered one instead."
 msgstr "어댑터 {}이(가) 없습니다. 전원이 켜진 첫 번째 어댑터를 사용합니다."
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid ""
 "\n"
@@ -607,45 +308,94 @@ msgstr[0] ""
 "\n"
 "설정 단계가 %zu개 남았습니다. 실행: tether --bt-setup\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Could not read Bluetooth devices from the daemon.\n"
 msgstr "데몬에서 Bluetooth 기기를 읽지 못했습니다.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid "No Bluetooth devices known to BlueZ.\n"
 msgstr "BlueZ가 알고 있는 Bluetooth 기기가 없습니다.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
+msgid "Could not read Bluetooth connection state from the daemon.\n"
+msgstr "데몬에서 Bluetooth 연결 상태를 읽지 못했습니다.\n"
+
+#: src/cli/bt_commands.cpp
+msgid "Device present"
+msgstr "기기 있음"
+
+#: src/cli/bt_commands.cpp
+msgid "BR/EDR"
+msgstr "BR/EDR"
+
+#: src/cli/bt_commands.cpp
+msgid "LE"
+msgstr "LE"
+
+#: src/cli/bt_commands.cpp
+msgid "(bearer unavailable)"
+msgstr "(bearer 사용 불가)"
+
+#: src/cli/bt_commands.cpp
+msgid "Messages (MAP)"
+msgstr "메시지 (MAP)"
+
+#: src/cli/bt_commands.cpp
+msgid "Contacts (PBAP)"
+msgstr "연락처 (PBAP)"
+
+#: src/cli/bt_commands.cpp
+msgid "no carrier"
+msgstr "통신사 없음"
+
+#: src/cli/bt_commands.cpp
+#, c++-format
+msgid " signal {}/5"
+msgstr " 신호 {}/5"
+
+#: src/cli/bt_commands.cpp src/ui_common/ui_text.cpp
+msgid "roaming"
+msgstr "로밍"
+
+#: src/cli/bt_commands.cpp
+msgid "Calls (HFP)"
+msgstr "통화 (HFP)"
+
+#: src/cli/bt_commands.cpp
+msgid "Battery"
+msgstr "배터리"
+
+#: src/cli/bt_commands.cpp
 msgid "Could not read the AirPods battery from the daemon.\n"
 msgstr "데몬에서 AirPods 배터리를 읽을 수 없습니다.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "No AirPods connected.\n"
 msgstr "연결된 AirPods가 없습니다.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "AirPods management is off.\n"
 msgstr "AirPods 관리가 꺼져 있습니다.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Left"
 msgstr "왼쪽"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Right"
 msgstr "오른쪽"
 
 #. TRANSLATORS: The AirPods charging case, on the device row beside the two earbuds.
-#: src/cli/main.cpp src/ui_common/ui_text.cpp
+#: src/cli/bt_commands.cpp src/ui_common/ui_text.cpp
 msgid "Case"
 msgstr "케이스"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Worn"
 msgstr "착용"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid ""
 "This computer does not present itself as Apple hardware, so a call hands the "
 "buds over by disconnecting them. See DeviceID in /etc/bluetooth/main.conf."
@@ -653,191 +403,139 @@ msgstr ""
 "이 컴퓨터는 Apple 하드웨어로 표시되지 않으므로 통화 시 AirPods 연결을 끊어 넘"
 "깁니다. /etc/bluetooth/main.conf의 DeviceID를 참고하세요."
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
+msgid "Could not read Bluetooth diagnostics from the daemon.\n"
+msgstr "데몬에서 Bluetooth 진단 정보를 읽지 못했습니다.\n"
+
+#: src/cli/bt_commands.cpp
+msgid "Could not read conversations from the daemon.\n"
+msgstr "데몬에서 대화를 읽지 못했습니다.\n"
+
+#: src/cli/bt_commands.cpp
+#, c-format
+msgid "No conversations yet. Check 'tether --bt-connection'.\n"
+msgstr "아직 대화가 없습니다. 'tether --bt-connection'을 확인하십시오.\n"
+
+#: src/cli/bt_commands.cpp
+#, c++-format
+msgid "({} unread)"
+msgid_plural "({} unread)"
+msgstr[0] "(읽지 않음 {}개)"
+
+#: src/cli/bt_commands.cpp
+msgid "Could not read contacts from the daemon.\n"
+msgstr "데몬에서 연락처를 읽지 못했습니다.\n"
+
+#: src/cli/bt_commands.cpp
+#, c-format
+msgid "No contacts yet. Check 'tether --bt-connection'.\n"
+msgstr "아직 연락처가 없습니다. 'tether --bt-connection'을 확인하십시오.\n"
+
+#: src/cli/bt_commands.cpp
+#, c-format
+msgid "No contacts match %s\n"
+msgstr "%s과(와) 일치하는 연락처가 없습니다\n"
+
+#: src/cli/bt_commands.cpp
+msgid "A thread key is required, e.g. --bt-messages tel:+15551234567\n"
+msgstr "대화 키가 필요합니다. 예: --bt-messages tel:+15551234567\n"
+
+#: src/cli/bt_commands.cpp
+msgid "Could not read messages from the daemon.\n"
+msgstr "데몬에서 메시지를 읽지 못했습니다.\n"
+
+#: src/cli/bt_commands.cpp
+#, c-format
+msgid "No messages in %s\n"
+msgstr "%s에 메시지가 없습니다\n"
+
+#: src/cli/bt_commands.cpp
+msgid "me"
+msgstr "나"
+
+#: src/cli/bt_commands.cpp
+msgid "them"
+msgstr "상대"
+
+#: src/cli/bt_commands.cpp
+msgid "Could not read notifications from the daemon.\n"
+msgstr "데몬에서 알림을 읽지 못했습니다.\n"
+
+#: src/cli/bt_commands.cpp
+#, c-format
+msgid "No notifications yet. Check 'tether --bt-connection'.\n"
+msgstr "아직 알림이 없습니다. 'tether --bt-connection'을 확인하십시오.\n"
+
+#: src/cli/bt_commands.cpp
+msgid "Could not read calls from the daemon.\n"
+msgstr "데몬에서 통화를 읽을 수 없습니다.\n"
+
+#: src/cli/bt_commands.cpp
+#, c-format
+msgid "No calls. Check 'tether --bt-connection'.\n"
+msgstr "통화가 없습니다. 'tether --bt-connection'을 확인하십시오.\n"
+
+#: src/cli/bt_commands.cpp
+msgid "withheld"
+msgstr "발신 표시 제한"
+
+#: src/cli/bt_commands.cpp
+#, c++-format
+msgid "Expected on or off, e.g. {} on\n"
+msgstr "on 또는 off가 필요합니다. 예: {} on\n"
+
+#: src/cli/bt_commands.cpp
+msgid "Expected first or last, e.g. --bt-contacts-sort last\n"
+msgstr "first 또는 last가 필요합니다. 예: --bt-contacts-sort last\n"
+
+#: src/cli/bt_commands.cpp
+msgid "Contacts sorted by last name."
+msgstr "연락처를 성으로 정렬했습니다."
+
+#: src/cli/bt_commands.cpp
+msgid "Contacts sorted by first name."
+msgstr "연락처를 이름으로 정렬했습니다."
+
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid "Listening mode set to %s.\n"
 msgstr "청취 모드를 %s(으)로 설정했습니다.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "The listening mode could not be set."
 msgstr "청취 모드를 설정할 수 없습니다."
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Use never, one-removed or both-removed.\n"
 msgstr "never, one-removed 또는 both-removed 중에서 선택하세요.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid "Pause on removal set to %s.\n"
 msgstr "제거 시 일시정지를 %s(으)로 설정했습니다.\n"
 
-#: src/cli/main.cpp
-msgid "Use on or off.\n"
-msgstr "on 또는 off를 사용하세요.\n"
-
-#: src/cli/main.cpp
-msgid "Tether is managing the AirPods."
-msgstr "Tether가 AirPods를 관리하고 있습니다."
-
-#: src/cli/main.cpp
-msgid "Tether has released the AirPods channel for another program."
-msgstr "Tether가 다른 프로그램을 위해 AirPods 채널을 해제했습니다."
-
-#: src/cli/main.cpp
-msgid ""
-"An iPhone call will hand the AirPods to the phone and take them back after."
-msgstr ""
-"iPhone 통화 시 AirPods를 전화기에 넘기고 통화가 끝나면 다시 가져옵니다."
-
-#: src/cli/main.cpp
-msgid "AirPods handoff is off."
-msgstr "AirPods 전환이 꺼져 있습니다."
-
-#: src/cli/main.cpp
-msgid "The session will lock when the iPhone goes out of range."
-msgstr "iPhone이 범위를 벗어나면 세션을 잠급니다."
-
-#: src/cli/main.cpp
-msgid "Locking on the iPhone going out of range is off."
-msgstr "iPhone이 범위를 벗어날 때 잠그는 기능이 꺼져 있습니다."
-
-#: src/cli/main.cpp
-msgid ""
-"Messages and contacts will be released while this computer is locked or idle."
-msgstr "이 컴퓨터가 잠겨 있거나 유휴 상태인 동안 메시지와 연락처가 해제됩니다."
-
-#: src/cli/main.cpp
-msgid ""
-"Messages and contacts stay connected while this computer is locked or idle."
-msgstr ""
-"이 컴퓨터가 잠겨 있거나 유휴 상태여도 메시지와 연락처는 연결된 상태로 유지됩"
-"니다."
-
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Use map, pbap, ancs, or all.\n"
 msgstr "map, pbap, ancs 또는 all을 사용하세요.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid "Released %s on this computer.\n"
 msgstr "이 컴퓨터에서 해제됨: %s.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid "Claiming %s. If another computer holds it, release it there first.\n"
 msgstr ""
 "%s을(를) 다시 가져오는 중입니다. 다른 컴퓨터가 사용 중이면 먼저 그쪽에서 해제"
 "하세요.\n"
 
-#: src/cli/main.cpp
-msgid "Daemon closed the connection before the operation finished.\n"
-msgstr "작업이 끝나기 전에 데몬이 연결을 닫았습니다.\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid ""
-"\n"
-"  The iPhone should be showing this code: %s\n"
-"  Does it match? [y/N] "
-msgstr ""
-"\n"
-"  iPhone에 이 코드가 표시되어야 합니다: %s\n"
-"  일치합니까? [y/N] "
-
-#: src/cli/main.cpp
-#, c-format
-msgid ""
-"\n"
-"  Cannot confirm the pairing code: input is not a terminal.\n"
-msgstr ""
-"\n"
-"  페어링 코드를 확인할 수 없습니다: 입력이 터미널이 아닙니다.\n"
-
-#: src/cli/main.cpp
-msgid "Could not read Bluetooth connection state from the daemon.\n"
-msgstr "데몬에서 Bluetooth 연결 상태를 읽지 못했습니다.\n"
-
-#: src/cli/main.cpp
-msgid "Device present"
-msgstr "기기 있음"
-
-#: src/cli/main.cpp
-msgid "BR/EDR"
-msgstr "BR/EDR"
-
-#: src/cli/main.cpp
-msgid "LE"
-msgstr "LE"
-
-#: src/cli/main.cpp
-msgid "(bearer unavailable)"
-msgstr "(bearer 사용 불가)"
-
-#: src/cli/main.cpp
-msgid "Messages (MAP)"
-msgstr "메시지 (MAP)"
-
-#: src/cli/main.cpp
-msgid "Contacts (PBAP)"
-msgstr "연락처 (PBAP)"
-
-#: src/cli/main.cpp
-msgid "no carrier"
-msgstr "통신사 없음"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid " signal {}/5"
-msgstr " 신호 {}/5"
-
-#: src/cli/main.cpp src/ui_common/ui_text.cpp
-msgid "roaming"
-msgstr "로밍"
-
-#: src/cli/main.cpp
-msgid "Calls (HFP)"
-msgstr "통화 (HFP)"
-
-#: src/cli/main.cpp
-msgid "Battery"
-msgstr "배터리"
-
-#: src/cli/main.cpp
-msgid "Could not read Bluetooth diagnostics from the daemon.\n"
-msgstr "데몬에서 Bluetooth 진단 정보를 읽지 못했습니다.\n"
-
-#: src/cli/main.cpp src/gtk/calls_view.cpp src/tui/calls.cpp
-msgid "The call could not be placed."
-msgstr "전화를 걸 수 없습니다."
-
-#: src/cli/main.cpp
-msgid "Could not read calls from the daemon.\n"
-msgstr "데몬에서 통화를 읽을 수 없습니다.\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid "No calls. Check 'tether --bt-connection'.\n"
-msgstr "통화가 없습니다. 'tether --bt-connection'을 확인하십시오.\n"
-
-#: src/cli/main.cpp
-msgid "withheld"
-msgstr "발신 표시 제한"
-
-#: src/cli/main.cpp
-msgid "Could not read notifications from the daemon.\n"
-msgstr "데몬에서 알림을 읽지 못했습니다.\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid "No notifications yet. Check 'tether --bt-connection'.\n"
-msgstr "아직 알림이 없습니다. 'tether --bt-connection'을 확인하십시오.\n"
-
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c++-format
 msgid "Expected an app, e.g. {} Signal\n"
 msgstr "앱을 지정하세요. 예: {} Signal\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c++-format
 msgid ""
 "No mirrored notification from '{}'. Use its bundle id, e.g. "
@@ -846,238 +544,123 @@ msgstr ""
 "'{}'의 미러링된 알림이 없습니다. 번들 ID를 사용하세요. 예: "
 "org.whispersystems.signal\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c++-format
 msgid "'{}' is not muted.\n"
 msgstr "'{}'은(는) 음소거되어 있지 않습니다.\n"
 
-#: src/cli/main.cpp src/tui/notifications.cpp
+#: src/cli/bt_commands.cpp src/tui/notifications.cpp
 #, c++-format
 msgid "Popups from {} muted."
 msgstr "{} 팝업을 음소거했습니다."
 
-#: src/cli/main.cpp src/tui/notifications.cpp
+#: src/cli/bt_commands.cpp src/tui/notifications.cpp
 #, c++-format
 msgid "Popups from {} unmuted."
 msgstr "{} 팝업 음소거를 해제했습니다."
 
-#: src/cli/main.cpp
-msgid "Could not read conversations from the daemon.\n"
-msgstr "데몬에서 대화를 읽지 못했습니다.\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid "No conversations yet. Check 'tether --bt-connection'.\n"
-msgstr "아직 대화가 없습니다. 'tether --bt-connection'을 확인하십시오.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "({} unread)"
-msgid_plural "({} unread)"
-msgstr[0] "(읽지 않음 {}개)"
-
-#: src/cli/main.cpp src/gtk/devices_view.cpp src/tui/devices.cpp
-#, c++-format
-msgid ""
-"The running tetherd is {}, but this is tether {}. Stop it and it\n"
-"restarts on demand:\n"
-"    pkill tetherd\n"
+#: src/cli/bt_commands.cpp
+msgid "Expected encrypted, plaintext or none, e.g. --bt-retention encrypted\n"
 msgstr ""
-"실행 중인 tetherd는 {}이지만 이것은 tether {}입니다. 중지하면 필요할 때 다시 "
-"시작됩니다:\n"
-"    pkill tetherd\n"
+"encrypted, plaintext 또는 none이 필요합니다. 예: --bt-retention encrypted\n"
 
-#: src/cli/main.cpp src/gtk/devices_view.cpp src/tui/devices.cpp
-msgid "an older build"
-msgstr "이전 빌드"
-
-#: src/cli/main.cpp
-msgid "Could not read contacts from the daemon.\n"
-msgstr "데몬에서 연락처를 읽지 못했습니다.\n"
-
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
-msgid "No contacts yet. Check 'tether --bt-connection'.\n"
-msgstr "아직 연락처가 없습니다. 'tether --bt-connection'을 확인하십시오.\n"
+msgid "Deleting stored messages and contacts.\n"
+msgstr "저장된 메시지와 연락처를 삭제하는 중입니다.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
-msgid "No contacts match %s\n"
-msgstr "%s과(와) 일치하는 연락처가 없습니다\n"
+msgid "Retention set to %s.\n"
+msgstr "보관 방식을 %s(으)로 설정했습니다.\n"
 
-#: src/cli/main.cpp
-msgid "Could not read messages from the daemon.\n"
-msgstr "데몬에서 메시지를 읽지 못했습니다.\n"
+#: src/cli/bt_commands.cpp
+msgid "Expected a controller, e.g. --bt-adapter hci1, or --bt-adapter auto\n"
+msgstr "어댑터를 지정하세요. 예: --bt-adapter hci1 또는 --bt-adapter auto\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
+#, c++-format
+msgid "No Bluetooth controller matches '{}'. Available:\n"
+msgstr "'{}'와(과) 일치하는 Bluetooth 어댑터가 없습니다. 사용 가능:\n"
+
+#: src/cli/bt_commands.cpp
 #, c-format
-msgid "No messages in %s\n"
-msgstr "%s에 메시지가 없습니다\n"
+msgid "Controller selection is automatic: the first powered one.\n"
+msgstr "어댑터 선택은 자동입니다. 전원이 켜진 첫 번째 어댑터를 사용합니다.\n"
 
-#: src/cli/main.cpp
-msgid "me"
-msgstr "나"
+#: src/cli/bt_commands.cpp
+#, c++-format
+msgid "Using controller {}."
+msgstr "어댑터 {}을(를) 사용합니다."
 
-#: src/cli/main.cpp
-msgid "them"
-msgstr "상대"
+#: src/cli/bt_commands.cpp
+msgid "Expected here, phone or auto, e.g. --bt-phone-audio here\n"
+msgstr "here, phone 또는 auto가 필요합니다. 예: --bt-phone-audio here\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
+msgid "The iPhone's audio comes to this computer."
+msgstr "iPhone 오디오가 이 컴퓨터로 옵니다."
+
+#: src/cli/bt_commands.cpp
+msgid "The iPhone's audio goes back to the iPhone."
+msgstr "iPhone 오디오가 iPhone으로 돌아갑니다."
+
+#: src/cli/bt_commands.cpp
+msgid "Phone audio follows the iPhone and the audio server."
+msgstr "휴대폰 오디오는 iPhone과 오디오 서버를 따릅니다."
+
+#: src/cli/bt_commands.cpp
+msgid "A number is required, e.g. --bt-call +15551234567\n"
+msgstr "번호가 필요합니다. 예: --bt-call +15551234567\n"
+
+#: src/cli/bt_commands.cpp
+msgid "Dialing."
+msgstr "전화를 거는 중입니다."
+
+#: src/cli/bt_commands.cpp
+msgid "Answering."
+msgstr "전화를 받는 중입니다."
+
+#: src/cli/bt_commands.cpp
+msgid "Hanging up."
+msgstr "전화를 끊는 중입니다."
+
+#: src/cli/bt_commands.cpp
+msgid "Call audio comes to this computer."
+msgstr "통화 음성이 이 컴퓨터로 옵니다."
+
+#: src/cli/bt_commands.cpp
+msgid "Call audio stays on the iPhone."
+msgstr "통화 음성이 iPhone에 남습니다."
+
+#: src/cli/bt_commands.cpp
+msgid ""
+"A conversation and a message are required, e.g. --bt-send tel:+15551234567 "
+"\"hi\"\n"
+msgstr "대화와 메시지가 필요합니다. 예: --bt-send tel:+15551234567 \"안녕\"\n"
+
+#: src/cli/bt_commands.cpp
 msgid "Daemon closed the connection before the message was sent.\n"
 msgstr "메시지가 전송되기 전에 데몬이 연결을 닫았습니다.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid "Sent to %s\n"
 msgstr "%s(으)로 보냈습니다\n"
 
-#: src/cli/main.cpp src/gtk/messages_view.cpp src/tui/messages.cpp
+#: src/cli/bt_commands.cpp src/gtk/messages_view.cpp src/tui/messages.cpp
 msgid "The message was not sent."
 msgstr "메시지가 전송되지 않았습니다."
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
+msgid "A Bluetooth address is required, e.g. --bt-pair AA:BB:CC:DD:EE:FF\n"
+msgstr "Bluetooth 주소가 필요합니다. 예: --bt-pair AA:BB:CC:DD:EE:FF\n"
+
+#: src/cli/daemon_io.cpp
 msgid "Could not read the daemon's state.\n"
 msgstr "데몬의 상태를 읽을 수 없습니다.\n"
 
-#: src/cli/main.cpp
-#, c++-format
-msgid "No paired device named {}. Run 'tether status' to see them.\n"
-msgstr ""
-"{}(이)라는 페어링된 기기가 없습니다. 'tether status'를 실행하여 확인하십시"
-"오.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "More than one device is named {}; pass its fingerprint instead.\n"
-msgstr "{}(이)라는 기기가 여러 대입니다. 대신 지문을 지정하십시오.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Transfer Failed: {}"
-msgstr "전송 실패: {}"
-
-#: src/cli/main.cpp
-msgid "Daemon closed the connection before the file was sent.\n"
-msgstr "파일이 전송되기 전에 데몬이 연결을 닫았습니다.\n"
-
-#: src/cli/main.cpp
-msgid "shown on every network"
-msgstr "모든 네트워크에 표시"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "shown on {}"
-msgstr "{}에 표시"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "hidden on {} (tether --trust-network)"
-msgstr "{}에서 숨김 (tether --trust-network)"
-
-#: src/cli/main.cpp
-msgid "no network"
-msgstr "네트워크 없음"
-
-#: src/cli/main.cpp
-msgid "Version"
-msgstr "버전"
-
-#: src/cli/main.cpp
-msgid "Daemon"
-msgstr "데몬"
-
-#: src/cli/main.cpp
-msgid "running"
-msgstr "실행 중"
-
-#: src/cli/main.cpp
-msgid "Clipboard"
-msgstr "클립보드"
-
-#: src/cli/main.cpp
-msgid "syncing"
-msgstr "동기화 중"
-
-#: src/cli/main.cpp
-msgid "off, no Wayland data-control or X11 session"
-msgstr "꺼짐, Wayland data-control 또는 X11 세션이 없습니다"
-
-#: src/cli/main.cpp
-msgid "mDNS"
-msgstr "mDNS"
-
-#: src/cli/main.cpp
-msgid "advertising"
-msgstr "브로드캐스트 중"
-
-#: src/cli/main.cpp
-msgid "unavailable"
-msgstr "사용 불가"
-
-#: src/cli/main.cpp src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Networks"
-msgstr "네트워크"
-
-#: src/cli/main.cpp
-msgid "Firewall"
-msgstr "방화벽"
-
-#: src/cli/main.cpp
-msgid "active, inbound 5134/tcp must be allowed"
-msgstr "활성, 인바운드 5134/tcp를 허용해야 합니다"
-
-#: src/cli/main.cpp
-msgid "none detected"
-msgstr "감지되지 않음"
-
-#: src/cli/main.cpp
-msgid "Paired devices"
-msgstr "페어링된 기기"
-
-#: src/cli/main.cpp
-msgid "Pending requests"
-msgstr "대기 중인 요청"
-
-#: src/cli/main.cpp
-msgid "Connected now"
-msgstr "현재 연결됨"
-
-#: src/cli/main.cpp
-msgid "paired"
-msgstr "페어링됨"
-
-#: src/cli/main.cpp
-msgid "unpaired"
-msgstr "페어링되지 않음"
-
-#: src/cli/main.cpp
-msgid "Recently received:"
-msgstr "최근에 받은 항목:"
-
-#: src/cli/main.cpp
-#, c-format
-msgid ""
-"\n"
-"Run 'tether --pending' to see what is waiting to be accepted.\n"
-msgstr ""
-"\n"
-"수락을 기다리는 항목을 보려면 'tether --pending'을 실행하세요.\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid "No pairing requests are waiting.\n"
-msgstr "대기 중인 페어링 요청이 없습니다.\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid ""
-"\n"
-"Accept one with: tether --accept <fingerprint>\n"
-msgstr ""
-"\n"
-"다음 명령으로 수락하세요: tether --accept <fingerprint>\n"
-
-#: src/cli/main.cpp
+#: src/cli/install_commands.cpp
 #, c-format
 msgid ""
 "No systemd on this machine, so there is no user service to manage. Start "
@@ -1088,7 +671,63 @@ msgstr ""
 "이 서비스에 사용하는 방법으로 tetherd를 시작하거나, 클라이언트가 필요할 때 시"
 "작하도록 두십시오.\n"
 
-#: src/cli/main.cpp
+#: src/cli/install_commands.cpp
+#, c-format
+msgid "Installed %s\n"
+msgstr "%s 설치됨\n"
+
+#: src/cli/install_commands.cpp
+#, c-format
+msgid ""
+"The Flatpak cannot see any browser or mail client yet. For each one you use, "
+"run its line, then run this again:\n"
+"\n"
+msgstr ""
+"Flatpak에서 아직 브라우저나 메일 클라이언트를 볼 수 없습니다. 사용하는 각 프"
+"로그램의 줄을 실행한 다음 이 명령을 다시 실행하세요:\n"
+"\n"
+
+#: src/cli/install_commands.cpp
+#, c-format
+msgid ""
+"No browser or mail client profile was found for this user, so nothing was "
+"installed. Start Firefox, Thunderbird, or Chromium once and run this again.\n"
+msgstr ""
+"이 사용자의 브라우저나 메일 클라이언트 프로필을 찾지 못해 아무것도 설치하지 "
+"않았습니다. Firefox, Thunderbird 또는 Chromium을 한 번 실행한 뒤 다시 실행하"
+"세요.\n"
+
+#: src/cli/install_commands.cpp
+#, c-format
+msgid ""
+"\n"
+"Restart the browser or mail client to pick this up.\n"
+msgstr ""
+"\n"
+"적용하려면 브라우저나 메일 클라이언트를 다시 시작하세요.\n"
+
+#: src/cli/install_commands.cpp
+#, c++-format
+msgid "Writing {} needs root. Run this with sudo.\n"
+msgstr "{} 쓰기에는 root가 필요합니다. sudo로 실행하세요.\n"
+
+#: src/cli/install_commands.cpp
+#, c++-format
+msgid "Could not write {}.\n"
+msgstr "{}을(를) 쓸 수 없습니다.\n"
+
+#: src/cli/install_commands.cpp
+#, c-format
+msgid ""
+"\n"
+"It is not enabled. Run 'systemctl daemon-reload', then 'systemctl enable --"
+"now tether-btclass@hci0' to apply it.\n"
+msgstr ""
+"\n"
+"활성화되지 않았습니다. 적용하려면 'systemctl daemon-reload'를 실행한 다음 "
+"'systemctl enable --now tether-btclass@hci0'을 실행하세요.\n"
+
+#: src/cli/install_commands.cpp
 #, c-format
 msgid ""
 "\n"
@@ -1113,17 +752,17 @@ msgstr ""
 "\n"
 "loginctl enable-linger $USER\n"
 
-#: src/cli/main.cpp
+#: src/cli/install_commands.cpp
 #, c-format
 msgid "No tetherd user service was installed for this user.\n"
 msgstr "이 사용자를 위해 설치된 tetherd 사용자 서비스가 없습니다.\n"
 
-#: src/cli/main.cpp
+#: src/cli/install_commands.cpp
 #, c-format
 msgid "Removed %s\n"
 msgstr "%s 제거됨\n"
 
-#: src/cli/main.cpp
+#: src/cli/install_commands.cpp
 #, c-format
 msgid ""
 "\n"
@@ -1133,34 +772,12 @@ msgstr ""
 "'systemctl --user daemon-reload'을 실행하여 잊게 하세요.\n"
 
 #: src/cli/main.cpp
-msgid "--port expects a number.\n"
-msgstr "--port에는 숫자를 지정해야 합니다.\n"
-
-#: src/cli/main.cpp
-msgid "--timeout expects a number in milliseconds.\n"
-msgstr "--timeout에는 밀리초 단위의 숫자를 지정해야 합니다.\n"
-
-#: src/cli/main.cpp
-msgid "Unknown action. Run tether --help for options\n"
-msgstr "알 수 없는 동작입니다. 옵션을 보려면 tether --help를 실행하십시오\n"
-
-#: src/cli/main.cpp
-msgid "  No tetherd instances found.\n"
-msgstr "  tetherd 인스턴스를 찾지 못했습니다.\n"
-
-#: src/cli/main.cpp
-msgid "[new]"
-msgstr "[신규]"
-
-#: src/cli/main.cpp
-msgid "[known]"
-msgstr "[알려짐]"
-
-#: src/cli/main.cpp
-#, c-format
-msgid "Found %zu device in %.1fs\n"
-msgid_plural "Found %zu devices in %.1fs\n"
-msgstr[0] "%2$.1f초 만에 기기 %1$zu대를 찾았습니다\n"
+msgid ""
+"Explicit framework connection locally rejected! Did you target explicitly "
+"invalid TLS or is daemon broken?\n"
+msgstr ""
+"명시적 프레임워크 연결이 로컬에서 거부되었습니다! 명백히 잘못된 TLS를 지정했"
+"거나 데몬이 손상되었습니까?\n"
 
 #: src/cli/main.cpp
 msgid ""
@@ -1176,201 +793,570 @@ msgstr ""
 msgid "No daemon answered at {}:{}.\n"
 msgstr "{}:{}에서 응답한 데몬이 없습니다.\n"
 
-#: src/cli/main.cpp
-msgid ""
-"Explicit framework connection locally rejected! Did you target explicitly "
-"invalid TLS or is daemon broken?\n"
-msgstr ""
-"명시적 프레임워크 연결이 로컬에서 거부되었습니다! 명백히 잘못된 TLS를 지정했"
-"거나 데몬이 손상되었습니까?\n"
+#: src/cli/network_commands.cpp
+msgid "shown on every network"
+msgstr "모든 네트워크에 표시"
 
-#: src/cli/main.cpp
+#: src/cli/network_commands.cpp
+#, c++-format
+msgid "shown on {}"
+msgstr "{}에 표시"
+
+#: src/cli/network_commands.cpp
+#, c++-format
+msgid "hidden on {} (tether --trust-network)"
+msgstr "{}에서 숨김 (tether --trust-network)"
+
+#: src/cli/network_commands.cpp
+msgid "no network"
+msgstr "네트워크 없음"
+
+#: src/cli/network_commands.cpp
+msgid "Version"
+msgstr "버전"
+
+#: src/cli/network_commands.cpp
+msgid "Daemon"
+msgstr "데몬"
+
+#: src/cli/network_commands.cpp
+msgid "running"
+msgstr "실행 중"
+
+#: src/cli/network_commands.cpp
+msgid "Clipboard"
+msgstr "클립보드"
+
+#: src/cli/network_commands.cpp
+msgid "syncing"
+msgstr "동기화 중"
+
+#: src/cli/network_commands.cpp
+msgid "off, no Wayland data-control or X11 session"
+msgstr "꺼짐, Wayland data-control 또는 X11 세션이 없습니다"
+
+#: src/cli/network_commands.cpp
+msgid "mDNS"
+msgstr "mDNS"
+
+#: src/cli/network_commands.cpp
+msgid "advertising"
+msgstr "브로드캐스트 중"
+
+#: src/cli/network_commands.cpp
+msgid "unavailable"
+msgstr "사용 불가"
+
+#: src/cli/network_commands.cpp src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Networks"
+msgstr "네트워크"
+
+#: src/cli/network_commands.cpp
+msgid "Firewall"
+msgstr "방화벽"
+
+#: src/cli/network_commands.cpp
+msgid "active, inbound 5134/tcp must be allowed"
+msgstr "활성, 인바운드 5134/tcp를 허용해야 합니다"
+
+#: src/cli/network_commands.cpp
+msgid "none detected"
+msgstr "감지되지 않음"
+
+#: src/cli/network_commands.cpp
+msgid "Paired devices"
+msgstr "페어링된 기기"
+
+#: src/cli/network_commands.cpp
+msgid "Pending requests"
+msgstr "대기 중인 요청"
+
+#: src/cli/network_commands.cpp
+msgid "Connected now"
+msgstr "현재 연결됨"
+
+#: src/cli/network_commands.cpp
+msgid "paired"
+msgstr "페어링됨"
+
+#: src/cli/network_commands.cpp
+msgid "unpaired"
+msgstr "페어링되지 않음"
+
+#: src/cli/network_commands.cpp
+msgid "Recently received:"
+msgstr "최근에 받은 항목:"
+
+#: src/cli/network_commands.cpp
+#, c-format
+msgid ""
+"\n"
+"Run 'tether --pending' to see what is waiting to be accepted.\n"
+msgstr ""
+"\n"
+"수락을 기다리는 항목을 보려면 'tether --pending'을 실행하세요.\n"
+
+#: src/cli/network_commands.cpp
+#, c-format
+msgid "No pairing requests are waiting.\n"
+msgstr "대기 중인 페어링 요청이 없습니다.\n"
+
+#: src/cli/network_commands.cpp
+#, c-format
+msgid ""
+"\n"
+"Accept one with: tether --accept <fingerprint>\n"
+msgstr ""
+"\n"
+"다음 명령으로 수락하세요: tether --accept <fingerprint>\n"
+
+#: src/cli/network_commands.cpp
 msgid "--forget expects a fingerprint.\n"
 msgstr "--forget에는 지문을 지정해야 합니다.\n"
 
-#: src/cli/main.cpp
+#: src/cli/network_commands.cpp
 msgid "No paired device with that fingerprint.\n"
 msgstr "해당 지문을 가진 페어링된 기기가 없습니다.\n"
 
-#: src/cli/main.cpp
-msgid "A number is required, e.g. --bt-call +15551234567\n"
-msgstr "번호가 필요합니다. 예: --bt-call +15551234567\n"
+#: src/cli/network_commands.cpp
+msgid "  No tetherd instances found.\n"
+msgstr "  tetherd 인스턴스를 찾지 못했습니다.\n"
 
-#: src/cli/main.cpp
-msgid "Dialing."
-msgstr "전화를 거는 중입니다."
+#: src/cli/network_commands.cpp
+msgid "[new]"
+msgstr "[신규]"
 
-#: src/cli/main.cpp
-msgid "Answering."
-msgstr "전화를 받는 중입니다."
+#: src/cli/network_commands.cpp
+msgid "[known]"
+msgstr "[알려짐]"
 
-#: src/cli/main.cpp
-msgid "Call audio comes to this computer."
-msgstr "통화 음성이 이 컴퓨터로 옵니다."
+#: src/cli/network_commands.cpp
+#, c-format
+msgid "Found %zu device in %.1fs\n"
+msgid_plural "Found %zu devices in %.1fs\n"
+msgstr[0] "%2$.1f초 만에 기기 %1$zu대를 찾았습니다\n"
 
-#: src/cli/main.cpp
-msgid "Call audio stays on the iPhone."
-msgstr "통화 음성이 iPhone에 남습니다."
+#: src/cli/network_commands.cpp
+msgid "Could not read status from the daemon.\n"
+msgstr "데몬에서 상태를 읽을 수 없습니다.\n"
 
-#: src/cli/main.cpp
-msgid "Hanging up."
-msgstr "전화를 끊는 중입니다."
+#: src/cli/network_commands.cpp
+msgid "Tether shows on every network."
+msgstr "Tether가 모든 네트워크에 표시됩니다."
 
-#: src/cli/main.cpp
-msgid "Expected first or last, e.g. --bt-contacts-sort last\n"
-msgstr "first 또는 last가 필요합니다. 예: --bt-contacts-sort last\n"
+#: src/cli/network_commands.cpp
+msgid "Tether shows on trusted networks only."
+msgstr "Tether가 신뢰하는 네트워크에만 표시됩니다."
 
-#: src/cli/main.cpp
-msgid "Contacts sorted by last name."
-msgstr "연락처를 성으로 정렬했습니다."
+#: src/cli/network_commands.cpp
+msgid "shown "
+msgstr "표시됨"
 
-#: src/cli/main.cpp
-msgid "Contacts sorted by first name."
-msgstr "연락처를 이름으로 정렬했습니다."
+#: src/cli/network_commands.cpp
+msgid "hidden"
+msgstr "숨김"
 
-#: src/cli/main.cpp
-msgid "The iPhone's audio plays on this computer."
-msgstr "iPhone 오디오가 이 컴퓨터에서 재생됩니다."
+#: src/cli/network_commands.cpp
+msgid "Expected trusted or all, e.g. --lan-scope trusted\n"
+msgstr "trusted 또는 all이 필요합니다. 예: --lan-scope trusted\n"
 
-#: src/cli/main.cpp
-msgid "The iPhone's audio stays on the iPhone."
-msgstr "iPhone 오디오가 iPhone에 남아 있습니다."
+#: src/cli/network_commands.cpp
+msgid "No network to change.\n"
+msgstr "변경할 네트워크가 없습니다.\n"
 
-#: src/cli/main.cpp
-msgid ""
-"Unavailable: the iPhone is not connected over Classic, or the audio server "
-"does not offer the a2dp_sink role."
+#: src/cli/network_commands.cpp
+msgid "More than one network; pass a key from --networks.\n"
+msgstr "네트워크가 둘 이상입니다. --networks의 키를 지정하세요.\n"
+
+#: src/cli/network_commands.cpp
+msgid "Done."
+msgstr "완료했습니다."
+
+#: src/cli/options.cpp
+msgid "Show this help message."
+msgstr "이 도움말을 표시합니다."
+
+#: src/cli/options.cpp
+msgid "Print the tether version."
+msgstr "tether 버전을 표시합니다."
+
+#: src/cli/options.cpp
+msgid "Retrieve the current Wayland clipboard text."
+msgstr "Wayland 클립보드의 현재 텍스트를 가져옵니다."
+
+#: src/cli/options.cpp
+msgid "Take string input and copy it to the local Wayland clipboard."
+msgstr "입력에서 텍스트를 읽어 로컬 Wayland 클립보드에 복사합니다."
+
+#: src/cli/options.cpp
+msgid "Send the current Wayland clipboard to connected devices."
+msgstr "현재 Wayland 클립보드를 연결된 기기로 보냅니다."
+
+#: src/cli/options.cpp
+msgid "Send a file through tether."
+msgstr "tether를 통해 파일을 보냅니다."
+
+#: src/cli/options.cpp
+msgid "With --send-file, send to one paired device (name or fingerprint)."
+msgstr "--send-file와 함께 페어링된 기기 하나로 보냅니다(이름 또는 지문)."
+
+#: src/cli/options.cpp
+msgid "Start the browser Native Messaging Host proxy loop."
+msgstr "브라우저의 Native Messaging Host 프록시 루프를 시작합니다."
+
+#: src/cli/options.cpp
+msgid "Scan the local network for tetherd instances via mDNS."
+msgstr "mDNS로 로컬 네트워크에서 tetherd 인스턴스를 찾습니다."
+
+#: src/cli/options.cpp
+msgid "Connect over TCP to daemon ip instead of UNIX Socket."
+msgstr "UNIX 소켓 대신 TCP로 데몬 ip에 연결합니다."
+
+#: src/cli/options.cpp
+msgid "Connect over TCP port (default 5134)."
+msgstr "연결에 사용할 TCP 포트 (기본값 5134)."
+
+#: src/cli/options.cpp
+msgid "Discovery scan duration in milliseconds (default 3000)."
+msgstr "검색 시간(밀리초) (기본값 3000)."
+
+#: src/cli/options.cpp
+msgid "List all paired connection devices."
+msgstr "페어링된 모든 기기를 나열합니다."
+
+#: src/cli/options.cpp
+msgid "List the networks this computer is on and whether Tether shows on them."
 msgstr ""
-"사용할 수 없음: iPhone이 Bluetooth Classic으로 연결되어 있지 않거나 오디오 서"
-"버가 a2dp_sink 역할을 제공하지 않습니다."
+"이 컴퓨터가 연결된 네트워크와 각 네트워크에서 Tether가 표시되는지 나열합니다."
 
-#: src/cli/main.cpp
-#, c++-format
-msgid "Remembered choice: {}"
-msgstr "기억된 선택: {}"
-
-#: src/cli/main.cpp
-msgid "Expected here, phone or auto, e.g. --bt-phone-audio here\n"
-msgstr "here, phone 또는 auto가 필요합니다. 예: --bt-phone-audio here\n"
-
-#: src/cli/main.cpp
-msgid "The iPhone's audio comes to this computer."
-msgstr "iPhone 오디오가 이 컴퓨터로 옵니다."
-
-#: src/cli/main.cpp
-msgid "The iPhone's audio goes back to the iPhone."
-msgstr "iPhone 오디오가 iPhone으로 돌아갑니다."
-
-#: src/cli/main.cpp
-msgid "Phone audio follows the iPhone and the audio server."
-msgstr "휴대폰 오디오는 iPhone과 오디오 서버를 따릅니다."
-
-#: src/cli/main.cpp
-msgid "Expected on or off, e.g. --bt-calls-enable on\n"
-msgstr "on 또는 off가 필요합니다. 예: --bt-calls-enable on\n"
-
-#: src/cli/main.cpp
-msgid "Call control enabled."
-msgstr "통화 제어를 켰습니다."
-
-#: src/cli/main.cpp
-msgid "Call control disabled."
-msgstr "통화 제어를 껐습니다."
-
-#: src/cli/main.cpp
-msgid "A thread key is required, e.g. --bt-messages tel:+15551234567\n"
-msgstr "대화 키가 필요합니다. 예: --bt-messages tel:+15551234567\n"
-
-#: src/cli/main.cpp
-msgid ""
-"A conversation and a message are required, e.g. --bt-send tel:+15551234567 "
-"\"hi\"\n"
-msgstr "대화와 메시지가 필요합니다. 예: --bt-send tel:+15551234567 \"안녕\"\n"
-
-#: src/cli/main.cpp
-msgid "A Bluetooth address is required, e.g. --bt-pair AA:BB:CC:DD:EE:FF\n"
-msgstr "Bluetooth 주소가 필요합니다. 예: --bt-pair AA:BB:CC:DD:EE:FF\n"
-
-#: src/cli/main.cpp
-msgid "Expected on or off, e.g. --bt-enable off\n"
-msgstr "on 또는 off가 필요합니다. 예: --bt-enable off\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid "Bluetooth enabled.\n"
-msgstr "Bluetooth를 켰습니다.\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid ""
-"Bluetooth disabled. Tether will not reconnect the iPhone. A link that is\n"
-"already up stays up until you disconnect it or the phone goes out of range.\n"
+#: src/cli/options.cpp
+msgid "Show Tether on a network. Without a key, the one hidden network."
 msgstr ""
-"Bluetooth를 껐습니다. Tether는 iPhone에 다시 연결하지 않습니다. 이미 연결된\n"
-"링크는 연결을 끊거나 iPhone이 범위를 벗어날 때까지 유지됩니다.\n"
+"네트워크에 Tether를 표시합니다. 키가 없으면 유일하게 숨겨진 네트워크가 대상입"
+"니다."
 
-#: src/cli/main.cpp
-#, c++-format
-msgid "Expected on or off, e.g. {} on\n"
-msgstr "on 또는 off가 필요합니다. 예: {} on\n"
+#: src/cli/options.cpp
+msgid "Hide Tether on a network again."
+msgstr "네트워크에서 Tether를 다시 숨깁니다."
 
-#: src/cli/main.cpp
-msgid "Notification contents enabled."
-msgstr "알림 내용을 켰습니다."
+#: src/cli/options.cpp
+msgid "Show Tether on trusted networks only, or on every network."
+msgstr "Tether를 신뢰하는 네트워크에만 표시하거나 모든 네트워크에 표시합니다."
 
-#: src/cli/main.cpp
-msgid "Notification contents disabled."
-msgstr "알림 내용을 껐습니다."
+#: src/cli/options.cpp
+msgid "Show the one-time system setup Bluetooth still needs."
+msgstr "Bluetooth에 아직 필요한 일회성 시스템 설정을 표시합니다."
 
-#: src/cli/main.cpp
-msgid "Notification mirroring enabled."
-msgstr "알림 미러링을 켰습니다."
+#: src/cli/options.cpp
+msgid "Show Bluetooth adapter capability and delivery mode."
+msgstr "Bluetooth 어댑터의 기능과 전달 모드를 표시합니다."
 
-#: src/cli/main.cpp
-msgid "Notification mirroring disabled."
-msgstr "알림 미러링을 껐습니다."
+#: src/cli/options.cpp
+msgid "List Bluetooth devices known to BlueZ."
+msgstr "BlueZ가 알고 있는 Bluetooth 기기를 나열합니다."
 
-#: src/cli/main.cpp
-msgid "Real app icons enabled."
-msgstr "실제 앱 아이콘을 켰습니다."
+#: src/cli/options.cpp
+msgid "Show Bluetooth link and profile connection state."
+msgstr "Bluetooth 링크와 프로파일의 연결 상태를 표시합니다."
 
-#: src/cli/main.cpp
-msgid "Real app icons disabled."
-msgstr "실제 앱 아이콘을 껐습니다."
+#: src/cli/options.cpp
+msgid "Show AirPods and case battery."
+msgstr "AirPods 및 케이스 배터리를 표시합니다."
 
-#: src/cli/main.cpp
-msgid "Expected encrypted, plaintext or none, e.g. --bt-retention encrypted\n"
+#: src/cli/options.cpp
+msgid "Manage AirPods from Tether at all: on or off."
+msgstr "Tether에서 AirPods를 관리할지 여부: on 또는 off."
+
+#: src/cli/options.cpp
+msgid "Set the AirPods listening mode: off, anc, transparency, adaptive."
+msgstr "AirPods 청취 모드를 설정합니다: off, anc, transparency, adaptive."
+
+#: src/cli/options.cpp
+msgid ""
+"Pause local playback when an AirPod is removed: never, one-removed, both-"
+"removed."
 msgstr ""
-"encrypted, plaintext 또는 none이 필요합니다. 예: --bt-retention encrypted\n"
+"AirPod을 뺐을 때 로컬 재생을 일시정지합니다: never, one-removed, both-"
+"removed."
 
-#: src/cli/main.cpp
-#, c-format
-msgid "Deleting stored messages and contacts.\n"
-msgstr "저장된 메시지와 연락처를 삭제하는 중입니다.\n"
+#: src/cli/options.cpp
+msgid "Hand the AirPods to the iPhone during a call: on or off."
+msgstr "통화 중에 AirPods를 iPhone에 넘깁니다: on 또는 off."
 
-#: src/cli/main.cpp
-#, c-format
-msgid "Retention set to %s.\n"
-msgstr "보관 방식을 %s(으)로 설정했습니다.\n"
+#: src/cli/options.cpp
+msgid "Lock the session when the iPhone goes out of range: on or off."
+msgstr "iPhone이 범위를 벗어나면 세션을 잠급니다: on 또는 off."
 
-#: src/cli/main.cpp
-msgid "Expected a controller, e.g. --bt-adapter hci1, or --bt-adapter auto\n"
-msgstr "어댑터를 지정하세요. 예: --bt-adapter hci1 또는 --bt-adapter auto\n"
+#: src/cli/options.cpp
+msgid ""
+"Release messages and contacts while this computer is locked or idle: on or "
+"off."
+msgstr ""
+"이 컴퓨터가 잠겨 있거나 유휴 상태인 동안 메시지와 연락처를 해제합니다: on 또"
+"는 off."
 
-#: src/cli/main.cpp
+#: src/cli/options.cpp
+msgid ""
+"Release a profile for another computer until claimed: map, pbap, ancs, or "
+"all."
+msgstr ""
+"다시 가져올 때까지 다른 컴퓨터를 위해 프로필을 해제합니다: map, pbap, ancs 또"
+"는 all."
+
+#: src/cli/options.cpp
+msgid "Take back a released profile: map, pbap, ancs, or all."
+msgstr "해제한 프로필을 다시 가져옵니다: map, pbap, ancs 또는 all."
+
+#: src/cli/options.cpp
+msgid "List iPhone message conversations."
+msgstr "iPhone의 메시지 대화를 나열합니다."
+
+#: src/cli/options.cpp
+msgid "Show messages in one conversation."
+msgstr "한 대화의 메시지를 표시합니다."
+
+#: src/cli/options.cpp
+msgid "Reply in one conversation."
+msgstr "한 대화에서 답장합니다."
+
+#: src/cli/options.cpp
+msgid "List iPhone contacts, or search them by name or number."
+msgstr "iPhone 연락처를 나열하거나 이름 또는 번호로 검색합니다."
+
+#: src/cli/options.cpp
+msgid "List contacts by first or last name."
+msgstr "연락처를 이름 또는 성으로 정렬합니다."
+
+#: src/cli/options.cpp
+msgid "Pair with an iPhone over Bluetooth."
+msgstr "Bluetooth로 iPhone과 페어링합니다."
+
+#: src/cli/options.cpp
+msgid ""
+"Ask the iPhone to authenticate directly instead of connecting first. Tether "
+"falls back to this on its own; use it to skip straight there."
+msgstr ""
+"먼저 연결하는 대신 iPhone에 직접 인증을 요청합니다. Tether가 자동으로 이 방식"
+"으로 전환합니다. 바로 사용하려면 지정하세요."
+
+#: src/cli/options.cpp
+msgid "Remove a Bluetooth bond."
+msgstr "Bluetooth 본드를 제거합니다."
+
+#: src/cli/options.cpp
+msgid ""
+"Re-advertise for ANCS so the iPhone shows its permission toggles again, "
+"without removing the bond."
+msgstr ""
+"ANCS를 위해 다시 광고하여, 본드를 제거하지 않고 iPhone이 권한 설정을 다시 표"
+"시하도록 합니다."
+
+#: src/cli/options.cpp
+msgid "Connect to the iPhone over Bluetooth, or stop."
+msgstr "Bluetooth로 iPhone에 연결하거나 중지합니다."
+
+#: src/cli/options.cpp
+msgid "Turn notification mirroring on or off."
+msgstr "알림 미러링을 켜거나 끕니다."
+
+#: src/cli/options.cpp
+msgid "Mirror notification titles and bodies, not just the app."
+msgstr "앱뿐 아니라 알림의 제목과 본문도 미러링합니다."
+
+#: src/cli/options.cpp
+msgid ""
+"Download each notifying app's real icon from Apple's App Store. Only the "
+"app's identifier is sent."
+msgstr ""
+"알림을 보내는 각 앱의 실제 아이콘을 Apple App Store에서 다운로드합니다. 앱 식"
+"별자만 전송됩니다."
+
+#: src/cli/options.cpp
+msgid ""
+"Stop desktop popups from an iPhone app, by name or bundle id. It still lists "
+"in --bt-notifications."
+msgstr ""
+"iPhone 앱의 데스크톱 팝업을 중지합니다(이름 또는 번들 ID로 지정). --bt-"
+"notifications에는 계속 표시됩니다."
+
+#: src/cli/options.cpp
+msgid "Show desktop popups from a muted iPhone app again."
+msgstr "음소거한 iPhone 앱의 데스크톱 팝업을 다시 표시합니다."
+
+#: src/cli/options.cpp
+msgid ""
+"How message history and contacts are kept on disk. Encrypted uses a key from "
+"the desktop keyring; none deletes what is stored and keeps nothing further."
+msgstr ""
+"메시지 기록과 연락처를 디스크에 보관하는 방식입니다. encrypted는 데스크톱 키"
+"링의 키를 사용하고, none은 저장된 내용을 삭제하며 이후 아무것도 보관하지 않습"
+"니다."
+
+#: src/cli/options.cpp
+msgid "Choose which Bluetooth controller to use."
+msgstr "사용할 Bluetooth 어댑터를 선택합니다."
+
+#: src/cli/options.cpp
+msgid "List mirrored iPhone notifications."
+msgstr "미러링된 iPhone 알림을 나열합니다."
+
+#: src/cli/options.cpp
+msgid "List calls on the iPhone."
+msgstr "iPhone의 통화를 나열합니다."
+
+#: src/cli/options.cpp
+msgid "Place a call from the iPhone."
+msgstr "iPhone에서 전화를 겁니다."
+
+#: src/cli/options.cpp
+msgid "Answer the ringing call."
+msgstr "수신 중인 통화를 받습니다."
+
+#: src/cli/options.cpp
+msgid "Hang up every call."
+msgstr "모든 통화를 종료합니다."
+
+#: src/cli/options.cpp
+msgid ""
+"Turn call control on or off. Calls run over Bluetooth Hands-Free; the audio "
+"stays on the iPhone."
+msgstr ""
+"통화 제어를 켜거나 끕니다. 통화는 Bluetooth 핸즈프리를 사용하며 오디오는 "
+"iPhone에 남습니다."
+
+#: src/cli/options.cpp
+msgid ""
+"Play call audio on this computer, or leave it on the iPhone. Needs PipeWire "
+"to be the stack holding Hands-Free; off applies from the next call."
+msgstr ""
+"통화 오디오를 이 컴퓨터에서 재생하거나 iPhone에 그대로 둡니다. PipeWire가 핸"
+"즈프리를 처리하고 있어야 하며, off는 다음 통화부터 적용됩니다."
+
+#: src/cli/options.cpp
+msgid ""
+"Play the iPhone's music and sounds on this computer, or keep them on the "
+"iPhone. auto leaves it to the iPhone and the audio server. Without an "
+"argument, show where it plays."
+msgstr ""
+"iPhone의 음악과 소리를 이 컴퓨터에서 재생하거나 iPhone에 둡니다. auto는 "
+"iPhone과 오디오 서버에 맡깁니다. 인수가 없으면 재생 위치를 표시합니다."
+
+#: src/cli/options.cpp
+msgid "Print a redacted Bluetooth report for a bug report."
+msgstr "버그 리포트용으로 민감 정보를 가린 Bluetooth 보고서를 출력합니다."
+
+#: src/cli/options.cpp
+msgid ""
+"Install the browser and mail extension's native messaging manifests for this "
+"user. Needed only for portable builds; the distro packages install them "
+"system-wide."
+msgstr ""
+"브라우저 및 메일 확장 프로그램의 네이티브 메시징 매니페스트를 이 사용자에게 "
+"설치합니다. 휴대용 빌드에만 필요하며, 배포판 패키지는 시스템 전체에 설치합니"
+"다."
+
+#: src/cli/options.cpp
+msgid ""
+"Write the tether-btclass@.service unit, which sets the Bluetooth adapter "
+"class iOS requires. Needs root, and never enables it. Needed only for "
+"portable builds; the distro packages install it."
+msgstr ""
+"iOS가 요구하는 블루투스 어댑터 클래스를 설정하는 tether-btclass@.service 유닛"
+"을 씁니다. root가 필요하며 활성화는 하지 않습니다. 포터블 빌드에만 필요합니"
+"다. 배포판 패키지는 직접 설치합니다."
+
+#: src/cli/options.cpp
+msgid ""
+"Write the tetherd systemd user service for this user, and print how to "
+"enable it. Needed only for portable builds; the distro packages install it."
+msgstr ""
+"이 사용자를 위한 tetherd systemd 사용자 서비스를 작성하고 활성화 방법을 출력"
+"합니다. 포터블 빌드에만 필요하며, 배포판 패키지는 직접 설치합니다."
+
+#: src/cli/options.cpp
+msgid "Remove the tetherd systemd user service this user installed."
+msgstr "이 사용자가 설치한 tetherd systemd 사용자 서비스를 제거합니다."
+
+#: src/cli/options.cpp
+msgid "Show what the daemon is doing: devices, links, and recent transfers."
+msgstr "데몬의 상태를 표시합니다: 기기, 연결, 최근 전송."
+
+#: src/cli/options.cpp
+msgid "List Wi-Fi pairing requests waiting to be accepted."
+msgstr "수락을 기다리는 Wi-Fi 페어링 요청을 나열합니다."
+
+#: src/cli/options.cpp
+msgid "Accept a pending pairing request locally."
+msgstr "대기 중인 페어링 요청을 로컬에서 수락합니다."
+
+#: src/cli/options.cpp
+msgid "Remove a Wi-Fi pairing and drop its session."
+msgstr "Wi-Fi 페어링을 제거하고 해당 세션을 종료합니다."
+
+#: src/cli/options.cpp
+msgid "Send a pair_request over TCP to the daemon."
+msgstr "TCP로 데몬에 pair_request를 보냅니다."
+
+#: src/cli/options.cpp
+msgid "--port expects a number.\n"
+msgstr "--port에는 숫자를 지정해야 합니다.\n"
+
+#: src/cli/options.cpp
+msgid "--timeout expects a number in milliseconds.\n"
+msgstr "--timeout에는 밀리초 단위의 숫자를 지정해야 합니다.\n"
+
+#: src/cli/options.cpp
+msgid "Unknown action. Run tether --help for options\n"
+msgstr "알 수 없는 동작입니다. 옵션을 보려면 tether --help를 실행하십시오\n"
+
+#: src/cli/options.cpp
+msgid "tether - Wayland companion CLI"
+msgstr "tether - Wayland용 보조 CLI"
+
+#: src/cli/options.cpp
+msgid "Options:"
+msgstr "옵션:"
+
+#: src/cli/options.cpp
+msgid "Commands:"
+msgstr "명령:"
+
+#: src/cli/options.cpp
+msgid "Any --bt-<name> flag, as a subcommand."
+msgstr "모든 --bt-<name> 플래그를 하위 명령으로."
+
+#: src/cli/options.cpp
+msgid "Examples:"
+msgstr "예제:"
+
+#: src/cli/output.cpp
+msgid "yes"
+msgstr "예"
+
+#: src/cli/output.cpp
+msgid "no"
+msgstr "아니오"
+
+#: src/cli/share_commands.cpp
 #, c++-format
-msgid "No Bluetooth controller matches '{}'. Available:\n"
-msgstr "'{}'와(과) 일치하는 Bluetooth 어댑터가 없습니다. 사용 가능:\n"
+msgid "No paired device named {}. Run 'tether status' to see them.\n"
+msgstr ""
+"{}(이)라는 페어링된 기기가 없습니다. 'tether status'를 실행하여 확인하십시"
+"오.\n"
 
-#: src/cli/main.cpp
-#, c-format
-msgid "Controller selection is automatic: the first powered one.\n"
-msgstr "어댑터 선택은 자동입니다. 전원이 켜진 첫 번째 어댑터를 사용합니다.\n"
-
-#: src/cli/main.cpp
+#: src/cli/share_commands.cpp
 #, c++-format
-msgid "Using controller {}."
-msgstr "어댑터 {}을(를) 사용합니다."
+msgid "More than one device is named {}; pass its fingerprint instead.\n"
+msgstr "{}(이)라는 기기가 여러 대입니다. 대신 지문을 지정하십시오.\n"
+
+#: src/cli/share_commands.cpp
+#, c++-format
+msgid "Transfer Failed: {}"
+msgstr "전송 실패: {}"
+
+#: src/cli/share_commands.cpp
+msgid "Daemon closed the connection before the file was sent.\n"
+msgstr "파일이 전송되기 전에 데몬이 연결을 닫았습니다.\n"
 
 #: src/core/src/bluetooth/airpods.cpp
 msgid "The AirPods address could not be read."
@@ -1699,7 +1685,8 @@ msgstr "ANCS 광고를 준비하지 못했습니다."
 msgid "Could not advertise for ANCS: {}"
 msgstr "ANCS 광고를 시작하지 못했습니다: {}"
 
-#: src/core/src/bluetooth/pairing.cpp src/core/src/net.cpp
+#: src/core/src/bluetooth/pairing.cpp src/core/src/bt_operations.cpp
+#: src/core/src/status.cpp src/core/src/unix_commands.cpp
 msgid "Bluetooth is unavailable."
 msgstr "Bluetooth를 사용할 수 없습니다."
 
@@ -1983,60 +1970,33 @@ msgstr "알 수 없는 통화 동작입니다."
 msgid "Not a DTMF sequence."
 msgstr "DTMF 시퀀스가 아닙니다."
 
-#: src/core/src/net.cpp
+#: src/core/src/bt_operations.cpp
 msgid "A Bluetooth scan is already running."
 msgstr "Bluetooth 검색이 이미 실행 중입니다."
 
-#: src/core/src/net.cpp
+#: src/core/src/bt_operations.cpp
 msgid "Bluetooth scan finished."
 msgstr "Bluetooth 검색이 끝났습니다."
 
-#: src/core/src/net.cpp
-#, c++-format
-msgid "{} was not delivered: the phone did not wake."
-msgstr "{}을(를) 전달하지 못했습니다: 휴대폰이 깨어나지 않았습니다."
-
-#: src/core/src/net.cpp
-#, c++-format
-msgid "Sent {}"
-msgstr "{} 보냄"
-
-#: src/core/src/net.cpp
-#, c++-format
-msgid "Send failed: {}"
-msgstr "보내기 실패: {}"
-
-#: src/core/src/net.cpp
-msgid "unknown error"
-msgstr "알 수 없는 오류"
-
-#: src/core/src/net.cpp
+#: src/core/src/bt_operations.cpp
 msgid "Another pairing attempt is already in progress."
 msgstr "다른 페어링 시도가 이미 진행 중입니다."
 
-#: src/core/src/net.cpp src/gtk/devices_view.cpp src/tui/devices.cpp
+#: src/core/src/bt_operations.cpp src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "Bluetooth is unavailable on this machine."
 msgstr "이 컴퓨터에서는 Bluetooth를 사용할 수 없습니다."
 
-#: src/core/src/net.cpp
+#: src/core/src/bt_operations.cpp
 msgid "Not an AirPods device."
 msgstr "AirPods 기기가 아닙니다."
 
-#: src/core/src/net.cpp
-msgid "Unknown listening mode."
-msgstr "알 수 없는 청취 모드입니다."
-
-#: src/core/src/net.cpp src/gtk/devices_view.cpp src/tui/devices.cpp
-msgid "No AirPods are connected."
-msgstr "연결된 AirPods가 없습니다."
-
-#: src/core/src/net.cpp
+#: src/core/src/bt_operations.cpp
 msgid "Notification mirroring is already active; nothing to do."
 msgstr "알림 미러링이 이미 활성 상태입니다. 할 일이 없습니다."
 
 #. TRANSLATORS: "Show Message Notifications" and the Settings path are
 #. the iPhone's own wording; use Apple's for the target language.
-#: src/core/src/net.cpp
+#: src/core/src/bt_operations.cpp
 msgid ""
 "Asked the iPhone to re-offer notification access. Watch the connection "
 "status. If it does not go active within a minute or two, toggle Show Message "
@@ -2048,38 +2008,65 @@ msgstr ""
 "알림 보기'를 껐다가 다시 켜십시오. 켜져 있는 것처럼 보여도 다시 허용해야 할 "
 "수 있습니다."
 
-#: src/core/src/net.cpp
+#: src/core/src/outbox_delivery.cpp
+#, c++-format
+msgid "Sent {}"
+msgstr "{} 보냄"
+
+#: src/core/src/outbox_delivery.cpp
+#, c++-format
+msgid "Send failed: {}"
+msgstr "보내기 실패: {}"
+
+#: src/core/src/outbox_delivery.cpp
+msgid "unknown error"
+msgstr "알 수 없는 오류"
+
+#: src/core/src/outbox_delivery.cpp
+#, c++-format
+msgid "{} was not delivered: the phone did not wake."
+msgstr "{}을(를) 전달하지 못했습니다: 휴대폰이 깨어나지 않았습니다."
+
+#: src/core/src/outbox_delivery.cpp
 msgid "the phone"
 msgstr "휴대폰"
 
 #. TRANSLATORS: {0} is a file name, {1} a device name.
-#: src/core/src/net.cpp
+#: src/core/src/outbox_delivery.cpp
 #, c++-format
 msgid "Queued {0}: it will arrive when {1} wakes."
 msgstr "{0} 대기 중: {1}이(가) 깨어나면 도착합니다."
 
-#: src/core/src/net.cpp src/gtk/devices_view.cpp src/gtk/messages_view.cpp
-#: src/tui/devices.cpp src/tui/messages.cpp
+#: src/core/src/outbox_delivery.cpp src/gtk/devices_view.cpp
+#: src/gtk/messages_view.cpp src/tui/devices.cpp src/tui/messages.cpp
 msgid "Could not reach the Tether daemon."
 msgstr "Tether 데몬에 연결하지 못했습니다."
 
 #. TRANSLATORS: {0} is the device name, {1} is a shortened key fingerprint.
-#: src/core/src/net.cpp
+#: src/core/src/tcp_server.cpp
 #, c++-format
 msgid "{0} ({1}) wants to pair with this device."
 msgstr "{0}({1})이(가) 이 기기와 페어링을 요청합니다."
 
-#: src/core/src/net.cpp
+#: src/core/src/tcp_server.cpp
 msgid "Pairing Request"
 msgstr "페어링 요청"
 
-#: src/core/src/net.cpp
+#: src/core/src/tcp_server.cpp
 msgid "Accept"
 msgstr "수락"
 
-#: src/core/src/net.cpp
+#: src/core/src/tcp_server.cpp
 msgid "Reject"
 msgstr "거부"
+
+#: src/core/src/unix_commands.cpp
+msgid "Unknown listening mode."
+msgstr "알 수 없는 청취 모드입니다."
+
+#: src/core/src/unix_commands.cpp src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "No AirPods are connected."
+msgstr "연결된 AirPods가 없습니다."
 
 #: src/daemon/main.cpp
 msgid "Reply not sent"
@@ -3628,6 +3615,15 @@ msgstr "iPhone;iOS;SMS;메시지;클립보드;파일;알림;통화;AirPods;"
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Tether로 보내기"
+
+#~ msgid "Use on or off.\n"
+#~ msgstr "on 또는 off를 사용하세요.\n"
+
+#~ msgid "Expected on or off, e.g. --bt-calls-enable on\n"
+#~ msgstr "on 또는 off가 필요합니다. 예: --bt-calls-enable on\n"
+
+#~ msgid "Expected on or off, e.g. --bt-enable off\n"
+#~ msgstr "on 또는 off가 필요합니다. 예: --bt-enable off\n"
 
 #~ msgid "Stop popups from this app. Undo in Settings."
 #~ msgstr "이 앱의 팝업을 중지합니다. 설정에서 되돌릴 수 있습니다."
