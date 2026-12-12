@@ -14,6 +14,7 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <optional>
 #include <poll.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
@@ -53,29 +54,61 @@ namespace {
                 at += n;
             }
         }
+        // The next message, skipping plain acknowledgements. Null on timeout.
         json next(std::chrono::milliseconds timeout = 3s) {
+            const auto deadline = std::chrono::steady_clock::now() + timeout;
+            for (;;) {
+                const auto reply = line(
+                    std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now()));
+                if (!reply)
+                    return {};
+                if (*reply != "OK" && !reply->empty())
+                    return json::parse(*reply);
+            }
+        }
+        // The next line as it arrived, acknowledgements included.
+        std::optional<std::string> line(std::chrono::milliseconds timeout = 3s) {
             const auto deadline = std::chrono::steady_clock::now() + timeout;
             for (;;) {
                 const auto newline = buffer.find('\n');
                 if (newline != std::string::npos) {
                     auto line = buffer.substr(0, newline);
                     buffer.erase(0, newline + 1);
-                    if (line == "OK" || line.empty())
-                        continue;
-                    return json::parse(line);
+                    return line;
                 }
                 const auto left =
                     std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now());
                 if (left <= 0ms)
-                    return {};
+                    return std::nullopt;
                 pollfd pfd{fd, POLLIN, 0};
                 if (!(ssl && SSL_pending(ssl)) && poll(&pfd, 1, left.count()) <= 0)
-                    return {};
+                    return std::nullopt;
                 char bytes[8192];
                 const int n = ssl ? SSL_read(ssl, bytes, sizeof(bytes)) : read(fd, bytes, sizeof(bytes));
                 if (n <= 0)
-                    return {};
+                    return std::nullopt;
                 buffer.append(bytes, n);
+            }
+        }
+        // Everything answered to `request`, one label per line: "OK", or the reply's command or status.
+        // `marker` is a command with a known reply, sent after it to show where the answers end.
+        std::string answers(const json& request, const json& marker, const std::string& marker_reply) {
+            send(request);
+            send(marker);
+            std::string out;
+            for (;;) {
+                const auto reply = line();
+                if (!reply)
+                    return out + "<timeout>";
+                std::string label = *reply;
+                if (label != "OK") {
+                    const auto parsed = json::parse(*reply);
+                    label = parsed.contains("command") ? parsed.at("command").get<std::string>()
+                                                       : "status:" + parsed.at("status").get<std::string>();
+                }
+                if (label == marker_reply)
+                    return out;
+                out += (out.empty() ? "" : " ") + label;
             }
         }
         json until(const std::string& command) {
@@ -445,6 +478,240 @@ namespace {
         phone.send({{"command", "file_end"}, {"transfer_id", "partial"}});
         EXPECT_TRUE(local.next(200ms).is_null());
         EXPECT_FALSE(fs::exists(root / "downloads/partial.txt"));
+    }
+
+    // What each local command answers its sender, with and without its arguments.
+    TEST_F(HeadlessRuntime, LocalCommandsAnswerTheirSender) {
+        Peer local;
+        start(local);
+        const json marker{{"command", "protocol_info"}};
+        const auto cmd = [](const std::string& name, json args = json::object()) {
+            args["command"] = name;
+            return args;
+        };
+        const std::vector<std::pair<json, std::string>> cases = {
+            {cmd("unsubscribe"), "unsubscribed"},
+            {cmd("state_snapshot"), "state_snapshot"},
+            {cmd("bt_status"), "bt_status"},
+            {cmd("bt_scan"), "OK"},
+            {cmd("bt_airpods"), "bt_airpods"},
+            {cmd("bt_airpods_enable", {{"enabled", false}}), ""},
+            {cmd("bt_airpods_enable"), "OK"},
+            {cmd("bt_airpods_handoff", {{"enabled", false}}), ""},
+            {cmd("bt_airpods_handoff"), "OK"},
+            {cmd("bt_airpods_pause", {{"mode", "never"}}), ""},
+            {cmd("bt_airpods_pause", {{"mode", 1}}), "OK"},
+            {cmd("bt_airpods_pause"), "OK"},
+            {cmd("bt_airpods_mode", {{"mode", "anc"}}), "bt_airpods_mode_result"},
+            {cmd("bt_airpods_mode", {{"mode", "loud"}}), "bt_airpods_mode_result"},
+            {cmd("bt_airpods_mode"), "OK"},
+            {cmd("bt_list_devices"), "bt_devices"},
+            {cmd("bt_pair", {{"address", "00:00:00:00:00:00"}}), "OK"},
+            {cmd("bt_pair"), "OK"},
+            {cmd("bt_pair_confirm", {{"accept", true}}), "OK"},
+            {cmd("bt_unpair", {{"address", "00:00:00:00:00:00"}}), "OK"},
+            {cmd("bt_unpair"), "OK"},
+            {cmd("bt_airpods_connect", {{"address", "00:00:00:00:00:00"}}), "OK"},
+            {cmd("bt_airpods_connect"), "OK"},
+            {cmd("bt_set_device", {{"address", ""}}), "OK"},
+            {cmd("bt_set_device"), "OK"},
+            {cmd("bt_list_threads"), "bt_threads"},
+            {cmd("bt_list_contacts"), "bt_contacts"},
+            {cmd("bt_list_contacts", {{"query", "a"}, {"limit", 5}}), "bt_contacts"},
+            {cmd("bt_list_messages", {{"thread", "tel:1"}}), "bt_messages"},
+            {cmd("bt_list_messages"), "OK"},
+            {cmd("bt_mark_read", {{"handle", "x"}}), "OK"},
+            {cmd("bt_mark_read", {{"handles", {"x", 1}}}), "OK"},
+            {cmd("bt_mark_read"), "OK"},
+            {cmd("bt_remove_thread", {{"thread", "tel:1"}, {"before", 1}}), "OK"},
+            {cmd("bt_remove_thread"), "OK"},
+            {cmd("bt_send_message", {{"thread", "tel:1"}, {"body", "hi"}}), "OK"},
+            {cmd("bt_send_message", {{"thread", "tel:1"}}), "OK"},
+            {cmd("bt_solicit"), "OK"},
+            {cmd("bt_set_ancs"), "OK"},
+            {cmd("bt_set_adapter"), "OK"},
+            {cmd("bt_set_enabled"), "OK"},
+            {cmd("bt_set_ancs_content"), "OK"},
+            {cmd("bt_set_app_icons"), "OK"},
+            {cmd("bt_set_calls"), "OK"},
+            {cmd("bt_set_lock_on_away"), "OK"},
+            {cmd("bt_set_yield_when_inactive"), "OK"},
+            {cmd("bt_set_contacts_by_last_name"), "OK"},
+            {cmd("bt_set_phone_audio", {{"route", "auto"}}), "OK"},
+            {cmd("bt_hold", {{"profile", "map"}}), "OK"},
+            {cmd("bt_hold"), "OK"},
+            {cmd("set_desktop_popups"), "OK"},
+            {cmd("set_popup_previews"), "OK"},
+            {cmd("set_dismiss_clears_phone"), "OK"},
+            {cmd("set_clipboard_auto_share"), "OK"},
+            {cmd("set_lan_scope", {{"scope", "trusted"}}), "OK"},
+            {cmd("trust_network", {{"key", "if:none"}}), "OK"},
+            {cmd("untrust_network", {{"key", "if:none"}}), "OK"},
+            {cmd("decline_network", {{"key", "if:none"}}), "OK"},
+            {cmd("trust_network"), "OK"},
+            {cmd("set_hide_unknown_senders"), "OK"},
+            {cmd("bt_mute_app", {{"app_id", "a.b"}}), "OK"},
+            {cmd("bt_mute_app"), "OK"},
+            {cmd("bt_list_calls"), "bt_calls"},
+            {cmd("bt_list_call_history"), "bt_call_history"},
+            {cmd("bt_call_dial", {{"number", "1"}}), "bt_call_result"},
+            {cmd("bt_call_dial"), "OK"},
+            {cmd("bt_call_action", {{"action", "answer"}}), "bt_call_result"},
+            {cmd("bt_call_action"), "OK"},
+            {cmd("bt_call_tones", {{"tones", "1"}}), "bt_call_result"},
+            {cmd("bt_call_tones"), "OK"},
+            {cmd("bt_set_retention", {{"retention", "plaintext"}}), "OK"},
+            {cmd("bt_set_retention"), "OK"},
+            {cmd("bt_list_notifications"), "bt_notifications"},
+            {cmd("bt_notification_action", {{"uid", 1}}), "OK"},
+            {cmd("bt_notification_action"), "OK"},
+            {cmd("bt_connection"), "bt_connection_changed"},
+            {cmd("bt_diagnostics"), "bt_diagnostics"},
+            {cmd("clipboard_set", {{"content", "x"}}), "OK"},
+            {cmd("clipboard_set"), "OK"},
+            {cmd("clipboard_get"), "clipboard_content"},
+            // The shared text is broadcast to every session, the sender included.
+            {cmd("clipboard_send"), "clipboard_updated clipboard_content"},
+            {cmd("new_otp", {{"otp", "123456"}}), "status:ok"},
+            {cmd("new_otp", {{"otp", 123456}}), "status:ok"},
+            {cmd("new_otp"), "OK"},
+            {cmd("request_otp"), "otp_available"},
+            {cmd("consume_otp"), "status:ok"},
+            {cmd("file_start", {{"transfer_id", "t"}}), "error"},
+            {cmd("file_chunk", {{"transfer_id", "t"}, {"target", "f"}}), "error"},
+            {cmd("file_end", {{"transfer_id", "t"}}), "error"},
+            {cmd("accept_device", {{"fingerprint", ""}}), "accept_device_result"},
+            {cmd("accept_device"), "OK"},
+            {cmd("forget_device", {{"fingerprint", "f"}}), "forget_device_result"},
+            {cmd("forget_device"), "OK"},
+            {cmd("pair_request", {{"host", ""}}), "OK"},
+            {cmd("pair_request"), "OK"},
+            {cmd("send_file", {{"path", "/nonexistent"}}), ""},
+            {cmd("send_file"), "OK"},
+            {cmd("discover"), "OK"},
+            {cmd("no_such_command"), "OK"},
+            {cmd(""), "OK"},
+            {json{{"command", 1}}, "OK"},
+            {json{{"content", "x"}}, "OK"},
+            {json(5), "OK"},
+            {json::array({"command"}), "OK"},
+        };
+        for (const auto& [request, expected] : cases)
+            EXPECT_EQ(local.answers(request, marker, "protocol_info"), expected) << request.dump();
+        EXPECT_EQ(local.answers(marker, cmd("bt_status"), "bt_status"), "protocol_info");
+    }
+
+    // Each setting lands in its own bt_status field, and a request without a value takes that setting's default.
+    TEST_F(HeadlessRuntime, SettingsCommandsStoreTheirOwnField) {
+        Peer local;
+        start(local);
+        struct Setting {
+            const char* command;
+            const char* field;
+            std::optional<bool> when_missing;
+        };
+        const auto status = [&] {
+            local.send({{"command", "bt_status"}});
+            return local.until("bt_status");
+        };
+        for (const auto& [command, field, when_missing] : {
+                 Setting{"bt_airpods_enable", "airpods_enabled", {}},
+                 Setting{"bt_airpods_handoff", "airpods_handoff", {}},
+                 Setting{"bt_set_ancs", "ancs_enabled", true},
+                 Setting{"bt_set_ancs_content", "ancs_content_enabled", true},
+                 Setting{"bt_set_app_icons", "app_icons_enabled", false},
+                 Setting{"bt_set_calls", "calls_enabled", false},
+                 Setting{"bt_set_contacts_by_last_name", "contacts_by_last_name", false},
+                 Setting{"bt_set_enabled", "enabled", true},
+                 Setting{"bt_set_lock_on_away", "lock_on_away", false},
+                 Setting{"bt_set_yield_when_inactive", "yield_when_inactive", false},
+                 Setting{"set_clipboard_auto_share", "clipboard_auto_share", true},
+                 Setting{"set_desktop_popups", "desktop_popups_enabled", true},
+                 Setting{"set_dismiss_clears_phone", "dismiss_clears_phone", true},
+                 Setting{"set_hide_unknown_senders", "hide_unknown_senders", false},
+                 Setting{"set_popup_previews", "popup_previews_enabled", true},
+             }) {
+            for (const bool value : {true, false, true}) {
+                auto expected = status();
+                expected[field] = value;
+                local.send({{"command", command}, {"enabled", value}});
+                EXPECT_EQ(status(), expected) << command << " " << value;
+            }
+            if (!when_missing)
+                continue;
+            local.send({{"command", command}, {"enabled", !*when_missing}});
+            local.send({{"command", command}});
+            EXPECT_EQ(status()[field], *when_missing) << command;
+        }
+
+        local.send({{"command", "bt_airpods_pause"}, {"mode", "one-removed"}});
+        EXPECT_EQ(status()["airpods_pause"], "one-removed");
+        local.send({{"command", "bt_set_adapter"}, {"adapter", "hci7"}});
+        EXPECT_EQ(status()["adapter"], "hci7");
+        local.send({{"command", "bt_set_retention"}, {"retention", "plaintext"}});
+        EXPECT_EQ(status()["retention"], "plaintext");
+        local.send({{"command", "bt_mute_app"}, {"app_id", "a.b"}, {"app_name", "App"}});
+        EXPECT_EQ(status()["muted_apps"], json::array({{{"app_id", "a.b"}, {"app_name", "App"}}}));
+        local.send({{"command", "trust_network"}, {"key", "if:none"}});
+        EXPECT_EQ(status()["trusted_networks"], json::array({{{"key", "if:none"}, {"name", "if:none"}}}));
+        local.send({{"command", "bt_set_lock_on_away"}, {"enabled", true}, {"grace_seconds", 0}});
+        EXPECT_EQ(status()["lock_away_seconds"], 1);
+    }
+
+    TEST_F(HeadlessRuntime, PairedPeerCommandsAnswerTheirSender) {
+        Peer local, phone;
+        start(local);
+        connect_phone(phone);
+        EXPECT_EQ(phone.answers({{"command", "hello"}}, {{"command", "pair_request"}}, "pair_pending"), "error");
+        local.send({{"command", "accept_device"}, {"fingerprint", tether::Crypto::instance().get_my_fingerprint()}});
+        ASSERT_TRUE(local.until("accept_device_result").value("connected", false));
+        ASSERT_EQ(phone.until("pair_accepted").value("command", ""), "pair_accepted");
+
+        const json marker{{"command", "clipboard_get"}};
+        const std::string png("\x89PNG\r\n\x1a\n", 8);
+        const auto png_data = tether::base64_encode(reinterpret_cast<const unsigned char*>(png.data()), png.size());
+        const std::vector<std::pair<json, std::string>> cases = {
+            {{{"command", "hello"}, {"features", {"clipboard_image"}}, {"device", "tablet"}}, "hello"},
+            {{{"command", "hello"}, {"features", "x"}}, "hello"},
+            {{{"command", "clipboard_set"}, {"content", "x"}}, "OK"},
+            {{{"command", "clipboard_set"}}, "OK"},
+            {{{"command", "open_url"}, {"content", "file:///etc/passwd"}}, "OK"},
+            {{{"command", "open_url"}}, "OK"},
+            {{{"command", "new_otp"}, {"otp", "123456"}}, "status:ok"},
+            {{{"command", "new_otp"}}, "OK"},
+            {{{"command", "file_start"}, {"transfer_id", "a"}, {"filename", "a.txt"}, {"size", 5}}, "OK"},
+            {{{"command", "file_chunk"}, {"transfer_id", "a"}, {"chunk_index", 0}, {"data", "aGVsbG8="}}, "OK"},
+            {{{"command", "file_end"}, {"transfer_id", "a"}}, "file_status"},
+            {{{"command", "file_end"}, {"transfer_id", "never started"}}, "file_status"},
+            {{{"command", "file_start"}}, "OK"},
+            {{{"command", "file_end"}}, "OK"},
+            {{{"command", "bt_status"}}, "OK"},
+            {{{"command", "no_such_command"}}, "OK"},
+            {{{"command", 1}}, "OK"},
+            {json(5), "OK"},
+        };
+        for (const auto& [request, expected] : cases)
+            EXPECT_EQ(phone.answers(request, marker, "clipboard_content"), expected) << request.dump();
+
+        // An image tagged for the clipboard goes there, not to Downloads, and comes back as an image.
+        phone.send({{"command", "file_start"}, {"transfer_id", "i"}, {"size", png.size()}, {"clipboard", "updated"}});
+        phone.send({{"command", "file_chunk"}, {"transfer_id", "i"}, {"chunk_index", 0}, {"data", png_data}});
+        phone.send({{"command", "file_end"}, {"transfer_id", "i"}});
+        EXPECT_EQ(phone.until("file_status").value("status", ""), "success");
+        EXPECT_EQ(phone.answers(marker, {{"command", "new_otp"}, {"otp", "1"}}, "status:ok"),
+                  "file_start file_chunk file_end");
+
+        EXPECT_EQ(contents(root / "downloads/a.txt"), "hello");
+        local.send({{"command", "state_snapshot"}});
+        const auto clients = local.until("state_snapshot")["connected_clients"];
+        ASSERT_EQ(clients.size(), 1u);
+        EXPECT_EQ(clients[0]["device"], "phone") << "a hello without a device is a phone";
+        EXPECT_EQ(clients[0]["paired"], true);
+
+        // Forgetting a peer ends its session.
+        local.send({{"command", "forget_device"}, {"fingerprint", clients[0]["fingerprint"]}});
+        EXPECT_TRUE(local.until("forget_device_result").value("forgotten", false));
+        EXPECT_FALSE(phone.line().has_value());
     }
 
 } // namespace
