@@ -1,5 +1,6 @@
 #include "airpods_handoff.hpp"
 #include "message_popups.hpp"
+#include "network_suggester.hpp"
 #include "notification.hpp"
 #ifdef TETHER_CAMERA
 #include "camera.hpp"
@@ -7,30 +8,22 @@
 #include <algorithm>
 #include <atomic>
 #include <charconv>
-#include <chrono>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
-#include <map>
-#include <mutex>
-#include <net/if.h>
 #include <nlohmann/json.hpp>
 #include <optional>
-#include <set>
 #include <string_view>
 #include <sys/eventfd.h>
 #include <sys/timerfd.h>
-#include <tether/app_icons.hpp>
 #include <tether/bluetooth/airpods.hpp>
 #include <tether/bluetooth/config.hpp>
 #include <tether/bluetooth/connection.hpp>
-#include <tether/bluetooth/contacts.hpp>
 #include <tether/bluetooth/lan_info.hpp>
 #include <tether/bluetooth/monitor.hpp>
 #include <tether/bluetooth/pairing.hpp>
 #include <tether/bluetooth/phone_audio.hpp>
-#include <tether/bluetooth/removed_threads.hpp>
 #include <tether/core.hpp>
 #include <tether/crypto.hpp>
 #include <tether/discovery.hpp>
@@ -47,7 +40,9 @@
 #include <tether/wayland.hpp>
 #include <unistd.h>
 
-tether::EpollEventLoop* g_loop = nullptr;
+using namespace tether;
+
+EpollEventLoop* g_loop = nullptr;
 
 // Non-zero when tetherd stops because something it depends on went away, so that
 // systemd's Restart=on-failure starts it again.
@@ -68,7 +63,7 @@ static void redirect_output_to_log() {
     if (isatty(STDERR_FILENO))
         return;
     try {
-        const std::string log_path = tether::get_state_dir() + "/tetherd.log";
+        const std::string log_path = get_state_dir() + "/tetherd.log";
         if (freopen(log_path.c_str(), "a", stderr) == nullptr)
             return;
         if (freopen(log_path.c_str(), "a", stdout) == nullptr) {
@@ -89,19 +84,325 @@ static uint16_t listen_port() {
     return ec == std::errc() && end == text.data() + text.size() ? port : 0;
 }
 
+// Stops the loop with a failure when the session bus goes away, so systemd restarts us on the new one.
+class SessionBusGuard {
+public:
+    explicit SessionBusGuard(EpollEventLoop& loop) {
+        if (lost_.fd < 0)
+            return;
+        loop.addFd(lost_.fd, [&loop](int fd) {
+            uint64_t count = 0;
+            (void)!read(fd, &count, sizeof(count));
+            debug::log(WARN, "The session bus went away; stopping so that a fresh tetherd starts on the new one.");
+            loop.stop();
+        });
+        watcher_.start();
+    }
+
+private:
+    struct EventFd {
+        int fd = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
+        ~EventFd() {
+            if (fd >= 0)
+                close(fd);
+        }
+    };
+
+    // Declared before the watcher so the fd is closed only after its thread has joined.
+    EventFd lost_;
+    SessionBusWatcher watcher_{[fd = lost_.fd] {
+        g_exit_code = 1;
+        const uint64_t one = 1;
+        (void)!write(fd, &one, sizeof(one));
+    }};
+};
+
+static void start_camera(TcpServer& tcp_srv) {
+#ifdef TETHER_CAMERA
+    if (camera_supported()) {
+        tcp_srv.set_camera_handler(start_camera_stream);
+        start_camera_node();
+    } else {
+        debug::log(WARN, "camera: this FFmpeg has no H.264 decoder; the phone camera is disabled");
+    }
+#else
+    (void)tcp_srv;
+#endif
+}
+
+static void warn_if_hidden() {
+    if (lan_trust_all())
+        return;
+    std::string hidden;
+    bool any_trusted = false;
+    for (const auto& net : lan_networks()) {
+        any_trusted |= net.trusted;
+        hidden += (hidden.empty() ? "" : ", ") + net.name + " (" + net.key + ")";
+    }
+    if (!any_trusted && !hidden.empty())
+        debug::log(WARN,
+                   "Tether is hidden on every current network: {}. Show it on one with "
+                   "tether --trust-network <key>, or everywhere with tether --lan-scope all",
+                   hidden);
+}
+
+// Reestablishes sessions with the peers we already trust, on trusted networks only.
+// Runs on avahi's poll thread.
+static void dial_known_peers(EpollEventLoop& loop,
+                             TcpServer& tcp_srv,
+                             NetworkSuggester& suggester,
+                             const std::vector<DiscoveredDevice>& devices) {
+    const std::string my_fp = Crypto::instance().get_my_fingerprint();
+    for (const auto& dev : devices) {
+        if (dev.addresses.empty() || !Crypto::instance().is_host_known(dev.fingerprint))
+            continue;
+
+        const auto trusted = std::find_if(
+            dev.addresses.begin(), dev.addresses.end(), [](const auto& a) { return lan_ifindex_trusted(a.ifindex); });
+        if (trusted == dev.addresses.end()) {
+            loop.post(
+                [&suggester, ifindex = dev.addresses.front().ifindex] { suggester.suggest(ifindex, "peer seen"); });
+            continue;
+        }
+        if (!should_dial_peer(my_fp, dev.fingerprint, true))
+            continue;
+
+        loop.post([&tcp_srv, host = trusted->address, port = trusted->port, name = dev.name, fp = dev.fingerprint]() {
+            tcp_srv.connect_peer(host, port, name, fp);
+        });
+    }
+}
+
+// Advertises this daemon on the local network via mDNS and looks for its peers.
+static void start_discovery(Discovery& discovery,
+                            EpollEventLoop& loop,
+                            TcpServer& tcp_srv,
+                            NetworkSuggester& suggester,
+                            const std::string& hostname,
+                            uint16_t port) {
+    discovery.set_state_callback([](bool available) { set_mdns_available(available); });
+    discovery.publish(hostname, port, Crypto::instance().get_my_fingerprint());
+
+    discovery.start_continuous_browse([&loop, &tcp_srv, &suggester](const std::vector<DiscoveredDevice>& devices) {
+        dial_known_peers(loop, tcp_srv, suggester, devices);
+        publish_discovered_devices(devices);
+    });
+
+    tcp_srv.set_peers_changed_callback([&discovery] { discovery.refresh(); });
+
+    set_lan_trust_changed_handler([&discovery] {
+        discovery.republish();
+        // dials known peers on a network that just became trusted
+        discovery.refresh();
+        publish_bt_status();
+    });
+}
+
+// Sends what is copied here to the paired devices.
+static void share_clipboard(WaylandContext& wayland) {
+    wayland.set_clipboard_callback([](const std::string& text) {
+        if (!clipboard_auto_share())
+            return;
+        nlohmann::json j;
+        j["command"] = "clipboard_updated";
+        j["content"] = text;
+        // replace bad UTF-8 instead of throwing; a clipboard
+        // app can still mislabel binary as text/plain. Don't abort the daemon.
+        broadcast_message(dump_lossy(j));
+        if (!text.empty())
+            ring_doorbell(bluetooth::RING_CLIPBOARD);
+    });
+    wayland.set_clipboard_image_callback([](const std::string& png) {
+        if (!clipboard_auto_share())
+            return;
+        broadcast_clipboard_image(png);
+        ring_doorbell(bluetooth::RING_CLIPBOARD);
+    });
+}
+
+// What the buttons on a desktop popup do.
+static void wire_notifier(DesktopNotifier& notifier, EpollEventLoop& loop) {
+    notifier.set_copy_handler([&loop](const std::string& code, const std::string& handle) {
+        // libnotify dispatches actions on its own thread; the clipboard belongs to the loop.
+        loop.post([code] {
+            if (g_wayland)
+                g_wayland->copy_to_clipboard(code);
+        });
+
+        // copying the code is having read the message
+        if (!handle.empty())
+            bluetooth::mark_messages_read_async({handle}, true);
+    });
+
+    notifier.set_network_trust_handler([&loop](const std::string& key, bool trust) {
+        loop.post([key, trust] {
+            update_lan_trust({{"command", trust ? "trust_network" : "decline_network"}, {"key", key}});
+        });
+    });
+
+    notifier.set_dismiss_handler([&loop](uint32_t uid) {
+        if (!dismiss_clears_phone())
+            return;
+        loop.post([uid] {
+            if (bluetooth::g_bt_connections)
+                bluetooth::g_bt_connections->perform_notification_action(uid, bluetooth::ancs::ActionId::Negative);
+        });
+    });
+
+    notifier.set_reply_handler([&notifier](const std::string& thread, const std::string& body) {
+        send_bt_message_async(thread, body, {}, [&notifier](bool sent, const std::string& error) {
+            if (!sent)
+                notifier.notify({.app_name = _("Messages"),
+                                 .summary = _("Reply not sent"),
+                                 .body = error,
+                                 .icons = {"dialog-error"}});
+        });
+    });
+}
+
+// Tells the user when avahi-daemon has still not answered 15 seconds from now.
+static void warn_if_mdns_missing(EpollEventLoop& loop, DesktopNotifier& notifier) {
+    const int timer = timerfd_create(CLOCK_MONOTONIC, TFD_CLOEXEC | TFD_NONBLOCK);
+    if (timer < 0)
+        return;
+    itimerspec spec{};
+    spec.it_value.tv_sec = 15;
+    timerfd_settime(timer, 0, &spec, nullptr);
+    loop.addFd(timer, [&loop, &notifier](int fd) {
+        uint64_t ticks = 0;
+        (void)!read(fd, &ticks, sizeof(ticks));
+        loop.removeFd(fd);
+        close(fd);
+        if (mdns_available())
+            return;
+        debug::log(ERR, "mDNS: still unavailable after 15s; notifying the user");
+        notifier.notify({.app_name = _("Tether"),
+                         .summary = _("This PC can't be discovered"),
+                         .body = _("avahi-daemon isn't running, so Tether can't advertise itself on the "
+                                   "network. Start it with: sudo systemctl enable --now avahi-daemon"),
+                         .icons = {"network-wireless-offline", "network-offline", "dialog-warning"}});
+    });
+}
+
+static void on_message(DesktopNotifier& notifier, const bluetooth::Message& message, bool backfill) {
+    nlohmann::json event = bluetooth::to_json(message);
+    event["command"] = "bt_message";
+    broadcast_local_event(dump_lossy(event));
+
+    std::string otp;
+    if (!backfill && !message.outgoing) {
+        otp = otp_extract(message.body);
+        otp_publish(otp);
+    }
+
+    // ANCS deliberately shows no popup for Messages, because MAP is the
+    // copy whose read state stays in sync with the phone. This is that popup.
+    // A backfill is announced as a batch, by the backfill handler.
+    if (backfill)
+        return;
+    if (auto popup = message_popup(message, otp))
+        notifier.notify(*popup);
+}
+
+static void on_notification(DesktopNotifier& notifier, const bluetooth::ancs::Notification& notification) {
+    // Messages notifications are the only side channel that says
+    // which conversation a MAP message belongs to.
+    if (!notification.pre_existing && notification.app_id == bluetooth::ancs::APP_ID_MESSAGES) {
+        bluetooth::observe_message_notification(
+            notification.title, notification.subtitle, notification.body, static_cast<int64_t>(std::time(nullptr)));
+    }
+
+    // A code in the backlog is stale.
+    std::string otp;
+    if (!notification.pre_existing)
+        otp = otp_extract(notification.title + "\n" + notification.subtitle + "\n" + notification.body);
+    otp_publish(otp);
+
+    nlohmann::json event = bluetooth::ancs::to_json(notification);
+    event["command"] = "bt_notification";
+    broadcast_local_event(dump_lossy(event));
+
+    if (auto popup = notification_popup(notification, otp))
+        notifier.notify(*popup);
+}
+
+static void on_notification_removed(DesktopNotifier& notifier, uint32_t uid) {
+    notifier.withdraw(uid);
+    broadcast_local_event(nlohmann::json{{"command", "bt_notification_removed"}, {"uid", uid}}.dump());
+}
+
+// Sends what the phone reports to local clients, the desktop and the AirPods handoff.
+static void
+    wire_connections(bluetooth::ConnectionManager& connections, DesktopNotifier& notifier, AirPodsHandoff& handoff) {
+    connections.set_notification_handlers(
+        [&notifier](const bluetooth::ancs::Notification& notification) { on_notification(notifier, notification); },
+        [&notifier](uint32_t uid) { on_notification_removed(notifier, uid); });
+
+    connections.set_call_handler([&handoff](const nlohmann::json& calls) {
+        handoff.on_calls(calls);
+
+        nlohmann::json event;
+        event["command"] = "bt_calls";
+        event["calls"] = calls;
+        broadcast_local_event(dump_lossy(event));
+    });
+
+    connections.set_call_history_handler([](const nlohmann::json& history) {
+        nlohmann::json event;
+        event["command"] = "bt_call_history";
+        event["calls"] = history;
+        broadcast_local_event(dump_lossy(event));
+    });
+
+    connections.set_backfill_handler(
+        [&notifier](const std::vector<bluetooth::Message>& messages, std::optional<int64_t> newest_known) {
+            announce_missed_messages(notifier, messages, newest_known);
+        });
+}
+
+static void apply_config(const bluetooth::Config& config) {
+    secret::set_retention(config.retention);
+    set_desktop_popups_enabled(config.desktop_popups_enabled);
+    set_popup_previews_enabled(config.popup_previews_enabled);
+    set_dismiss_clears_phone(config.dismiss_clears_phone);
+    set_clipboard_auto_share(config.clipboard_auto_share);
+}
+
+static void follow_adapter(bluetooth::LanInfoService& lan_info, const bluetooth::BluezMonitor& bluez) {
+    const auto snapshot = bluez.snapshot();
+    const auto* adapter = bluetooth::preferred_adapter(snapshot, bluez.preferred_adapter_id());
+    lan_info.set_adapter(adapter ? adapter->path : std::string{});
+}
+
+static void wire_lan_info(bluetooth::LanInfoService& lan_info, EpollEventLoop& loop, NetworkSuggester& suggester) {
+    // bonded phone reads this only when it found no daemon on its network
+    lan_info.set_read_handler(
+        [&loop, &suggester] { loop.post([&suggester] { suggester.suggest_uplink("bluetooth read"); }); });
+    // wakes a suspended phone to fetch files or offer the clipboard; the data then goes over TLS
+    lan_info.set_ring_subscription_handler([&loop](bool) { loop.post(publish_bt_status); });
+    set_doorbell([&lan_info](const std::string& kind, const std::string& to) { lan_info.ring(kind, to); },
+                 [&lan_info] { return lan_info.ring_subscribed(); });
+}
+
+static void log_capability(const bluetooth::Capability& capability) {
+    debug::log(INFO, "Bluetooth: {} mode", bluetooth::to_string(capability.mode));
+    for (const auto& reason : capability.reasons)
+        debug::log(INFO, "Bluetooth: {}", reason);
+}
+
 int main(int argc, char** argv) {
     redirect_output_to_log();
-    tether::init_locale();
-    debug::log(INFO, "tetherd version {}", tether::get_version());
+    init_locale();
+    debug::log(INFO, "tetherd version {}", get_version());
 
     try {
-        tether::ensure_single_instance();
+        ensure_single_instance();
     } catch (const std::exception& e) {
         debug::log(ERR, "Initialization error: {}", e.what());
         return 1;
     }
 
-    if (!tether::Crypto::instance().init()) {
+    if (!Crypto::instance().init()) {
         debug::log(ERR, "Fatal: Failed to initialize OpenSSL mTLS engine.");
         return 1;
     }
@@ -111,33 +412,9 @@ int main(int argc, char** argv) {
     std::signal(SIGTERM, signal_handler);
     std::signal(SIGPIPE, SIG_IGN); // Ignore SIGPIPE to prevent crash on closed connections
 
-    tether::EpollEventLoop loop;
+    EpollEventLoop loop;
 
-    // Exit with a failure when the session bus goes away so systemd restarts us on the new one.
-    const int session_bus_lost = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
-    // Declared before session_bus so the fd is closed only after the watcher thread has joined.
-    struct FdCloser {
-        int fd;
-        ~FdCloser() {
-            if (fd >= 0)
-                close(fd);
-        }
-    } session_bus_lost_closer{session_bus_lost};
-    if (session_bus_lost >= 0) {
-        loop.addFd(session_bus_lost, [&loop](int fd) {
-            uint64_t count = 0;
-            (void)!read(fd, &count, sizeof(count));
-            debug::log(WARN, "The session bus went away; stopping so that a fresh tetherd starts on the new one.");
-            loop.stop();
-        });
-    }
-    tether::SessionBusWatcher session_bus([session_bus_lost] {
-        g_exit_code = 1;
-        const uint64_t one = 1;
-        (void)!write(session_bus_lost, &one, sizeof(one));
-    });
-    if (session_bus_lost >= 0)
-        session_bus.start();
+    SessionBusGuard session_bus(loop);
     g_loop = &loop;
 
     const uint16_t port = listen_port();
@@ -146,16 +423,9 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    tether::TcpServer tcp_srv(loop, port);
-#ifdef TETHER_CAMERA
-    if (tether::camera_supported()) {
-        tcp_srv.set_camera_handler(tether::start_camera_stream);
-        tether::start_camera_node();
-    } else {
-        debug::log(WARN, "camera: this FFmpeg has no H.264 decoder; the phone camera is disabled");
-    }
-#endif
-    tether::UnixServer unix_srv(loop, tcp_srv);
+    TcpServer tcp_srv(loop, port);
+    start_camera(tcp_srv);
+    UnixServer unix_srv(loop, tcp_srv);
     if (!unix_srv.start()) {
         debug::log(ERR, "Failed to start Unix server");
         return 1;
@@ -166,377 +436,96 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    const std::string hostname = tether::local_hostname();
+    const std::string hostname = local_hostname();
 
-    tether::lan_trust_start(loop);
-    if (!tether::lan_trust_all()) {
-        std::string hidden;
-        bool any_trusted = false;
-        for (const auto& net : tether::lan_networks()) {
-            any_trusted |= net.trusted;
-            hidden += (hidden.empty() ? "" : ", ") + net.name + " (" + net.key + ")";
-        }
-        if (!any_trusted && !hidden.empty())
-            debug::log(WARN,
-                       "Tether is hidden on every current network: {}. Show it on one with "
-                       "tether --trust-network <key>, or everywhere with tether --lan-scope all",
-                       hidden);
-    }
+    lan_trust_start(loop);
+    warn_if_hidden();
 
-    // Offers to trust a network
-    std::function<void(int ifindex, const char* trigger)> suggest_network;
+    NetworkSuggester suggester;
+    Discovery discovery;
+    start_discovery(discovery, loop, tcp_srv, suggester, hostname, port);
 
-    // Advertise this daemon on the local network via mDNS
-    tether::Discovery discovery;
-    {
-        std::string my_fp = tether::Crypto::instance().get_my_fingerprint();
-
-        discovery.set_state_callback([](bool available) { tether::set_mdns_available(available); });
-        discovery.publish(hostname, port, my_fp);
-
-        discovery.start_continuous_browse([&loop, &tcp_srv, &suggest_network](
-                                              const std::vector<tether::DiscoveredDevice>& devices) {
-            // reestablish sessions with peers we already trust, on trusted networks only
-            const std::string my_fp = tether::Crypto::instance().get_my_fingerprint();
-            for (const auto& dev : devices) {
-                if (dev.addresses.empty() || !tether::Crypto::instance().is_host_known(dev.fingerprint))
-                    continue;
-
-                const auto trusted = std::find_if(dev.addresses.begin(), dev.addresses.end(), [](const auto& a) {
-                    return tether::lan_ifindex_trusted(a.ifindex);
-                });
-                // on avahi's poll thread
-                if (trusted == dev.addresses.end()) {
-                    loop.post([&suggest_network, ifindex = dev.addresses.front().ifindex] {
-                        if (suggest_network)
-                            suggest_network(ifindex, "peer seen");
-                    });
-                    continue;
-                }
-                if (!tether::should_dial_peer(my_fp, dev.fingerprint, true))
-                    continue;
-
-                loop.post(
-                    [&tcp_srv, host = trusted->address, port = trusted->port, name = dev.name, fp = dev.fingerprint]() {
-                        tcp_srv.connect_peer(host, port, name, fp);
-                    });
-            }
-
-            tether::publish_discovered_devices(devices);
-        });
-
-        tcp_srv.set_peers_changed_callback([&discovery] { discovery.refresh(); });
-
-        tether::set_lan_trust_changed_handler([&discovery] {
-            discovery.republish();
-            // dials known peers on a network that just became trusted
-            discovery.refresh();
-            tether::broadcast_local_event(tether::build_bt_status().dump());
-        });
-    }
-
-    tether::WaylandContext wayland_srv(loop);
-    tether::g_wayland = &wayland_srv;
-    wayland_srv.set_clipboard_callback([](const std::string& text) {
-        if (!tether::clipboard_auto_share())
-            return;
-        nlohmann::json j;
-        j["command"] = "clipboard_updated";
-        j["content"] = text;
-        // replace bad UTF-8 instead of throwing; a clipboard
-        // app can still mislabel binary as text/plain. Don't abort the daemon.
-        tether::broadcast_message(tether::dump_lossy(j));
-        if (!text.empty())
-            tether::ring_doorbell(tether::bluetooth::RING_CLIPBOARD);
-    });
-    wayland_srv.set_clipboard_image_callback([](const std::string& png) {
-        if (!tether::clipboard_auto_share())
-            return;
-        tether::broadcast_clipboard_image(png);
-        tether::ring_doorbell(tether::bluetooth::RING_CLIPBOARD);
-    });
+    WaylandContext wayland_srv(loop);
+    g_wayland = &wayland_srv;
+    share_clipboard(wayland_srv);
     wayland_srv.init();
 
-    tether::FileReceiveManager file_mgr;
-    tether::DesktopNotifier notifier;
+    FileReceiveManager file_mgr;
+    DesktopNotifier notifier;
     const bool notifier_ready = notifier.init();
     if (!notifier_ready) {
         debug::log(ERR, "Warning: desktop notifications unavailable");
     }
     file_mgr.set_on_complete([&notifier, notifier_ready](const std::filesystem::path& path, size_t bytes_written) {
-        tether::record_received_file(path, bytes_written);
+        record_received_file(path, bytes_written);
         if (notifier_ready)
             notifier.notify_file_arrived(path);
     });
-    tether::g_file_manager = &file_mgr;
+    g_file_manager = &file_mgr;
 
-    notifier.set_copy_handler([&loop](const std::string& code, const std::string& handle) {
-        // libnotify dispatches actions on its own thread; the clipboard belongs to the loop.
-        loop.post([code] {
-            if (tether::g_wayland)
-                tether::g_wayland->copy_to_clipboard(code);
-        });
-
-        // copying the code is having read the message
-        if (!handle.empty())
-            tether::bluetooth::mark_messages_read_async({handle}, true);
-    });
-
-    notifier.set_network_trust_handler([&loop](const std::string& key, bool trust) {
-        loop.post([key, trust] {
-            tether::update_lan_trust({{"command", trust ? "trust_network" : "decline_network"}, {"key", key}});
-        });
-    });
-
-    // missed popup is offered again on a later sighting. "Not now" stops it for good.
-    constexpr auto SUGGEST_AGAIN_AFTER = std::chrono::minutes(5);
-    std::map<std::string, std::chrono::steady_clock::time_point> suggested_networks;
-    suggest_network = [&notifier, notifier_ready, &suggested_networks, SUGGEST_AGAIN_AFTER](int ifindex,
-                                                                                            const char* trigger) {
-        if (tether::lan_trust_all())
-            return;
-        const auto config = tether::bluetooth::load_config();
-        const auto now = std::chrono::steady_clock::now();
-        for (const auto& net : tether::lan_networks()) {
-            if ((ifindex != 0 && net.ifindex != ifindex) || net.trusted || config.declined_networks.contains(net.key))
-                continue;
-            const auto last = suggested_networks.find(net.key);
-            if (last != suggested_networks.end() && now - last->second < SUGGEST_AGAIN_AFTER)
-                continue;
-            suggested_networks[net.key] = now;
-            // The log is the only prompt a headless or container install gets.
-            debug::log(WARN,
-                       "Tether is hidden on {}, where a paired device is ({}). To show it there: "
-                       "tether --trust-network {} (or tether --lan-scope all)",
-                       net.name,
-                       trigger,
-                       net.key);
-            if (notifier_ready)
-                notifier.notify_network_trust(net.key, net.name);
-        }
-    };
-
-    notifier.set_dismiss_handler([&loop](uint32_t uid) {
-        if (!tether::dismiss_clears_phone())
-            return;
-        loop.post([uid] {
-            if (tether::bluetooth::g_bt_connections)
-                tether::bluetooth::g_bt_connections->perform_notification_action(
-                    uid, tether::bluetooth::ancs::ActionId::Negative);
-        });
-    });
-
-    notifier.set_reply_handler([&notifier](const std::string& thread, const std::string& body) {
-        tether::send_bt_message_async(thread, body, {}, [&notifier](bool sent, const std::string& error) {
-            if (!sent)
-                notifier.notify({_("Messages"), _("Reply not sent"), error, {"dialog-error"}});
-        });
-    });
-
+    wire_notifier(notifier, loop);
     if (notifier_ready) {
-        int mdns_warn_fd = timerfd_create(CLOCK_MONOTONIC, TFD_CLOEXEC | TFD_NONBLOCK);
-        if (mdns_warn_fd >= 0) {
-            itimerspec spec{};
-            spec.it_value.tv_sec = 15;
-            timerfd_settime(mdns_warn_fd, 0, &spec, nullptr);
-            loop.addFd(mdns_warn_fd, [&loop, &notifier](int fd) {
-                uint64_t ticks = 0;
-                ssize_t ignored = read(fd, &ticks, sizeof(ticks));
-                (void)ignored;
-                loop.removeFd(fd);
-                close(fd);
-                if (tether::mdns_available())
-                    return;
-                debug::log(ERR, "mDNS: still unavailable after 15s; notifying the user");
-                notifier.notify({_("Tether"),
-                                 _("This PC can't be discovered"),
-                                 _("avahi-daemon isn't running, so Tether can't advertise itself on the "
-                                   "network. Start it with: sudo systemctl enable --now avahi-daemon"),
-                                 {"network-wireless-offline", "network-offline", "dialog-warning"},
-                                 false,
-                                 ""});
-            });
-        }
+        suggester.set_notifier(&notifier);
+        warn_if_mdns_missing(loop, notifier);
     }
 
     // BlueZ runs on its own GLib thread and wakes the loop through an eventfd
     // whenever the adapter or device set changes.
-    tether::bluetooth::BluezMonitor bluez;
-    tether::bluetooth::PhoneAudioFollower phone_audio;
-    tether::bluetooth::ConnectionManager connections(
+    bluetooth::BluezMonitor bluez;
+    bluetooth::PhoneAudioFollower phone_audio;
+    bluetooth::ConnectionManager connections(
         bluez,
-        [](const nlohmann::json& status) { tether::broadcast_local_event(status.dump()); },
-        [&notifier](const tether::bluetooth::Message& message, bool backfill) {
-            nlohmann::json event = tether::bluetooth::to_json(message);
-            event["command"] = "bt_message";
-            tether::broadcast_local_event(tether::dump_lossy(event));
+        [](const nlohmann::json& status) { broadcast_local_event(status.dump()); },
+        [&notifier](const bluetooth::Message& message, bool backfill) { on_message(notifier, message, backfill); });
 
-            std::string otp;
-            if (!backfill && !message.outgoing) {
-                otp = tether::otp_extract(message.body);
-                tether::otp_publish(otp);
-            }
+    const auto bt_config = bluetooth::load_config();
 
-            // ANCS deliberately shows no popup for Messages, because MAP is the
-            // copy whose read state stays in sync with the phone. This is that popup.
-            // A backfill is announced as a batch, by the backfill handler.
-            if (backfill)
-                return;
-            if (auto popup = tether::message_popup(message, otp))
-                notifier.notify(*popup);
-        });
-
-    auto bt_config = tether::bluetooth::load_config();
-
-    tether::secret::set_retention(bt_config.retention);
-    tether::set_desktop_popups_enabled(bt_config.desktop_popups_enabled);
-    tether::set_popup_previews_enabled(bt_config.popup_previews_enabled);
-    tether::set_dismiss_clears_phone(bt_config.dismiss_clears_phone);
-    tether::set_clipboard_auto_share(bt_config.clipboard_auto_share);
-
+    apply_config(bt_config);
     // Pick the controller before the first capability, a second adapter never comes up bound to the wrong one.
     bluez.set_preferred_adapter(bt_config.adapter);
 
     // AirPods battery arrives on its own L2CAP channel, not through BlueZ.
-    tether::MediaControl media;
-    tether::AirPodsHandoff handoff(bluez, media);
-    tether::bluetooth::AirPodsWatcher airpods(
-        [&handoff](const tether::bluetooth::AirPodsState& state) { handoff.on_state(state); },
-        [&handoff](tether::bluetooth::StemPress press) { handoff.on_stem(press); });
+    MediaControl media;
+    AirPodsHandoff handoff(bluez, media);
+    bluetooth::AirPodsWatcher airpods([&handoff](const bluetooth::AirPodsState& state) { handoff.on_state(state); },
+                                      [&handoff](bluetooth::StemPress press) { handoff.on_stem(press); });
     airpods.set_enabled(bt_config.airpods_enabled);
 
     // Tells a bonded phone where to dial when mDNS is blocked.
-    std::optional<tether::bluetooth::LanInfoService> lan_info;
-    const auto place_lan_info = [&bluez, &lan_info]() {
-        const auto snapshot = bluez.snapshot();
-        const auto* adapter = tether::bluetooth::preferred_adapter(snapshot, bluez.preferred_adapter_id());
-        lan_info->set_adapter(adapter ? adapter->path : std::string{});
-    };
-
+    std::optional<bluetooth::LanInfoService> lan_info;
     if (bluez.start()) {
-        tether::bluetooth::g_bluez = &bluez;
-        lan_info.emplace(bluez, hostname, port, tether::Crypto::instance().get_my_fingerprint());
-        // bonded phone reads this only when it found no daemon on its network
-        lan_info->set_read_handler([&loop, &suggest_network] {
-            loop.post([&suggest_network] {
-                const auto networks = tether::lan_networks();
-                const bool any_trusted =
-                    std::any_of(networks.begin(), networks.end(), [](const auto& n) { return n.trusted; });
-                const std::string uplink = tether::default_route_ifname();
-                if (suggest_network && !any_trusted && !uplink.empty())
-                    suggest_network(static_cast<int>(if_nametoindex(uplink.c_str())), "bluetooth read");
-            });
-        });
-        // wakes a suspended phone to fetch files or offer the clipboard; the data then goes over TLS
-        lan_info->set_ring_subscription_handler(
-            [&loop](bool) { loop.post([] { tether::broadcast_local_event(tether::build_bt_status().dump()); }); });
-        tether::set_doorbell([&lan_info](const std::string& kind, const std::string& to) { lan_info->ring(kind, to); },
-                             [&lan_info] { return lan_info->ring_subscribed(); });
-        place_lan_info();
-        tether::bluetooth::g_airpods = &airpods;
-        tether::g_media = &media;
+        bluetooth::g_bluez = &bluez;
+        lan_info.emplace(bluez, hostname, port, Crypto::instance().get_my_fingerprint());
+        wire_lan_info(*lan_info, loop, suggester);
+        follow_adapter(*lan_info, bluez);
+        bluetooth::g_airpods = &airpods;
+        g_media = &media;
         media.watch([&handoff](const std::string& player, bool playing) { handoff.on_local_play(player, playing); });
-        phone_audio.configure(tether::bluetooth::supervised_address(bt_config), bt_config.phone_audio);
-        tether::bluetooth::g_phone_audio = &phone_audio;
-        loop.addFd(bluez.event_fd(), [&bluez, &handoff, &airpods, &phone_audio, &place_lan_info](int) {
+        phone_audio.configure(bluetooth::supervised_address(bt_config), bt_config.phone_audio);
+        bluetooth::g_phone_audio = &phone_audio;
+        loop.addFd(bluez.event_fd(), [&bluez, &handoff, &airpods, &phone_audio, &lan_info](int) {
             bluez.drain();
-            place_lan_info();
-            tether::broadcast_local_event(tether::build_bt_devices().dump());
-            tether::broadcast_local_event(tether::build_bt_status().dump());
+            follow_adapter(*lan_info, bluez);
+            broadcast_local_event(build_bt_devices().dump());
+            publish_bt_status();
             handoff.follow(airpods);
             phone_audio.update(bluez.snapshot(), bluez.connection());
         });
         handoff.follow(airpods);
         phone_audio.update(bluez.snapshot(), bluez.connection());
-        auto cap = bluez.capability();
-        debug::log(INFO, "Bluetooth: {} mode", tether::bluetooth::to_string(cap.mode));
-        for (const auto& reason : cap.reasons)
-            debug::log(INFO, "Bluetooth: {}", reason);
+        log_capability(bluez.capability());
 
         // Supervise the selected iPhone's bearers and OBEX sessions. ANCS is only
         // attempted when the controller can carry it and pairing produced a bond
         // that covers LE.
-        tether::bluetooth::g_bt_connections = &connections;
+        bluetooth::g_bt_connections = &connections;
 
-        tether::bluetooth::set_group_replies_enabled(bt_config.group_messages_enabled &&
-                                                     bt_config.ancs_content_enabled && bt_config.ancs_enabled);
-        tether::bluetooth::reload_group_rosters();
+        bluetooth::set_group_replies_enabled(bt_config.group_messages_enabled && bt_config.ancs_content_enabled &&
+                                             bt_config.ancs_enabled);
+        bluetooth::reload_group_rosters();
 
-        {
-            connections.set_notification_handlers(
-                [&notifier](const tether::bluetooth::ancs::Notification& notification) {
-                    // Messages notifications are the only side channel that says
-                    // which conversation a MAP message belongs to.
-                    if (!notification.pre_existing && notification.app_id == tether::bluetooth::ancs::APP_ID_MESSAGES) {
-                        tether::bluetooth::observe_message_notification(notification.title,
-                                                                        notification.subtitle,
-                                                                        notification.body,
-                                                                        static_cast<int64_t>(std::time(nullptr)));
-                    }
-
-                    // A code in the backlog is stale.
-                    std::string otp;
-                    if (!notification.pre_existing)
-                        otp = tether::otp_extract(notification.title + "\n" + notification.subtitle + "\n" +
-                                                  notification.body);
-                    tether::otp_publish(otp);
-
-                    nlohmann::json event = tether::bluetooth::ancs::to_json(notification);
-                    event["command"] = "bt_notification";
-                    tether::broadcast_local_event(tether::dump_lossy(event));
-
-                    // Messages already arrive over MAP with read state that stays
-                    // in sync, so a popup here would be the second copy.
-                    if (!tether::bluetooth::ancs::should_show_desktop_popup(notification) ||
-                        tether::bluetooth::load_config().muted_apps.contains(notification.app_id))
-                        return;
-
-                    const std::string title = notification.title.empty() ? notification.app_name : notification.title;
-                    // Some apps put the whole notification in the subtitle and leave the message empty.
-                    const std::string body = notification.body.empty() ? notification.subtitle : notification.body;
-                    notifier.notify({notification.app_name,
-                                     title.empty() ? "iPhone" : title,
-                                     tether::popup_previews_enabled() ? body : std::string{},
-                                     tether::bluetooth::ancs::icon_candidates(notification),
-                                     notification.silent,
-                                     "",
-                                     otp,
-                                     notification.app_id,
-                                     "",
-                                     notification.uid,
-                                     tether::bluetooth::ancs::clears_on_dismiss(notification)});
-                },
-                [&notifier](uint32_t uid) {
-                    notifier.withdraw(uid);
-                    nlohmann::json event;
-                    event["command"] = "bt_notification_removed";
-                    event["uid"] = uid;
-                    tether::broadcast_local_event(event.dump());
-                });
-        }
-
-        connections.set_call_handler([&handoff](const nlohmann::json& calls) {
-            handoff.on_calls(calls);
-
-            nlohmann::json event;
-            event["command"] = "bt_calls";
-            event["calls"] = calls;
-            tether::broadcast_local_event(tether::dump_lossy(event));
-        });
-
-        connections.set_call_history_handler([](const nlohmann::json& history) {
-            nlohmann::json event;
-            event["command"] = "bt_call_history";
-            event["calls"] = history;
-            tether::broadcast_local_event(tether::dump_lossy(event));
-        });
-
-        connections.set_backfill_handler(
-            [&notifier](const std::vector<tether::bluetooth::Message>& messages, std::optional<int64_t> newest_known) {
-                tether::announce_missed_messages(notifier, messages, newest_known);
-            });
-
-        connections.start(tether::bluetooth::supervised_address(bt_config), bt_config.ancs_enabled);
+        wire_connections(connections, notifier, handoff);
+        connections.start(bluetooth::supervised_address(bt_config), bt_config.ancs_enabled);
     } else {
         debug::log(INFO, "Bluetooth unavailable; messages and notifications are disabled");
     }
@@ -544,20 +533,20 @@ int main(int argc, char** argv) {
     debug::log(INFO, "tetherd is running. Press Ctrl-C to stop.");
     loop.run();
 
-    tether::set_lan_trust_changed_handler(nullptr);
+    set_lan_trust_changed_handler(nullptr);
     // discovery destructor calls unpublish() automatically
     debug::log(INFO, "tetherd shutdown complete.");
 
     // explicitly null globals to be safe during final stack unwinding
-    tether::bluetooth::g_bt_connections = nullptr;
+    bluetooth::g_bt_connections = nullptr;
     connections.stop();
-    tether::bluetooth::g_bluez = nullptr;
-    tether::bluetooth::g_phone_audio = nullptr;
-    tether::set_doorbell({}, {});
+    bluetooth::g_bluez = nullptr;
+    bluetooth::g_phone_audio = nullptr;
+    set_doorbell({}, {});
     lan_info.reset();
     bluez.stop();
-    tether::g_wayland = nullptr;
-    tether::g_file_manager = nullptr;
+    g_wayland = nullptr;
+    g_file_manager = nullptr;
     g_loop = nullptr;
 
     return g_exit_code;

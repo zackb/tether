@@ -65,8 +65,6 @@ namespace tether {
     nlohmann::json build_bt_threads();
     nlohmann::json build_bt_messages(const std::string& thread_key);
     nlohmann::json build_local_state_snapshot();
-    // Pushes the current bt_status to local subscribers.
-    void publish_bt_status();
 
     // --- Settings (settings.cpp) ---
 

@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <mutex>
-#include <unordered_map>
 #include <tether/app_icons.hpp>
 #include <tether/bluetooth/ancs/notifications.hpp>
 #include <tether/bluetooth/ancs/protocol.hpp>
@@ -14,6 +13,7 @@
 #include <tether/bluetooth/removed_threads.hpp>
 #include <tether/i18n.hpp>
 #include <tether/net.hpp>
+#include <unordered_map>
 
 namespace tether {
 
@@ -94,15 +94,14 @@ namespace tether {
             std::string reply_error;
             const bool repliable =
                 !unknown && bluetooth::recipient_from_thread_key(message.thread_key, recipient, reply_error);
-            return NotificationSpec{_("Messages"),
-                                    sender_label(message),
-                                    popup_previews_enabled() ? message.body : std::string{},
-                                    messages_icons(app_icons_enabled),
-                                    false,
-                                    repliable ? message.thread_key : std::string{},
-                                    otp,
-                                    bluetooth::ancs::APP_ID_MESSAGES,
-                                    message.handle};
+            return NotificationSpec{.app_name = _("Messages"),
+                                    .summary = sender_label(message),
+                                    .body = popup_previews_enabled() ? message.body : std::string{},
+                                    .icons = messages_icons(app_icons_enabled),
+                                    .reply_thread = repliable ? message.thread_key : std::string{},
+                                    .otp_code = otp,
+                                    .app_id = bluetooth::ancs::APP_ID_MESSAGES,
+                                    .read_handle = message.handle};
         }
 
     } // namespace
@@ -110,6 +109,28 @@ namespace tether {
     std::optional<NotificationSpec> message_popup(const bluetooth::Message& message, const std::string& otp) {
         const auto config = bluetooth::load_config();
         return popup_for(message, otp, config.hide_unknown_senders, config.app_icons_enabled);
+    }
+
+    std::optional<NotificationSpec> notification_popup(const bluetooth::ancs::Notification& notification,
+                                                       const std::string& otp) {
+        // Messages already arrive over MAP with read state that stays
+        // in sync, so a popup here would be the second copy.
+        if (!bluetooth::ancs::should_show_desktop_popup(notification) ||
+            bluetooth::load_config().muted_apps.contains(notification.app_id))
+            return std::nullopt;
+
+        const std::string title = notification.title.empty() ? notification.app_name : notification.title;
+        // Some apps put the whole notification in the subtitle and leave the message empty.
+        const std::string body = notification.body.empty() ? notification.subtitle : notification.body;
+        return NotificationSpec{.app_name = notification.app_name,
+                                .summary = title.empty() ? "iPhone" : title,
+                                .body = popup_previews_enabled() ? body : std::string{},
+                                .icons = bluetooth::ancs::icon_candidates(notification),
+                                .quiet = notification.silent,
+                                .otp_code = otp,
+                                .app_id = notification.app_id,
+                                .ancs_uid = notification.uid,
+                                .clearable = bluetooth::ancs::clears_on_dismiss(notification)};
     }
 
     void announce_missed_messages(DesktopNotifier& notifier,
@@ -141,12 +162,10 @@ namespace tether {
         }
 
         const auto& summary = std::get<bluetooth::CatchUpSummary>(plan);
-        notifier.notify({_("Messages"),
-                         tr_format(P_("{} new message", "{} new messages", summary.count), summary.count),
-                         summary_body(summary.threads),
-                         messages_icons(config.app_icons_enabled),
-                         false,
-                         ""});
+        notifier.notify({.app_name = _("Messages"),
+                         .summary = tr_format(P_("{} new message", "{} new messages", summary.count), summary.count),
+                         .body = summary_body(summary.threads),
+                         .icons = messages_icons(config.app_icons_enabled)});
     }
 
 } // namespace tether

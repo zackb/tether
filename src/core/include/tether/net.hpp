@@ -93,6 +93,8 @@ namespace tether {
 
     // Bluetooth state, read from the BluezMonitor snapshot.
     nlohmann::json build_bt_status();
+    // Pushes the current bt_status to local subscribers.
+    void publish_bt_status();
     nlohmann::json build_bt_devices();
     nlohmann::json build_bt_airpods();
 

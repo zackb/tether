@@ -3,6 +3,7 @@ add_executable(tetherd
     main.cpp
     notification.cpp
     message_popups.cpp
+    network_suggester.cpp
 )
 
 pkg_check_modules(LIBNOTIFY REQUIRED IMPORTED_TARGET libnotify)
