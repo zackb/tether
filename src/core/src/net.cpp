@@ -1,4 +1,6 @@
 #include "tether/net.hpp"
+#include "strings.hpp"
+#include "tether/core.hpp"
 #include <tether/i18n.hpp>
 
 #include <arpa/inet.h>
@@ -40,7 +42,6 @@
 #include "tether/wayland.hpp"
 #include <algorithm>
 #include <atomic>
-#include <cctype>
 #include <chrono>
 #include <condition_variable>
 #include <cstring>
@@ -609,11 +610,7 @@ namespace tether {
             if (key != "ENABLED")
                 continue;
 
-            std::string value(trim(std::string_view(line).substr(eq + 1)));
-            std::transform(value.begin(), value.end(), value.begin(), [](unsigned char c) {
-                return static_cast<char>(std::tolower(c));
-            });
-            return value == "yes";
+            return lower(std::string(trim(std::string_view(line).substr(eq + 1)))) == "yes";
         }
         return false;
     }
@@ -1556,10 +1553,9 @@ namespace tether {
                         write_plain_packet(client_fd, payload);
                         continue;
                     } else if (j.contains("command") && j["command"] == "bt_list_contacts") {
-                        std::string payload =
-                            build_bt_contacts(j.value("query", ""), j.value("limit", BT_CONTACTS_DEFAULT_LIMIT))
-                                .dump(-1, ' ', false, nlohmann::json::error_handler_t::replace) +
-                            "\n";
+                        std::string payload = dump_lossy(build_bt_contacts(
+                                                  j.value("query", ""), j.value("limit", BT_CONTACTS_DEFAULT_LIMIT))) +
+                                              "\n";
                         write_plain_packet(client_fd, payload);
                         continue;
                     } else if (j.contains("command") && j["command"] == "bt_list_messages" && j.contains("thread")) {
@@ -1765,7 +1761,7 @@ namespace tether {
                         payload["command"] = "bt_calls";
                         payload["calls"] = bluetooth::g_bt_connections ? bluetooth::g_bt_connections->calls()
                                                                        : nlohmann::json::array();
-                        std::string out = payload.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace) + "\n";
+                        std::string out = dump_lossy(payload) + "\n";
                         write_plain_packet(client_fd, out);
                         continue;
                     } else if (j.contains("command") && j["command"] == "bt_list_call_history") {
@@ -1773,7 +1769,7 @@ namespace tether {
                         payload["command"] = "bt_call_history";
                         payload["calls"] = bluetooth::g_bt_connections ? bluetooth::g_bt_connections->call_history()
                                                                        : nlohmann::json::array();
-                        std::string out = payload.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace) + "\n";
+                        std::string out = dump_lossy(payload) + "\n";
                         write_plain_packet(client_fd, out);
                         continue;
                     } else if (j.contains("command") && j["command"] == "bt_call_dial" && j.contains("number")) {
@@ -1841,7 +1837,7 @@ namespace tether {
                         payload["notifications"] = bluetooth::g_bt_connections
                                                        ? bluetooth::g_bt_connections->notifications()
                                                        : nlohmann::json::array();
-                        std::string out = payload.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace) + "\n";
+                        std::string out = dump_lossy(payload) + "\n";
                         write_plain_packet(client_fd, out);
                         continue;
                     } else if (j.contains("command") && j["command"] == "bt_notification_action" && j.contains("uid")) {
@@ -1892,13 +1888,12 @@ namespace tether {
                             nlohmann::json bc;
                             bc["command"] = "clipboard_updated";
                             bc["content"] = resp["content"];
-                            broadcast_message(bc.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+                            broadcast_message(dump_lossy(bc));
                         }
                         // an explicit share reaches a suspended phone even with auto-share off
                         if (!image.empty() || !text.empty())
                             ring_doorbell(bluetooth::RING_CLIPBOARD);
-                        write_plain_packet(client_fd,
-                                           resp.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace) + "\n");
+                        write_plain_packet(client_fd, dump_lossy(resp) + "\n");
                         continue;
                     } else if (j.contains("command") && j["command"] == "new_otp" && j.contains("otp")) {
                         otp_publish(otp_from_json(j["otp"]), j.value("sender_domain", std::string{}), client_fd);
@@ -2422,8 +2417,7 @@ namespace tether {
                 } else if (initiated) {
                     // We dialled, so we are the one asking. The peer prompts its user
                     // and answers pair_accepted; we pin nothing until it does.
-                    char hostname[256] = {};
-                    gethostname(hostname, sizeof(hostname) - 1);
+                    const std::string hostname = local_hostname();
 
                     nlohmann::json request{{"command", "pair_request"}, {"device_name", hostname}};
                     const std::string payload = request.dump() + "\n";
@@ -2566,8 +2560,7 @@ namespace tether {
                                 save_pending_pairs(pending);
                             }
 
-                            char hostname[256] = {};
-                            gethostname(hostname, sizeof(hostname) - 1);
+                            const std::string hostname = local_hostname();
 
                             nlohmann::json resp;
                             resp["command"] = "pair_pending";

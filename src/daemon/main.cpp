@@ -166,8 +166,7 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    char hostname[256] = {};
-    gethostname(hostname, sizeof(hostname) - 1);
+    const std::string hostname = tether::local_hostname();
 
     tether::lan_trust_start(loop);
     if (!tether::lan_trust_all()) {
@@ -263,7 +262,7 @@ int main(int argc, char** argv) {
         j["content"] = text;
         // replace bad UTF-8 instead of throwing; a clipboard
         // app can still mislabel binary as text/plain. Don't abort the daemon.
-        tether::broadcast_message(j.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+        tether::broadcast_message(tether::dump_lossy(j));
         if (!text.empty())
             tether::ring_doorbell(tether::bluetooth::RING_CLIPBOARD);
     });
@@ -387,7 +386,7 @@ int main(int argc, char** argv) {
         [&notifier](const tether::bluetooth::Message& message, bool backfill) {
             nlohmann::json event = tether::bluetooth::to_json(message);
             event["command"] = "bt_message";
-            tether::broadcast_local_event(event.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+            tether::broadcast_local_event(tether::dump_lossy(event));
 
             std::string otp;
             if (!backfill && !message.outgoing) {
@@ -501,7 +500,7 @@ int main(int argc, char** argv) {
 
                     nlohmann::json event = tether::bluetooth::ancs::to_json(notification);
                     event["command"] = "bt_notification";
-                    tether::broadcast_local_event(event.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+                    tether::broadcast_local_event(tether::dump_lossy(event));
 
                     // Messages already arrive over MAP with read state that stays
                     // in sync, so a popup here would be the second copy.
@@ -539,14 +538,14 @@ int main(int argc, char** argv) {
             nlohmann::json event;
             event["command"] = "bt_calls";
             event["calls"] = calls;
-            tether::broadcast_local_event(event.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+            tether::broadcast_local_event(tether::dump_lossy(event));
         });
 
         connections.set_call_history_handler([](const nlohmann::json& history) {
             nlohmann::json event;
             event["command"] = "bt_call_history";
             event["calls"] = history;
-            tether::broadcast_local_event(event.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+            tether::broadcast_local_event(tether::dump_lossy(event));
         });
 
         connections.set_backfill_handler(

@@ -1,21 +1,12 @@
 #include "tether/bluetooth/profile_supervisor.hpp"
+#include "../strings.hpp"
 #include "tether/bluetooth/objects.hpp"
 #include "tether/log.hpp"
 #include <tether/i18n.hpp>
 
-#include <algorithm>
-#include <cctype>
-
 namespace tether::bluetooth {
 
     namespace {
-
-        std::string lowered(std::string text) {
-            std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) {
-                return static_cast<char>(std::tolower(c));
-            });
-            return text;
-        }
 
         bool contains(const std::string& haystack, const char* needle) {
             return haystack.find(needle) != std::string::npos;
@@ -46,7 +37,7 @@ namespace tether::bluetooth {
         if (message.empty())
             return ObexError::None;
 
-        const std::string text = lowered(message);
+        const std::string text = lower(message);
 
         // Bus-level, not phone-level: obexd is absent so the name has no owner
         // and no .service file to start one.

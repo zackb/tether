@@ -1,28 +1,7 @@
 #include "tether/bluetooth/vcard.hpp"
-
-#include <algorithm>
-#include <cctype>
+#include "../strings.hpp"
 
 namespace tether::bluetooth {
-
-    namespace {
-
-        std::string trim(const std::string& text) {
-            size_t begin = text.find_first_not_of(" \t\r\n");
-            if (begin == std::string::npos)
-                return {};
-            size_t end = text.find_last_not_of(" \t\r\n");
-            return text.substr(begin, end - begin + 1);
-        }
-
-        std::string upper(std::string text) {
-            std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) {
-                return static_cast<char>(std::toupper(c));
-            });
-            return text;
-        }
-
-    } // namespace
 
     std::vector<std::string> vcard_unfold(const std::string& text) {
         std::vector<std::string> lines;

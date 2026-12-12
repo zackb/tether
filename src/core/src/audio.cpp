@@ -1,4 +1,5 @@
 #include "tether/audio.hpp"
+#include "strings.hpp"
 
 #include <tether/log.hpp>
 
@@ -16,14 +17,6 @@ namespace tether::audio {
         constexpr int SINK_QUIET_POLL_MS = 25;
         // How long a card takes to report a profile it was switched to.
         constexpr int PROFILE_WAIT_MS = 1500;
-
-        std::string trimmed(const std::string& text) {
-            const size_t begin = text.find_first_not_of(" \t\r\n");
-            if (begin == std::string::npos)
-                return {};
-            const size_t end = text.find_last_not_of(" \t\r\n");
-            return text.substr(begin, end - begin + 1);
-        }
 
         // Bounded, because pactl can wait forever on a server that is itself waiting on
         // BlueZ mid profile change. `ok` reports whether pactl ran and succeeded.
@@ -71,7 +64,7 @@ namespace tether::audio {
         return name;
     }
 
-    std::string default_sink() { return trimmed(run("pactl get-default-sink")); }
+    std::string default_sink() { return trim(run("pactl get-default-sink")); }
 
     std::string bluez_sink(const std::string& address) {
         if (address.empty())
@@ -143,7 +136,7 @@ namespace tether::audio {
         bool in_card = false;
         std::istringstream lines(cards);
         for (std::string line; std::getline(lines, line);) {
-            const std::string text = trimmed(line);
+            const std::string text = trim(line);
             if (text.rfind("Card #", 0) == 0)
                 in_card = false;
             else if (text == "Name: " + card)
@@ -162,7 +155,7 @@ namespace tether::audio {
             const size_t colon = channel.rfind(':');
             if (colon == std::string::npos)
                 return {};
-            const std::string raw = trimmed(channel.substr(colon + 1, channel.find('/', colon) - colon - 1));
+            const std::string raw = trim(channel.substr(colon + 1, channel.find('/', colon) - colon - 1));
             if (raw.empty() || raw.find_first_not_of("0123456789") != std::string::npos)
                 return {};
             out += (out.empty() ? "" : " ") + raw;

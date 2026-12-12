@@ -1,4 +1,5 @@
 #include "tether/bluetooth/ancs/client.hpp"
+#include "../dbus_util.hpp"
 #include "tether/app_icons.hpp"
 #include "tether/bluetooth/ancs/sequencer.hpp"
 #include "tether/bluetooth/bmessage.hpp"
@@ -14,11 +15,6 @@
 namespace tether::bluetooth::ancs {
 
     namespace {
-
-        constexpr const char* BLUEZ_NAME = "org.bluez";
-        constexpr const char* IFACE_CHARACTERISTIC = "org.bluez.GattCharacteristic1";
-        constexpr const char* IFACE_PROPS = "org.freedesktop.DBus.Properties";
-        constexpr const char* OBJECT_MANAGER = "org.freedesktop.DBus.ObjectManager";
 
         constexpr int CALL_TIMEOUT_MS = 10000;
 
@@ -175,28 +171,20 @@ namespace tether::bluetooth::ancs {
         GVariant* value =
             g_variant_new_fixed_array(G_VARIANT_TYPE_BYTE, payload.data(), payload.size(), sizeof(uint8_t));
 
-        GError* error = nullptr;
-        GVariant* reply = g_dbus_connection_call_sync(monitor->connection(),
-                                                      BLUEZ_NAME,
-                                                      control_point_path.c_str(),
-                                                      IFACE_CHARACTERISTIC,
-                                                      "WriteValue",
-                                                      g_variant_new("(@aya{sv})", value, &options),
-                                                      nullptr,
-                                                      G_DBUS_CALL_FLAGS_NONE,
-                                                      CALL_TIMEOUT_MS,
-                                                      nullptr,
-                                                      &error);
-        if (!reply) {
-            const std::string message = error ? error->message : "unknown error";
-            g_clear_error(&error);
-            // Until the user approves the phone's prompt, the control point
-            // refuses every write. That is a pending permission, not a fault.
-            debug::log(WARN, "ancs: control point write failed: {}", message);
-            return false;
-        }
-        g_variant_unref(reply);
-        return true;
+        std::string err;
+        if (call_void(monitor->connection(),
+                      BLUEZ_NAME,
+                      control_point_path,
+                      IFACE_CHARACTERISTIC,
+                      "WriteValue",
+                      g_variant_new("(@aya{sv})", value, &options),
+                      CALL_TIMEOUT_MS,
+                      &err))
+            return true;
+        // Until the user approves the phone's prompt, the control point
+        // refuses every write. That is a pending permission, not a fault.
+        debug::log(WARN, "ancs: control point write failed: {}", err);
+        return false;
     }
 
     bool AncsClientState::discover() {
@@ -277,31 +265,16 @@ namespace tether::bluetooth::ancs {
         GDBusConnection* conn = monitor->connection();
         bool object_gone = false;
         auto start_notify = [&](const std::string& path) {
-            GError* error = nullptr;
-            GVariant* reply = g_dbus_connection_call_sync(conn,
-                                                          BLUEZ_NAME,
-                                                          path.c_str(),
-                                                          IFACE_CHARACTERISTIC,
-                                                          "StartNotify",
-                                                          nullptr,
-                                                          nullptr,
-                                                          G_DBUS_CALL_FLAGS_NONE,
-                                                          CALL_TIMEOUT_MS,
-                                                          nullptr,
-                                                          &error);
-            if (!reply) {
-                // StartNotify can race GATT readiness even after the
-                // characteristics appear, so a plain failure is retried rather
-                // than treated as a reason to rediscover. UnknownObject is the
-                // exception: that path is gone and no retry can bring it back.
-                const std::string message = error ? error->message : "unknown";
-                g_clear_error(&error);
-                object_gone = message.find("UnknownObject") != std::string::npos;
-                debug::log(INFO, "ancs: StartNotify not ready yet ({})", message);
-                return false;
-            }
-            g_variant_unref(reply);
-            return true;
+            std::string err;
+            if (call_void(conn, BLUEZ_NAME, path, IFACE_CHARACTERISTIC, "StartNotify", nullptr, CALL_TIMEOUT_MS, &err))
+                return true;
+            // StartNotify can race GATT readiness even after the
+            // characteristics appear, so a plain failure is retried rather
+            // than treated as a reason to rediscover. UnknownObject is the
+            // exception: that path is gone and no retry can bring it back.
+            object_gone = err.find("UnknownObject") != std::string::npos;
+            debug::log(INFO, "ancs: StartNotify not ready yet ({})", err);
+            return false;
         };
 
         if (!start_notify(data_source_path) || !start_notify(notification_source_path)) {
@@ -350,21 +323,7 @@ namespace tether::bluetooth::ancs {
             for (const std::string& path : {data_source_path, notification_source_path}) {
                 if (path.empty())
                     continue;
-                GError* error = nullptr;
-                GVariant* reply = g_dbus_connection_call_sync(conn,
-                                                              BLUEZ_NAME,
-                                                              path.c_str(),
-                                                              IFACE_CHARACTERISTIC,
-                                                              "StopNotify",
-                                                              nullptr,
-                                                              nullptr,
-                                                              G_DBUS_CALL_FLAGS_NONE,
-                                                              2000,
-                                                              nullptr,
-                                                              &error);
-                if (reply)
-                    g_variant_unref(reply);
-                g_clear_error(&error);
+                call_void(conn, BLUEZ_NAME, path, IFACE_CHARACTERISTIC, "StopNotify", nullptr, 2000);
             }
         }
         if (source_signal) {

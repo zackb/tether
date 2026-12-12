@@ -1,11 +1,11 @@
 #include "tether/bluetooth/contacts.hpp"
+#include "../strings.hpp"
 #include "tether/bluetooth/bmessage.hpp"
 #include "tether/log.hpp"
 #include "tether/paths.hpp"
 #include "tether/secret_store.hpp"
 
 #include <algorithm>
-#include <cctype>
 #include <cstdlib>
 #include <fcntl.h>
 #include <filesystem>
@@ -69,17 +69,8 @@ namespace tether::bluetooth {
         if (name.empty())
             return out;
 
-        std::string wanted = name;
-        std::transform(wanted.begin(), wanted.end(), wanted.begin(), [](unsigned char c) {
-            return static_cast<char>(std::tolower(c));
-        });
-
         for (const auto& card : contacts_) {
-            std::string candidate = card.name;
-            std::transform(candidate.begin(), candidate.end(), candidate.begin(), [](unsigned char c) {
-                return static_cast<char>(std::tolower(c));
-            });
-            if (candidate != wanted)
+            if (!iequals(card.name, name))
                 continue;
 
             // A phone number is what Messages routes on, so it wins when a

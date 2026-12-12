@@ -1,4 +1,5 @@
 #include "tether/bluetooth/pbap_session.hpp"
+#include "dbus_util.hpp"
 #include "tether/bluetooth/obex_transfer.hpp"
 
 #include <chrono>
@@ -12,16 +13,9 @@ namespace tether::bluetooth {
 
     namespace {
 
-        constexpr const char* OBEX_NAME = "org.bluez.obex";
         constexpr const char* IFACE_PBAP = "org.bluez.obex.PhonebookAccess1";
 
         constexpr int POLL_INTERVAL_MS = 200;
-
-        bool take_error(GError*& error, std::string& err_out) {
-            err_out = error ? error->message : "unknown error";
-            g_clear_error(&error);
-            return false;
-        }
 
         // The phonebook is personal data and obexd writes the file under its own
         // umask, so there is nowhere safe to stage it but the per-user runtime
@@ -56,22 +50,14 @@ namespace tether::bluetooth {
     const std::string& PbapSession::path() const { return state_->path; }
 
     bool PbapSession::select_phonebook(std::string& err, const std::string& location, const std::string& phonebook) {
-        GError* error = nullptr;
-        GVariant* reply = g_dbus_connection_call_sync(state_->bus,
-                                                      OBEX_NAME,
-                                                      state_->path.c_str(),
-                                                      IFACE_PBAP,
-                                                      "Select",
-                                                      g_variant_new("(ss)", location.c_str(), phonebook.c_str()),
-                                                      nullptr,
-                                                      G_DBUS_CALL_FLAGS_NONE,
-                                                      PBAP_CALL_TIMEOUT_MS,
-                                                      nullptr,
-                                                      &error);
-        if (!reply)
-            return take_error(error, err);
-        g_variant_unref(reply);
-        return true;
+        return call_void(state_->bus,
+                         OBEX_NAME,
+                         state_->path,
+                         IFACE_PBAP,
+                         "Select",
+                         g_variant_new("(ss)", location.c_str(), phonebook.c_str()),
+                         PBAP_CALL_TIMEOUT_MS,
+                         &err);
     }
 
     std::vector<VCard> PbapSession::pull_all(std::string& err, int max, const char* fields, int offset) {

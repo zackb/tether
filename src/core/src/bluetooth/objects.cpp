@@ -1,4 +1,5 @@
 #include "tether/bluetooth/objects.hpp"
+#include "dbus_util.hpp"
 #include <tether/i18n.hpp>
 #include <tether/packaging.hpp>
 #include <tether/service.hpp>
@@ -13,26 +14,12 @@ namespace tether::bluetooth {
 
     namespace {
 
-        constexpr const char* IFACE_ADAPTER = "org.bluez.Adapter1";
-        constexpr const char* IFACE_DEVICE = "org.bluez.Device1";
-        constexpr const char* IFACE_TELEPHONY = "org.bluez.Telephony1";
-        constexpr const char* IFACE_CALL = "org.bluez.Call1";
         constexpr const char* IFACE_MEDIA_TRANSPORT = "org.bluez.MediaTransport1";
         constexpr const char* IFACE_LE_ADV_MGR = "org.bluez.LEAdvertisingManager1";
         constexpr const char* IFACE_ADV_MONITOR_MGR = "org.bluez.AdvertisementMonitorManager1";
-        constexpr const char* IFACE_BEARER_LE = "org.bluez.Bearer.LE1";
-        constexpr const char* IFACE_BEARER_BREDR = "org.bluez.Bearer.BREDR1";
-        constexpr const char* IFACE_CHARACTERISTIC = "org.bluez.GattCharacteristic1";
         constexpr const char* IFACE_BATTERY = "org.bluez.Battery1";
         constexpr const char* UUID_ANCS_NOTIFICATION_SOURCE = "9fbf120d-6301-42d9-8c58-25e699a21dbd";
         constexpr const char* UUID_GAP_DEVICE_NAME = "00002a00-0000-1000-8000-00805f9b34fb";
-
-        bool iequals(const std::string& a, const std::string& b) {
-            return a.size() == b.size() &&
-                   std::equal(a.begin(), a.end(), b.begin(), [](unsigned char x, unsigned char y) {
-                       return std::tolower(x) == std::tolower(y);
-                   });
-        }
 
         // Property lookup helpers. Every one tolerates a missing key or an
         // unexpected type.
@@ -322,19 +309,10 @@ namespace tether::bluetooth {
 
     bool Device::looks_like_iphone() const { return supports_ancs() || (supports_map() && supports_pbap()); }
 
-    namespace {
-        std::string lowered(std::string text) {
-            std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) {
-                return static_cast<char>(std::tolower(c));
-            });
-            return text;
-        }
-    } // namespace
-
-    bool Adapter::presents_as_apple() const { return lowered(modalias).rfind(MODALIAS_APPLE, 0) == 0; }
+    bool Adapter::presents_as_apple() const { return lower(modalias).rfind(MODALIAS_APPLE, 0) == 0; }
 
     bool Adapter::lacks_bredr_secure_connections() const {
-        const std::string chip = lowered(controller);
+        const std::string chip = lower(controller);
         return std::any_of(std::begin(CONTROLLERS_WITHOUT_BREDR_SC),
                            std::end(CONTROLLERS_WITHOUT_BREDR_SC),
                            [&](const char* prefix) { return chip.rfind(prefix, 0) == 0; });
@@ -344,10 +322,10 @@ namespace tether::bluetooth {
         // An iPhone carries the same vendor id, so the audio profile is what separates them.
         if (looks_like_iphone() || !has_uuid(UUID_A2DP_SINK))
             return false;
-        if (lowered(modalias).rfind(MODALIAS_APPLE, 0) == 0)
+        if (lower(modalias).rfind(MODALIAS_APPLE, 0) == 0)
             return true;
         // Modalias is absent until SDP has been read at least once.
-        return lowered(name).find("airpod") != std::string::npos;
+        return lower(name).find("airpod") != std::string::npos;
     }
 
     const Adapter* BluezObjects::find_adapter(const std::string& path) const {

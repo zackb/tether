@@ -1,4 +1,5 @@
 #include "tether/bluetooth/connection.hpp"
+#include "dbus_util.hpp"
 #include "tether/bluetooth/ancs/client.hpp"
 #include "tether/bluetooth/bmessage.hpp"
 #include "tether/bluetooth/config.hpp"
@@ -290,13 +291,6 @@ namespace tether::bluetooth {
 
     namespace {
 
-        constexpr const char* BLUEZ_NAME = "org.bluez";
-        constexpr const char* IFACE_DEVICE = "org.bluez.Device1";
-        constexpr const char* IFACE_BEARER_LE = "org.bluez.Bearer.LE1";
-        constexpr const char* IFACE_BEARER_BREDR = "org.bluez.Bearer.BREDR1";
-        constexpr const char* IFACE_PROPS = "org.freedesktop.DBus.Properties";
-
-        constexpr const char* OBEX_NAME = "org.bluez.obex";
         constexpr const char* OBEX_ROOT = "/org/bluez/obex";
         constexpr const char* OBEX_CLIENT = "org.bluez.obex.Client1";
 
@@ -329,12 +323,6 @@ namespace tether::bluetooth {
         // Whether the controller can carry ANCS right now. Re-read rather than
         // latched: see the comment in ConnectionManager::start().
         bool ancs_available() { return g_bluez && g_bluez->capability().mode == DeliveryMode::Full; }
-
-        std::string normalize_address(std::string address) {
-            for (char& c : address)
-                c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
-            return address;
-        }
 
         // Percent from the LE Battery Service, else HFP's 0-5 level, else null.
         nlohmann::json
@@ -390,23 +378,14 @@ namespace tether::bluetooth {
                 auto device = lookup();
                 if (!device)
                     return;
-                GError* error = nullptr;
-                GVariant* reply = g_dbus_connection_call_sync(
-                    monitor_.connection(),
-                    BLUEZ_NAME,
-                    device->path.c_str(),
-                    IFACE_PROPS,
-                    "Set",
-                    g_variant_new("(ssv)", IFACE_DEVICE, "PreferredBearer", g_variant_new_string(bearer.c_str())),
-                    nullptr,
-                    G_DBUS_CALL_FLAGS_NONE,
-                    5000,
-                    nullptr,
-                    &error);
-                if (reply)
-                    g_variant_unref(reply);
                 // Absent on older BlueZ; not having it is not an error.
-                g_clear_error(&error);
+                call_void(monitor_.connection(),
+                          BLUEZ_NAME,
+                          device->path,
+                          IFACE_PROPS,
+                          "Set",
+                          g_variant_new("(ssv)", IFACE_DEVICE, "PreferredBearer", g_variant_new_string(bearer.c_str())),
+                          5000);
             }
 
             ConnectResult connect_classic(std::string& err) override {
@@ -576,30 +555,9 @@ namespace tether::bluetooth {
                 return device.le_link_up() && gatt_link_alive(monitor_.connection(), device.gap_name_path);
             }
 
-            bool call(const std::string& path,
-                      const char* iface,
-                      const char* method,
-                      std::string& err,
-                      int timeout_ms = CONNECT_TIMEOUT_MS) {
-                GError* error = nullptr;
-                GVariant* reply = g_dbus_connection_call_sync(monitor_.connection(),
-                                                              BLUEZ_NAME,
-                                                              path.c_str(),
-                                                              iface,
-                                                              method,
-                                                              nullptr,
-                                                              nullptr,
-                                                              G_DBUS_CALL_FLAGS_NONE,
-                                                              timeout_ms,
-                                                              nullptr,
-                                                              &error);
-                if (!reply) {
-                    err = error ? error->message : "unknown error";
-                    g_clear_error(&error);
-                    return false;
-                }
-                g_variant_unref(reply);
-                return true;
+            bool call(const std::string& path, const char* iface, const char* method, std::string& err) {
+                return call_void(
+                    monitor_.connection(), BLUEZ_NAME, path, iface, method, nullptr, CONNECT_TIMEOUT_MS, &err);
             }
 
             BluezMonitor& monitor_;
@@ -641,8 +599,7 @@ namespace tether::bluetooth {
                                                               nullptr,
                                                               &error);
                 if (!reply) {
-                    err = error ? error->message : "unknown error";
-                    g_clear_error(&error);
+                    take_error(error, err);
                     return {};
                 }
 
@@ -656,21 +613,13 @@ namespace tether::bluetooth {
             void remove_session(const std::string& path) override {
                 if (path.empty() || !conn_)
                     return;
-                GError* error = nullptr;
-                GVariant* reply = g_dbus_connection_call_sync(conn_,
-                                                              OBEX_NAME,
-                                                              OBEX_ROOT,
-                                                              OBEX_CLIENT,
-                                                              "RemoveSession",
-                                                              g_variant_new("(o)", path.c_str()),
-                                                              nullptr,
-                                                              G_DBUS_CALL_FLAGS_NONE,
-                                                              5000,
-                                                              nullptr,
-                                                              &error);
-                if (reply)
-                    g_variant_unref(reply);
-                g_clear_error(&error);
+                call_void(conn_,
+                          OBEX_NAME,
+                          OBEX_ROOT,
+                          OBEX_CLIENT,
+                          "RemoveSession",
+                          g_variant_new("(o)", path.c_str()),
+                          5000);
             }
 
         private:
@@ -1204,8 +1153,7 @@ namespace tether::bluetooth {
             std::string name = card.name;
             if (name.empty() && !number.empty())
                 name = contact_store().name_for("tel:" + number);
-            std::string type = card.call_type;
-            std::transform(type.begin(), type.end(), type.begin(), [](unsigned char c) { return std::tolower(c); });
+            const std::string type = lower(card.call_type);
 
             nlohmann::json entry;
             entry["number"] = number;

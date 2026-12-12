@@ -1,5 +1,7 @@
 #include "tether/bluetooth/lan_info.hpp"
+#include "dbus_util.hpp"
 #include "tether/bluetooth/monitor.hpp"
+#include "tether/core.hpp"
 #include "tether/log.hpp"
 #include "tether/net_trust.hpp"
 
@@ -62,7 +64,7 @@ namespace tether::bluetooth {
         while (true) {
             const nlohmann::json doc = {
                 {"v", 1}, {"name", name}, {"port", port}, {"fp", fingerprint}, {"addrs", addresses}};
-            std::string out = doc.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
+            std::string out = dump_lossy(doc);
             if (out.size() <= LAN_INFO_MAX_BYTES || addresses.empty())
                 return out;
             addresses.pop_back();
@@ -106,7 +108,6 @@ namespace tether::bluetooth {
 
     namespace {
 
-        constexpr const char* BLUEZ_NAME = "org.bluez";
         constexpr const char* GATT_MANAGER = "org.bluez.GattManager1";
         constexpr const char* APP_PATH = "/org/tether/lan";
         constexpr const char* SERVICE_PATH = "/org/tether/lan/service0";
@@ -164,10 +165,8 @@ namespace tether::bluetooth {
             g_variant_builder_add(&props, "{sv}", "UUID", g_variant_new_string(UUID_TETHER_LAN_INFO));
             g_variant_builder_add(&props, "{sv}", "Service", g_variant_new_object_path(SERVICE_PATH));
             g_variant_builder_add(&props, "{sv}", "Flags", g_variant_new_strv(flags, 1));
-            g_variant_builder_add(&objects,
-                                  "{o@a{sa{sv}}}",
-                                  CHAR_PATH,
-                                  interfaces("org.bluez.GattCharacteristic1", g_variant_builder_end(&props)));
+            g_variant_builder_add(
+                &objects, "{o@a{sa{sv}}}", CHAR_PATH, interfaces(IFACE_CHARACTERISTIC, g_variant_builder_end(&props)));
 
             // The doorbell sits after LAN info, so the LAN info value keeps SERVICE_HANDLE + 2.
             const gchar* ring_flags[] = {"encrypt-read", "notify"};
@@ -175,10 +174,8 @@ namespace tether::bluetooth {
             g_variant_builder_add(&props, "{sv}", "UUID", g_variant_new_string(UUID_TETHER_RING));
             g_variant_builder_add(&props, "{sv}", "Service", g_variant_new_object_path(SERVICE_PATH));
             g_variant_builder_add(&props, "{sv}", "Flags", g_variant_new_strv(ring_flags, 2));
-            g_variant_builder_add(&objects,
-                                  "{o@a{sa{sv}}}",
-                                  RING_PATH,
-                                  interfaces("org.bluez.GattCharacteristic1", g_variant_builder_end(&props)));
+            g_variant_builder_add(
+                &objects, "{o@a{sa{sv}}}", RING_PATH, interfaces(IFACE_CHARACTERISTIC, g_variant_builder_end(&props)));
 
             return g_variant_new("(@a{oa{sa{sv}}})", g_variant_builder_end(&objects));
         }
@@ -390,7 +387,7 @@ namespace tether::bluetooth {
                                                              nullptr);
             state->added_id = g_dbus_connection_signal_subscribe(state->conn,
                                                                  BLUEZ_NAME,
-                                                                 "org.freedesktop.DBus.ObjectManager",
+                                                                 OBJECT_MANAGER,
                                                                  "InterfacesAdded",
                                                                  "/",
                                                                  nullptr,
@@ -411,19 +408,13 @@ namespace tether::bluetooth {
                 g_cancellable_cancel(state->cancellable);
 
             if (state->bluez_up && !state->registered_on.empty()) {
-                GVariant* reply = g_dbus_connection_call_sync(state->conn,
-                                                              BLUEZ_NAME,
-                                                              state->registered_on.c_str(),
-                                                              GATT_MANAGER,
-                                                              "UnregisterApplication",
-                                                              g_variant_new("(o)", APP_PATH),
-                                                              nullptr,
-                                                              G_DBUS_CALL_FLAGS_NONE,
-                                                              2000,
-                                                              nullptr,
-                                                              nullptr);
-                if (reply)
-                    g_variant_unref(reply);
+                call_void(state->conn,
+                          BLUEZ_NAME,
+                          state->registered_on,
+                          GATT_MANAGER,
+                          "UnregisterApplication",
+                          g_variant_new("(o)", APP_PATH),
+                          2000);
             }
 
             if (state->ring_id != 0)
@@ -464,14 +455,13 @@ namespace tether::bluetooth {
             GVariant* bytes = g_variant_new_fixed_array(G_VARIANT_TYPE_BYTE, value.data(), value.size(), 1);
             g_variant_builder_add(&changed, "{sv}", "Value", bytes);
             GError* error = nullptr;
-            g_dbus_connection_emit_signal(
-                state->conn,
-                nullptr,
-                RING_PATH,
-                "org.freedesktop.DBus.Properties",
-                "PropertiesChanged",
-                g_variant_new("(sa{sv}as)", "org.bluez.GattCharacteristic1", &changed, nullptr),
-                &error);
+            g_dbus_connection_emit_signal(state->conn,
+                                          nullptr,
+                                          RING_PATH,
+                                          IFACE_PROPS,
+                                          "PropertiesChanged",
+                                          g_variant_new("(sa{sv}as)", IFACE_CHARACTERISTIC, &changed, nullptr),
+                                          &error);
             if (error) {
                 debug::log(WARN, "bluetooth: doorbell notification failed: {}", error->message);
                 g_clear_error(&error);

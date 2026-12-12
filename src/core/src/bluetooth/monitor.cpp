@@ -1,4 +1,5 @@
 #include "tether/bluetooth/monitor.hpp"
+#include "dbus_util.hpp"
 #include "tether/log.hpp"
 
 #include <algorithm>
@@ -26,9 +27,6 @@ namespace tether::bluetooth {
     BluezMonitor* g_bluez = nullptr;
 
     namespace {
-        constexpr const char* BLUEZ_NAME = "org.bluez";
-        constexpr const char* OBJECT_MANAGER = "org.freedesktop.DBus.ObjectManager";
-
         // BlueZ emits PropertiesChanged continuously during discovery (RSSI churn
         // above all). Coalesce bursts into one refresh instead of re-reading the
         // whole object tree per signal.
@@ -71,8 +69,6 @@ namespace tether::bluetooth {
             impl->refresh();
             return G_SOURCE_REMOVE;
         }
-
-        constexpr const char* IFACE_ADAPTER = "org.bluez.Adapter1";
 
         void log_adapter_change(const gchar* signal_name, GVariant* parameters) {
             const bool added = g_strcmp0(signal_name, "InterfacesAdded") == 0;
@@ -130,8 +126,7 @@ namespace tether::bluetooth {
             {
                 std::lock_guard<std::mutex> lock(impl->mutex);
                 impl->disconnect_reasons[object_path] = reason;
-                if (g_strcmp0(interface_name, "org.bluez.Bearer.LE1") == 0 ||
-                    g_strcmp0(interface_name, "org.bluez.Device1") == 0)
+                if (g_strcmp0(interface_name, IFACE_BEARER_LE) == 0 || g_strcmp0(interface_name, IFACE_DEVICE) == 0)
                     ++impl->le_drops[object_path];
             }
             debug::log(INFO,
@@ -387,7 +382,7 @@ namespace tether::bluetooth {
         }
         subscriptions.push_back(g_dbus_connection_signal_subscribe(conn,
                                                                    BLUEZ_NAME,
-                                                                   "org.freedesktop.DBus.Properties",
+                                                                   IFACE_PROPS,
                                                                    "PropertiesChanged",
                                                                    nullptr,
                                                                    nullptr,
@@ -604,26 +599,16 @@ namespace tether::bluetooth {
     bool gatt_link_alive(GDBusConnection* conn, const std::string& characteristic_path) {
         if (!conn || characteristic_path.empty())
             return true;
-        GError* error = nullptr;
-        GVariant* reply = g_dbus_connection_call_sync(
-            conn,
-            BLUEZ_NAME,
-            characteristic_path.c_str(),
-            "org.bluez.GattCharacteristic1",
-            "ReadValue",
-            g_variant_new("(@a{sv})", g_variant_new_array(G_VARIANT_TYPE("{sv}"), nullptr, 0)),
-            nullptr,
-            G_DBUS_CALL_FLAGS_NONE,
-            2000,
-            nullptr,
-            &error);
-        if (reply) {
-            g_variant_unref(reply);
-            return true;
-        }
-        const bool down = error && std::string(error->message).find("Not connected") != std::string::npos;
-        g_clear_error(&error);
-        return !down;
+        std::string err;
+        return call_void(conn,
+                         BLUEZ_NAME,
+                         characteristic_path,
+                         IFACE_CHARACTERISTIC,
+                         "ReadValue",
+                         g_variant_new("(@a{sv})", g_variant_new_array(G_VARIANT_TYPE("{sv}"), nullptr, 0)),
+                         2000,
+                         &err) ||
+               err.find("Not connected") == std::string::npos;
     }
 
 } // namespace tether::bluetooth

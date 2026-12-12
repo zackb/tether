@@ -1,8 +1,8 @@
+#include "dbus_util.hpp"
 #include "tether/bluetooth/telephony.hpp"
 #include "tether/log.hpp"
 
 #include <algorithm>
-#include <cctype>
 #include <chrono>
 #include <mutex>
 
@@ -18,18 +18,10 @@ namespace tether::bluetooth {
         constexpr const char* PW_GATEWAY = "org.pipewire.Telephony.AudioGateway1";
         constexpr const char* PW_TRANSPORT = "org.pipewire.Telephony.AudioGatewayTransport1";
         constexpr const char* PW_CALL = "org.pipewire.Telephony.Call1";
-        constexpr const char* IFACE_OBJECT_MANAGER = "org.freedesktop.DBus.ObjectManager";
 
         constexpr int CALL_TIMEOUT_MS = 5000;
         // How long to leave the session bus alone after finding no service there.
         constexpr int DORMANT_SECONDS = 30;
-
-        bool iequals(const std::string& a, const std::string& b) {
-            return a.size() == b.size() &&
-                   std::equal(a.begin(), a.end(), b.begin(), [](unsigned char x, unsigned char y) {
-                       return std::tolower(x) == std::tolower(y);
-                   });
-        }
 
         // /org/pipewire/Telephony/ag0/call1 -> the owning gateway.
         std::string parent_path(const std::string& path) {
@@ -137,7 +129,7 @@ namespace tether::bluetooth {
                 GVariant* reply = g_dbus_connection_call_sync(conn,
                                                               PW_NAME,
                                                               path,
-                                                              IFACE_OBJECT_MANAGER,
+                                                              OBJECT_MANAGER,
                                                               "GetManagedObjects",
                                                               nullptr,
                                                               G_VARIANT_TYPE("(a{oa{sa{sv}}})"),

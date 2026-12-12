@@ -1,4 +1,5 @@
 #include "tether/bluetooth/map_session.hpp"
+#include "dbus_util.hpp"
 #include "tether/bluetooth/obex_transfer.hpp"
 #include "tether/log.hpp"
 
@@ -14,10 +15,8 @@ namespace tether::bluetooth {
 
     namespace {
 
-        constexpr const char* OBEX_NAME = "org.bluez.obex";
         constexpr const char* IFACE_MAP = "org.bluez.obex.MessageAccess1";
         constexpr const char* IFACE_MESSAGE = "org.bluez.obex.Message1";
-        constexpr const char* IFACE_PROPS = "org.freedesktop.DBus.Properties";
 
         // Listing a large mailbox is a real OBEX transfer; give it room.
         constexpr int MAP_CALL_TIMEOUT_MS = 60000;
@@ -41,12 +40,6 @@ namespace tether::bluetooth {
             return value && g_variant_is_of_type(value, G_VARIANT_TYPE_BOOLEAN) && g_variant_get_boolean(value);
         }
 
-        bool take_error(GError*& error, std::string& err_out) {
-            err_out = error ? error->message : "unknown error";
-            g_clear_error(&error);
-            return false;
-        }
-
     } // namespace
 
     struct MapSessionState {
@@ -68,23 +61,15 @@ namespace tether::bluetooth {
     const std::string& MapSession::path() const { return state_->path; }
 
     bool MapSession::set_folder(const std::string& folder, std::string& err) {
-        GError* error = nullptr;
         // MessageAccess1.SetFolder, deliberately not PBAP's Select.
-        GVariant* reply = g_dbus_connection_call_sync(state_->bus,
-                                                      OBEX_NAME,
-                                                      state_->path.c_str(),
-                                                      IFACE_MAP,
-                                                      "SetFolder",
-                                                      g_variant_new("(s)", folder.c_str()),
-                                                      nullptr,
-                                                      G_DBUS_CALL_FLAGS_NONE,
-                                                      MAP_CALL_TIMEOUT_MS,
-                                                      nullptr,
-                                                      &error);
-        if (!reply)
-            return take_error(error, err);
-        g_variant_unref(reply);
-        return true;
+        return call_void(state_->bus,
+                         OBEX_NAME,
+                         state_->path,
+                         IFACE_MAP,
+                         "SetFolder",
+                         g_variant_new("(s)", folder.c_str()),
+                         MAP_CALL_TIMEOUT_MS,
+                         &err);
     }
 
     std::vector<MapListing> MapSession::list_messages(const std::string& folder, int max, std::string& err) {
@@ -244,23 +229,14 @@ namespace tether::bluetooth {
     }
 
     bool MapSession::set_read(const std::string& message_path, bool read, std::string& err) {
-        GError* error = nullptr;
-        GVariant* reply =
-            g_dbus_connection_call_sync(state_->bus,
-                                        OBEX_NAME,
-                                        message_path.c_str(),
-                                        IFACE_PROPS,
-                                        "Set",
-                                        g_variant_new("(ssv)", IFACE_MESSAGE, "Read", g_variant_new_boolean(read)),
-                                        nullptr,
-                                        G_DBUS_CALL_FLAGS_NONE,
-                                        MAP_CALL_TIMEOUT_MS,
-                                        nullptr,
-                                        &error);
-        if (!reply)
-            return take_error(error, err);
-        g_variant_unref(reply);
-        return true;
+        return call_void(state_->bus,
+                         OBEX_NAME,
+                         message_path,
+                         IFACE_PROPS,
+                         "Set",
+                         g_variant_new("(ssv)", IFACE_MESSAGE, "Read", g_variant_new_boolean(read)),
+                         MAP_CALL_TIMEOUT_MS,
+                         &err);
     }
 
     bool MapSession::push_message(const std::string& folder, const std::string& bmessage, std::string& err) {

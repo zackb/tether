@@ -1884,9 +1884,7 @@ int main(int argc, char* argv[]) {
         }
         debug::log(INFO, "Forgot device: {}", arg_val);
     } else if (action == "pair") {
-        char hostname[256] = {};
-        gethostname(hostname, sizeof(hostname) - 1);
-        std::string resp = client.pair(hostname, err);
+        std::string resp = client.pair(tether::local_hostname(), err);
         if (!err.empty()) {
             debug::log(ERR, "{}", err);
             return 1;
