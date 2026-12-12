@@ -222,24 +222,7 @@ int main(int argc, char** argv) {
                     });
             }
 
-            nlohmann::json payload;
-            payload["command"] = "discovery_result";
-            payload["devices"] = nlohmann::json::array();
-            for (const auto& dev : devices) {
-                nlohmann::json d;
-                d["name"] = dev.name;
-                d["fingerprint"] = dev.fingerprint;
-                d["addresses"] = nlohmann::json::array();
-                for (const auto& addr : dev.addresses) {
-                    nlohmann::json a;
-                    a["address"] = addr.address;
-                    a["port"] = addr.port;
-                    d["addresses"].push_back(a);
-                }
-                payload["devices"].push_back(d);
-            }
-            tether::set_discovered_devices(payload["devices"]);
-            tether::broadcast_local_event(payload.dump());
+            tether::publish_discovered_devices(devices);
         });
 
         tcp_srv.set_peers_changed_callback([&discovery] { discovery.refresh(); });
