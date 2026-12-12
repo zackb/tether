@@ -42,10 +42,19 @@ add_executable(tether_test
     test_service.cpp
     test_gtk_autostart.cpp
     test_verbs.cpp
+    test_cli_options.cpp
     ../src/gtk/autostart.cpp
     ../src/ui_common/message_format.cpp
     ../src/ui_common/ui_text.cpp
     ../src/tui/util.cpp
+    ../src/cli/bt_commands.cpp
+    ../src/cli/daemon_io.cpp
+    ../src/cli/install_commands.cpp
+    ../src/cli/native_host.cpp
+    ../src/cli/network_commands.cpp
+    ../src/cli/options.cpp
+    ../src/cli/output.cpp
+    ../src/cli/share_commands.cpp
     ../src/cli/verbs.cpp
 )
 

@@ -1,4 +1,11 @@
+src/cli/bt_commands.cpp
+src/cli/daemon_io.cpp
+src/cli/install_commands.cpp
 src/cli/main.cpp
+src/cli/network_commands.cpp
+src/cli/options.cpp
+src/cli/output.cpp
+src/cli/share_commands.cpp
 src/core/src/bluetooth/airpods.cpp
 src/core/src/bluetooth/bearer_supervisor.cpp
 src/core/src/bluetooth/connection.cpp

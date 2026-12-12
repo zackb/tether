@@ -619,10 +619,6 @@ msgid "Pause on removal set to %s.\n"
 msgstr ""
 
 #: src/cli/main.cpp
-msgid "Use on or off.\n"
-msgstr ""
-
-#: src/cli/main.cpp
 msgid "Tether is managing the AirPods."
 msgstr ""
 
@@ -1173,10 +1169,6 @@ msgid "Phone audio follows the iPhone and the audio server."
 msgstr ""
 
 #: src/cli/main.cpp
-msgid "Expected on or off, e.g. --bt-calls-enable on\n"
-msgstr ""
-
-#: src/cli/main.cpp
 msgid "Call control enabled."
 msgstr ""
 
@@ -1199,16 +1191,10 @@ msgid "A Bluetooth address is required, e.g. --bt-pair AA:BB:CC:DD:EE:FF\n"
 msgstr ""
 
 #: src/cli/main.cpp
-msgid "Expected on or off, e.g. --bt-enable off\n"
-msgstr ""
-
-#: src/cli/main.cpp
-#, c-format
 msgid "Bluetooth enabled.\n"
 msgstr ""
 
 #: src/cli/main.cpp
-#, c-format
 msgid ""
 "Bluetooth disabled. Tether will not reconnect the iPhone. A link that is\n"
 "already up stays up until you disconnect it or the phone goes out of range.\n"
