@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether 0.3.9\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-12 16:04-0800\n"
+"POT-Creation-Date: 2026-12-13 10:17-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1299,6 +1299,12 @@ msgid ""
 "turn Bluetooth off and back on on the iPhone, which clears this even when "
 "Share System Notifications is already on. Messages and contacts are "
 "unaffected."
+msgstr ""
+
+#: src/core/src/bluetooth/bearer_supervisor.cpp
+msgid ""
+"The LE link for notifications keeps dropping. The pairing may be out of "
+"date: remove it on both the iPhone and this computer, then pair again."
 msgstr ""
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp

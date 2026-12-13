@@ -557,6 +557,7 @@ namespace tether::bluetooth {
             {"classic_connected", bearer.classic_connected},
             {"le_available", bearer.le_available},
             {"le_connected", bearer.le_connected},
+            {"le_drops", bearer.le_drops},
             {"map_open", profiles.map_open},
             {"pbap_open", profiles.pbap_open},
             {"map_error", to_string(profiles.map_error)},

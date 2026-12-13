@@ -46,6 +46,10 @@ namespace tether::bluetooth {
         // Only its change matters. Each one ends any GATT session on the link.
         uint64_t le_drop_count(const std::string& device_path) const;
 
+        // Disconnected signals from the LE bearer alone. BlueZ emits one only for
+        // an LE link that was up, so each is proof the phone answered.
+        uint64_t le_link_drop_count(const std::string& device_path) const;
+
         // Which controller to use: "hciN" or an address, empty for the first powered one.
         void set_preferred_adapter(std::string id);
         std::string preferred_adapter_id() const;

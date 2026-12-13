@@ -26,6 +26,7 @@ namespace tether::bluetooth {
         bool classic_connected() const override;
         bool le_bearer_available() const override;
         bool le_connected() const override;
+        uint64_t le_link_drops() const override;
         std::string preferred_bearer() const override;
         void set_preferred_bearer(const std::string& bearer) override;
         ConnectResult connect_classic(std::string& err) override;

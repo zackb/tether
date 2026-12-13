@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-12 16:04-0800\n"
+"POT-Creation-Date: 2026-12-13 10:04-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Czech\n"
@@ -1430,6 +1430,14 @@ msgstr ""
 "iPhone neodpovídá na LE. Jeho Bluetooth se zaseklo na jeho straně: vypněte a "
 "znovu zapněte Bluetooth na iPhonu, což to vyřeší i tehdy, když je „Sdílet "
 "systémová oznámení“ už zapnuté. Zpráv a kontaktů se to netýká."
+
+#: src/core/src/bluetooth/bearer_supervisor.cpp
+msgid ""
+"The LE link for notifications keeps dropping. The pairing may be out of "
+"date: remove it on both the iPhone and this computer, then pair again."
+msgstr ""
+"Připojení LE pro oznámení stále vypadává. Párování může být zastaralé: "
+"odstraňte ho na iPhonu i v tomto počítači a spárujte je znovu."
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""

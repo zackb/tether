@@ -1001,7 +1001,8 @@ checks the daemon does not make.
 | The status says this computer is not putting the notification request on air | The adapter reports LE advertising support and BlueZ is holding no advertising instance for it, so the iPhone is never asked for the service | Nothing on the iPhone, and re-pairing will not help. Check `controller` in `tether --bt-diagnostics` and try another with `tether --bt-adapter <hciN>` -- see 2026-09-04 below |
 | Everything connects but `ancs_ready` stays false | Compatibility mode, or iOS has not authorized notification content yet | Check `Mode:` in `tether --bt-status`. In full mode the daemon retries, the first request returns `NotPermitted` until the prompt on the phone is approved |
 | A group conversation cannot be replied to | Working as designed until the route is unambiguous | The thread's `reply_reason` says which condition failed |
-| `org.bluez.Reason.Timeout` on `Bearer.LE1` every few seconds, in a loop, phone close by; `tether --bt-status` shows nothing wrong | The Wi-Fi/Bluetooth card has no antenna. Combo cards (Intel AX200/AX210, MediaTek MT7921/MT7925) use the same antenna connectors for Bluetooth as for Wi-Fi, and desktop boards often ship without the antenna attached | Screw the antenna onto the card's connectors on the I/O panel (Wi-Fi may stay off). A link that dropped every 5-20 s then held for hours |
+| The status says the LE link keeps dropping; `Reason.Timeout` on `Bearer.LE1` while messages work | Possibly a stale LE bond: the pairing was removed on one side only, so the LE keys differ. `btmon` shows `Encryption Change` with status `0x08` before each disconnect | Forget This Device on the iPhone **and** `tether --bt-unpair <addr>` here, then pair again. If it still drops, see the antenna row below and 2026-12-13 |
+| `org.bluez.Reason.Timeout` on `Bearer.LE1` every few seconds, in a loop, phone close by; `tether --bt-status` shows nothing wrong | The Wi-Fi/Bluetooth card has no antenna. Combo cards (Intel AX200/AX210/AX211, MediaTek MT7921/MT7925) use the same antenna connectors for Bluetooth as for Wi-Fi, and desktop boards often ship without the antenna attached | Screw the antenna onto the card's connectors on the I/O panel (Wi-Fi may stay off). A link that dropped every 5-20 s then held for hours |
 | Every LE connect the computer makes ends with HCI reason `0x3e` (Connection Failed to be Established), `Bearer.LE1` shows `Reason.Unknown` about once a second | The kernel keeps connection parameters per device and copies the adapter defaults when the device is added; changing `[LE]` in `main.conf` later, or restarting `bluetoothd`, does not change them. Values an iPhone ignores (an interval under 15 ms, for example) make it never answer the connect request. `btmon` shows them in `LE Extended Create Connection` | Set `[LE]` to Apple-compatible values (`MinConnectionInterval=24`, `MaxConnectionInterval=40`, `ConnectionLatency=0`, `ConnectionSupervisionTimeout=500`), then drop the phone's entry without unpairing: `sudo btmgmt --index 0 del-device -t 1 <addr>` and restart `bluetoothd`. Read the live defaults in `/sys/kernel/debug/bluetooth/hci0/` (`conn_min_interval`, `conn_max_interval`, `conn_latency`, `supervision_timeout`) |
 | The iPhone never offers the "Show Notifications" toggle, and messages and contacts work | Fixed. A BR/EDR-only bond used to latch notification mirroring off in the config, which takes the ANCS solicitation off air -- so the phone is never asked for the service | Nothing. On an older build, `tether --bt-ancs on` then `tether --bt-solicit`; `tether --bt-status` now shows mirroring under `Notifications:` -- see 2026-09-01 |
 | Pairing bonds but the LE half never derives, on a machine with a USB dongle plugged in | Tether used the first powered controller, which is the dongle, not the built-in one | `tether --bt-status` marks the controller in use; `tether --bt-adapter <hciN>` picks another -- see 2026-09-01. A dongle that pairs with a P-192 link key can never derive it -- see 2026-10-17 |
@@ -4144,3 +4145,35 @@ had 162 of 162 entries fetched in about 23 seconds, with no control point failur
 that arrives while the backlog is draining waits behind at most half a queue, about 4 seconds here.
 The registry still retains 200 entries, so a longer replay does not keep all of them.
 
+
+### 2026-12-13 - An LE link that kept dropping was reported as a silent phone (#408)
+
+| | |
+|---|---|
+| Controller | Intel AX211 (`usb:v8087p0033`), desktop |
+| BlueZ | 5.88 (Fedora 45, kernel 7.3.8) |
+| Phone | iOS 27.3 |
+| Tether | 0.3.9 |
+
+MAP and PBAP worked, the bond was dual with a `Type=8` link key, and the solicitation was on air. LE
+read down throughout and the status said the iPhone was not answering. The log disagreed:
+
+```
+Bearer.LE1 disconnected: org.bluez.Reason.Timeout (Connection timeout)
+Bearer.LE1 disconnected: org.bluez.Reason.Unknown (Unspecified)
+```
+
+BlueZ 5.88 emits that signal only for a bearer that was connected (`device_remove_connection()`), so
+each line is an LE link that formed and died. The supervisor samples every 5 seconds and never saw
+them. It now counts the signals (`le_drops`) and says the link keeps dropping.
+
+`Timeout` is HCI `0x08`, a supervision timeout. `Unknown` is every code the kernel does not map,
+`0x3e` (failed to establish) and `0x3d` (MIC failure) included. Only `btmon` shows which.
+
+Not settled: the cause. The closest match is a stale LE bond. BlueFerry captured one with the same
+symptom (their `docs/en/user/stale-le-bond.md`): the pairing had been removed on one side only,
+`LE Start Encryption` failed with `0x08`, and re-pairing after removing it on both sides cured it.
+That is one case, so the status says "may". A missing antenna and a firmware fault are still open.
+
+The AX211 is not bad as such: BlueFerry #167 and #346 report ANCS working on it. Tether #404 has the
+same controller id and no LE either, but its log has not been seen.

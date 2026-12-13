@@ -49,6 +49,7 @@ namespace tether::bluetooth {
         Capability cap;
         std::map<std::string, std::string> disconnect_reasons;
         std::map<std::string, uint64_t> le_drops;
+        std::map<std::string, uint64_t> le_link_drops;
         std::string preferred_adapter_id;
         std::string secure_adapter;
         std::optional<bool> secure_connections;
@@ -128,6 +129,8 @@ namespace tether::bluetooth {
                 impl->disconnect_reasons[object_path] = reason;
                 if (g_strcmp0(interface_name, IFACE_BEARER_LE) == 0 || g_strcmp0(interface_name, IFACE_DEVICE) == 0)
                     ++impl->le_drops[object_path];
+                if (g_strcmp0(interface_name, IFACE_BEARER_LE) == 0)
+                    ++impl->le_link_drops[object_path];
             }
             debug::log(INFO,
                        "bluetooth: {} disconnected from {}: {} ({})",
@@ -569,6 +572,12 @@ namespace tether::bluetooth {
         std::lock_guard<std::mutex> lock(impl_->mutex);
         auto it = impl_->le_drops.find(device_path);
         return it == impl_->le_drops.end() ? 0 : it->second;
+    }
+
+    uint64_t BluezMonitor::le_link_drop_count(const std::string& device_path) const {
+        std::lock_guard<std::mutex> lock(impl_->mutex);
+        auto it = impl_->le_link_drops.find(device_path);
+        return it == impl_->le_link_drops.end() ? 0 : it->second;
     }
 
     void BluezMonitor::clear_disconnect_reason(const std::string& address) {
