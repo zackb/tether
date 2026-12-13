@@ -93,6 +93,10 @@ namespace tether::bluetooth {
                "and back on on the iPhone, which clears this even when Share System Notifications is already on. "
                "Messages and contacts are unaffected.");
 
+        constexpr const char* LE_LINK_DROPPING_ADVICE =
+            N_("The LE link for notifications keeps dropping. The pairing may be out of date: remove it on both the "
+               "iPhone and this computer, then pair again.");
+
     } // namespace
 
     BearerSupervisor::BearerSupervisor(BearerOps& ops, bool ancs_enabled) : ops_(ops), ancs_enabled_(ancs_enabled) {}
@@ -114,6 +118,17 @@ namespace tether::bluetooth {
         status_.le_dialling = ops_.le_connect_outstanding();
     }
 
+    void BearerSupervisor::track_le_drops(int64_t now) {
+        const uint64_t total = ops_.le_link_drops();
+        // A lower count is a new device path; start over from it.
+        if (le_drops_seen_ && total > *le_drops_seen_)
+            le_drop_times_.insert(le_drop_times_.end(), total - *le_drops_seen_, now);
+        le_drops_seen_ = total;
+        while (!le_drop_times_.empty() && now - le_drop_times_.front() >= LE_SILENT_SECONDS)
+            le_drop_times_.pop_front();
+        status_.le_drops = static_cast<int>(le_drop_times_.size());
+    }
+
     bool BearerSupervisor::tick(int64_t now, bool obex_up) {
         BearerStatus previous = status_;
 
@@ -129,6 +144,7 @@ namespace tether::bluetooth {
             return !(status_ == previous);
         }
 
+        track_le_drops(now);
         status_.classic_connected = ops_.classic_connected();
         status_.le_available = ops_.le_bearer_available();
         status_.le_connected = status_.le_available && ops_.le_connected();
@@ -268,8 +284,11 @@ namespace tether::bluetooth {
 
             const bool le_silent = le_down_since_ >= 0 && now - le_down_since_ >= LE_SILENT_SECONDS;
 
+            const bool le_dropping = status_.le_drops >= LE_DROPS_BEFORE_ADVICE || (le_silent && status_.le_drops > 0);
+
             status_.reason = le_silent && !solicited_since_le_down_ ? _(LE_NEVER_SOLICITED_ADVICE)
                              : le_silent && pinned                  ? _(LE_BOND_PINNED_ADVICE)
+                             : le_dropping                          ? _(LE_LINK_DROPPING_ADVICE)
                              : le_silent ? _(LE_PHONE_SILENT_ADVICE)
                                          : _("Connected. Waiting for the iPhone to open the LE link that carries "
                                              "notifications. If it does not, open Settings > Bluetooth > (i) on the "

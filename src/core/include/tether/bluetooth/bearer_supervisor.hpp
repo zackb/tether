@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdint>
+#include <deque>
+#include <optional>
 #include <string>
 
 namespace tether::bluetooth {
@@ -26,6 +28,10 @@ namespace tether::bluetooth {
     // A phone that is answering does so in about a second, so silence this far
     // past that is the iPhone having gone quiet, not a slow connect.
     inline constexpr int LE_SILENT_SECONDS = 180;
+
+    // LE links lost within LE_SILENT_SECONDS before the status says the link
+    // keeps dropping rather than that it has yet to open.
+    inline constexpr int LE_DROPS_BEFORE_ADVICE = 3;
 
     // How long an ANCS session is held across an LE outage before the path is
     // dropped. The bearer flaps faster than a GATT subscription can be rebuilt,
@@ -66,6 +72,8 @@ namespace tether::bluetooth {
         virtual bool classic_connected() const = 0;
         virtual bool le_bearer_available() const = 0;
         virtual bool le_connected() const = 0;
+        // Running count of LE links that came up and were lost.
+        virtual uint64_t le_link_drops() const = 0;
         // Device1.PreferredBearer, or empty when BlueZ does not expose it.
         virtual std::string preferred_bearer() const = 0;
         // Writes Device1.PreferredBearer. Never while a connect is in flight:
@@ -95,6 +103,8 @@ namespace tether::bluetooth {
         bool le_available = false;
         bool le_dialling = false;
         int classic_backoff = 0;
+        // LE links lost in the last LE_SILENT_SECONDS.
+        int le_drops = 0;
         std::string reason;
 
         bool operator==(const BearerStatus&) const = default;
@@ -161,6 +171,9 @@ namespace tether::bluetooth {
         const BearerStatus& status() const { return status_; }
 
     private:
+        // Counts links too short for a tick to observe as connected.
+        void track_le_drops(int64_t now);
+
         BearerOps& ops_;
         bool ancs_enabled_ = true;
         bool calls_enabled_ = false;
@@ -172,6 +185,8 @@ namespace tether::bluetooth {
         int64_t telephony_absent_since_ = -1;
         int64_t classic_connected_since_ = -1;
         int64_t le_down_since_ = -1;
+        std::optional<uint64_t> le_drops_seen_;
+        std::deque<int64_t> le_drop_times_;
         // Whether the solicitation has been observed on air since LE went down.
         bool solicited_since_le_down_ = false;
         // Whether the bearer preference has been handed back to LE this Classic session.

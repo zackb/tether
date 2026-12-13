@@ -32,6 +32,11 @@ namespace tether::bluetooth {
         return device && link_up(*device);
     }
 
+    uint64_t BluezBearerOps::le_link_drops() const {
+        auto device = lookup();
+        return device ? monitor_.le_link_drop_count(device->path) : 0;
+    }
+
     std::string BluezBearerOps::preferred_bearer() const {
         auto device = lookup();
         return device ? device->preferred_bearer : std::string();

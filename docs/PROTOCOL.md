@@ -496,6 +496,7 @@ Broadcast when the published state actually changes, not on a timer.
   "classic_connected": true,
   "le_available": true,
   "le_connected": false,
+  "le_drops": 0,
   "map_open": true,
   "pbap_open": true,
   "map_error": "none",
@@ -508,6 +509,9 @@ Broadcast when the published state actually changes, not on a timer.
   "profile_reason": "Messages and contacts are connected."
 }
 ```
+
+`le_drops` counts LE links that came up and were lost in the last three minutes. Above zero with
+`le_connected` false, the phone is answering and the link is failing.
 
 The two `*_reason` strings are written for display (permission is off or a transport that is busy). 
 `map_error` and `pbap_error` name the classification: `forbidden` means the toggle on the phone is off,

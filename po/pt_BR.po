@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-12 16:04-0800\n"
+"POT-Creation-Date: 2026-12-13 10:04-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -1442,6 +1442,14 @@ msgstr ""
 "lado: desative e reative o Bluetooth no iPhone, o que resolve isso mesmo "
 "quando \"Compartilhar Notificações do Sistema\" já está ativado. Mensagens e "
 "contatos não são afetados."
+
+#: src/core/src/bluetooth/bearer_supervisor.cpp
+msgid ""
+"The LE link for notifications keeps dropping. The pairing may be out of "
+"date: remove it on both the iPhone and this computer, then pair again."
+msgstr ""
+"O link LE das notificações cai repetidamente. O pareamento pode estar "
+"desatualizado: remova-o no iPhone e neste computador e pareie novamente."
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""

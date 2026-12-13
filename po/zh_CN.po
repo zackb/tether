@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-12 16:04-0800\n"
+"POT-Creation-Date: 2026-12-13 10:04-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Simplified Chinese\n"
@@ -1374,6 +1374,14 @@ msgid ""
 msgstr ""
 "iPhone 在 LE 上没有响应。它的蓝牙在自己一侧卡住了：在 iPhone 上关闭蓝牙再重新"
 "打开，即使“共享系统通知”已经开启，这样做也能解决。信息和通讯录不受影响。"
+
+#: src/core/src/bluetooth/bearer_supervisor.cpp
+msgid ""
+"The LE link for notifications keeps dropping. The pairing may be out of "
+"date: remove it on both the iPhone and this computer, then pair again."
+msgstr ""
+"用于通知的 LE 链路不断断开。配对信息可能已过期：请在 iPhone 和这台电脑上都将"
+"其删除，然后重新配对。"
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""

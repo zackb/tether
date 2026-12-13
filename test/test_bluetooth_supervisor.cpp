@@ -29,6 +29,8 @@ namespace {
         bool classic_connected() const override { return classic; }
         bool le_bearer_available() const override { return le_available; }
         bool le_connected() const override { return le; }
+        uint64_t link_drops = 0;
+        uint64_t le_link_drops() const override { return link_drops; }
 
         // BlueZ's default is "last-seen"; only the pin the Classic fallback
         // writes matters here.
@@ -453,6 +455,90 @@ TEST(BearerSupervisor, OneMomentOffAirDoesNotBlameTheAdapter) {
     ops.on_air = false;
     sup.tick(now + LE_SILENT_SECONDS);
     EXPECT_NE(sup.status().reason.find("not answering on LE"), std::string::npos);
+}
+
+// A link that comes up and dies between two ticks is never seen connected, yet
+// it proves the phone answers, so the phone must not be blamed for silence.
+TEST(BearerSupervisor, ShortLinksDuringSilenceAreReportedAsDropping) {
+    FakeBearer ops;
+    ops.le_succeeds = false;
+    BearerSupervisor sup(ops, true);
+
+    sup.tick(0);
+    sup.tick(1);
+    ops.link_drops = 1;
+    sup.tick(100);
+    EXPECT_EQ(sup.status().le_drops, 1);
+    EXPECT_NE(sup.status().reason.find("Waiting for the iPhone to open the LE link"), std::string::npos);
+
+    sup.tick(1 + LE_SILENT_SECONDS);
+    EXPECT_NE(sup.status().reason.find("keeps dropping"), std::string::npos);
+
+    // Once the drop ages out, silence is silence again.
+    sup.tick(100 + LE_SILENT_SECONDS);
+    EXPECT_EQ(sup.status().le_drops, 0);
+    EXPECT_NE(sup.status().reason.find("not answering on LE"), std::string::npos);
+}
+
+// Links long enough to be seen restart the silence clock every time.
+TEST(BearerSupervisor, AFlappingLinkIsReportedWithoutALongSilence) {
+    FakeBearer ops;
+    ops.le_succeeds = false;
+    BearerSupervisor sup(ops, true);
+
+    int64_t now = 0;
+    sup.tick(now);
+    for (int i = 0; i < LE_DROPS_BEFORE_ADVICE; ++i) {
+        EXPECT_EQ(sup.status().reason.find("keeps dropping"), std::string::npos);
+        ops.le = true;
+        sup.tick(now += BEARER_POLL_SECONDS);
+        ops.le = false;
+        ++ops.link_drops;
+        sup.tick(now += BEARER_POLL_SECONDS);
+    }
+    EXPECT_NE(sup.status().reason.find("keeps dropping"), std::string::npos);
+}
+
+TEST(BearerSupervisor, DropsFromBeforeSupervisionAreNotCounted) {
+    FakeBearer ops;
+    ops.le_succeeds = false;
+    ops.link_drops = 7;
+    BearerSupervisor sup(ops, true);
+
+    sup.tick(0);
+    sup.tick(5);
+    EXPECT_EQ(sup.status().le_drops, 0);
+
+    // Nor are they when the device object goes away and returns.
+    ops.present = false;
+    ops.link_drops = 0;
+    sup.tick(6);
+    ops.present = true;
+    ops.link_drops = 7;
+    sup.tick(7);
+    EXPECT_EQ(sup.status().le_drops, 0);
+
+    // The count restarts when the device path changes.
+    ops.link_drops = 0;
+    sup.tick(10);
+    EXPECT_EQ(sup.status().le_drops, 0);
+    ops.link_drops = 1;
+    sup.tick(15);
+    EXPECT_EQ(sup.status().le_drops, 1);
+}
+
+TEST(BearerSupervisor, NeverSolicitedOutranksADroppingLink) {
+    FakeBearer ops;
+    ops.le_succeeds = false;
+    ops.on_air = false;
+    BearerSupervisor sup(ops, true);
+
+    sup.tick(0);
+    sup.tick(1);
+    ops.link_drops = 1;
+    sup.tick(100);
+    sup.tick(1 + LE_SILENT_SECONDS);
+    EXPECT_NE(sup.status().reason.find("not putting the notification request on air"), std::string::npos);
 }
 
 TEST(BearerSupervisor, RecoversAfterDisconnect) {
