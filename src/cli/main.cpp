@@ -1,6 +1,7 @@
 #include "options.hpp"
 #include "verbs.hpp"
 
+#include <csignal>
 #include <iostream>
 #include <string>
 #include <string_view>
@@ -23,14 +24,7 @@ static bool connect(tether::Client& client, const Args& args) {
     if (client.connect(args.host, args.port))
         return true;
 
-    // status and pending are what someone runs to find out whether the daemon is up
-    const bool asks_if_up = args.action->run == print_status || args.action->run == print_pending;
-    if (!asks_if_up)
-        debug::log(
-            ERR,
-            _("Explicit framework connection locally rejected! Did you target explicitly invalid TLS or is daemon "
-              "broken?\n"));
-    else if (args.host.empty())
+    if (args.host.empty())
         debug::log(ERR,
                    _("The daemon is not running, and could not be started. Check the log in "
                      "$XDG_STATE_HOME/tether, or start it with 'systemctl --user start "
@@ -41,6 +35,8 @@ static bool connect(tether::Client& client, const Args& args) {
 }
 
 int main(int argc, char* argv[]) {
+    // A daemon or browser that goes away fails the write instead of killing us.
+    std::signal(SIGPIPE, SIG_IGN);
     tether::init_locale();
 
     // Subcommands are rewritten into flags, so there is one parser.

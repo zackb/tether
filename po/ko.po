@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-12 15:52-0800\n"
+"POT-Creation-Date: 2026-12-12 16:04-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Korean\n"
@@ -101,6 +101,7 @@ msgid "AirPods handoff is off."
 msgstr "AirPods 전환이 꺼져 있습니다."
 
 #: src/cli/bt_commands.cpp src/cli/daemon_io.cpp src/cli/network_commands.cpp
+#: src/cli/share_commands.cpp
 msgid "Could not reach the daemon.\n"
 msgstr "데몬에 연결하지 못했습니다.\n"
 
@@ -770,14 +771,6 @@ msgid ""
 msgstr ""
 "\n"
 "'systemctl --user daemon-reload'을 실행하여 잊게 하세요.\n"
-
-#: src/cli/main.cpp
-msgid ""
-"Explicit framework connection locally rejected! Did you target explicitly "
-"invalid TLS or is daemon broken?\n"
-msgstr ""
-"명시적 프레임워크 연결이 로컬에서 거부되었습니다! 명백히 잘못된 TLS를 지정했"
-"거나 데몬이 손상되었습니까?\n"
 
 #: src/cli/main.cpp
 msgid ""
@@ -2008,6 +2001,12 @@ msgstr ""
 "알림 보기'를 껐다가 다시 켜십시오. 켜져 있는 것처럼 보여도 다시 허용해야 할 "
 "수 있습니다."
 
+#: src/core/src/client.cpp src/core/src/outbox_delivery.cpp
+#: src/gtk/devices_view.cpp src/gtk/messages_view.cpp src/tui/devices.cpp
+#: src/tui/messages.cpp
+msgid "Could not reach the Tether daemon."
+msgstr "Tether 데몬에 연결하지 못했습니다."
+
 #: src/core/src/outbox_delivery.cpp
 #, c++-format
 msgid "Sent {}"
@@ -2036,11 +2035,6 @@ msgstr "휴대폰"
 #, c++-format
 msgid "Queued {0}: it will arrive when {1} wakes."
 msgstr "{0} 대기 중: {1}이(가) 깨어나면 도착합니다."
-
-#: src/core/src/outbox_delivery.cpp src/gtk/devices_view.cpp
-#: src/gtk/messages_view.cpp src/tui/devices.cpp src/tui/messages.cpp
-msgid "Could not reach the Tether daemon."
-msgstr "Tether 데몬에 연결하지 못했습니다."
 
 #. TRANSLATORS: {0} is the device name, {1} is a shortened key fingerprint.
 #: src/core/src/tcp_server.cpp
@@ -3615,6 +3609,13 @@ msgstr "iPhone;iOS;SMS;메시지;클립보드;파일;알림;통화;AirPods;"
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Tether로 보내기"
+
+#~ msgid ""
+#~ "Explicit framework connection locally rejected! Did you target explicitly "
+#~ "invalid TLS or is daemon broken?\n"
+#~ msgstr ""
+#~ "명시적 프레임워크 연결이 로컬에서 거부되었습니다! 명백히 잘못된 TLS를 지정"
+#~ "했거나 데몬이 손상되었습니까?\n"
 
 #~ msgid "Use on or off.\n"
 #~ msgstr "on 또는 off를 사용하세요.\n"

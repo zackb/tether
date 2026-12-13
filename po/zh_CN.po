@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-12 15:52-0800\n"
+"POT-Creation-Date: 2026-12-12 16:04-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Simplified Chinese\n"
@@ -98,6 +98,7 @@ msgid "AirPods handoff is off."
 msgstr "AirPods 交接已关闭。"
 
 #: src/cli/bt_commands.cpp src/cli/daemon_io.cpp src/cli/network_commands.cpp
+#: src/cli/share_commands.cpp
 msgid "Could not reach the daemon.\n"
 msgstr "无法连接到守护进程。\n"
 
@@ -757,13 +758,6 @@ msgid ""
 msgstr ""
 "\n"
 "运行 'systemctl --user daemon-reload' 使其被忘记。\n"
-
-#: src/cli/main.cpp
-msgid ""
-"Explicit framework connection locally rejected! Did you target explicitly "
-"invalid TLS or is daemon broken?\n"
-msgstr ""
-"显式框架连接在本地被拒绝！是指定了明显无效的 TLS，还是守护进程已损坏？\n"
 
 #: src/cli/main.cpp
 msgid ""
@@ -1948,6 +1942,12 @@ msgstr ""
 "状态，请在 设置 > 蓝牙 > (i) 中关闭再打开“显示信息通知”——即使看起来已启用，有"
 "时也需要重新授权。"
 
+#: src/core/src/client.cpp src/core/src/outbox_delivery.cpp
+#: src/gtk/devices_view.cpp src/gtk/messages_view.cpp src/tui/devices.cpp
+#: src/tui/messages.cpp
+msgid "Could not reach the Tether daemon."
+msgstr "无法连接到 Tether 守护进程。"
+
 #: src/core/src/outbox_delivery.cpp
 #, c++-format
 msgid "Sent {}"
@@ -1976,11 +1976,6 @@ msgstr "手机"
 #, c++-format
 msgid "Queued {0}: it will arrive when {1} wakes."
 msgstr "{0} 已排队：{1} 唤醒后即可送达。"
-
-#: src/core/src/outbox_delivery.cpp src/gtk/devices_view.cpp
-#: src/gtk/messages_view.cpp src/tui/devices.cpp src/tui/messages.cpp
-msgid "Could not reach the Tether daemon."
-msgstr "无法连接到 Tether 守护进程。"
 
 #. TRANSLATORS: {0} is the device name, {1} is a shortened key fingerprint.
 #: src/core/src/tcp_server.cpp
@@ -3527,6 +3522,12 @@ msgstr "iPhone;iOS;SMS;信息;剪贴板;文件;通知;通话;AirPods;"
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "使用 Tether 发送"
+
+#~ msgid ""
+#~ "Explicit framework connection locally rejected! Did you target explicitly "
+#~ "invalid TLS or is daemon broken?\n"
+#~ msgstr ""
+#~ "显式框架连接在本地被拒绝！是指定了明显无效的 TLS，还是守护进程已损坏？\n"
 
 #~ msgid "Use on or off.\n"
 #~ msgstr "请使用 on 或 off。\n"

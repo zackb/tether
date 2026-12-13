@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-12 15:52-0800\n"
+"POT-Creation-Date: 2026-12-12 16:04-0800\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Spanish\n"
@@ -106,6 +106,7 @@ msgid "AirPods handoff is off."
 msgstr "El traspaso de los AirPods está desactivado."
 
 #: src/cli/bt_commands.cpp src/cli/daemon_io.cpp src/cli/network_commands.cpp
+#: src/cli/share_commands.cpp
 msgid "Could not reach the daemon.\n"
 msgstr "No se pudo contactar con el daemon.\n"
 
@@ -791,14 +792,6 @@ msgid ""
 msgstr ""
 "\n"
 "Ejecute 'systemctl --user daemon-reload' para que se olvide de él.\n"
-
-#: src/cli/main.cpp
-msgid ""
-"Explicit framework connection locally rejected! Did you target explicitly "
-"invalid TLS or is daemon broken?\n"
-msgstr ""
-"¡Conexión rechazada localmente! ¿Ha indicado un TLS no válido o el daemon "
-"está averiado?\n"
 
 #: src/cli/main.cpp
 msgid ""
@@ -2066,6 +2059,12 @@ msgstr ""
 "> Bluetooth > (i): a veces hay que concederlo de nuevo aunque ya parezca "
 "activado."
 
+#: src/core/src/client.cpp src/core/src/outbox_delivery.cpp
+#: src/gtk/devices_view.cpp src/gtk/messages_view.cpp src/tui/devices.cpp
+#: src/tui/messages.cpp
+msgid "Could not reach the Tether daemon."
+msgstr "No se pudo contactar con el daemon de Tether."
+
 #: src/core/src/outbox_delivery.cpp
 #, c++-format
 msgid "Sent {}"
@@ -2094,11 +2093,6 @@ msgstr "el teléfono"
 #, c++-format
 msgid "Queued {0}: it will arrive when {1} wakes."
 msgstr "{0} en cola: llegará cuando {1} se active."
-
-#: src/core/src/outbox_delivery.cpp src/gtk/devices_view.cpp
-#: src/gtk/messages_view.cpp src/tui/devices.cpp src/tui/messages.cpp
-msgid "Could not reach the Tether daemon."
-msgstr "No se pudo contactar con el daemon de Tether."
 
 #. TRANSLATORS: {0} is the device name, {1} is a shortened key fingerprint.
 #: src/core/src/tcp_server.cpp
@@ -3707,6 +3701,13 @@ msgstr "iPhone;iOS;SMS;Mensajes;Portapapeles;Archivos;Notificaciones;Llamadas;Ai
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Enviar con Tether"
+
+#~ msgid ""
+#~ "Explicit framework connection locally rejected! Did you target explicitly "
+#~ "invalid TLS or is daemon broken?\n"
+#~ msgstr ""
+#~ "¡Conexión rechazada localmente! ¿Ha indicado un TLS no válido o el daemon "
+#~ "está averiado?\n"
 
 #~ msgid "Use on or off.\n"
 #~ msgstr "Use on u off.\n"

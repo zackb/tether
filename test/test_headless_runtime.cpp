@@ -373,6 +373,43 @@ namespace {
         }
     }
 
+    TEST_F(HeadlessRuntime, CliSaysWhenNoDaemonIsRunning) {
+        const auto cli = (root / "bin/tether").string();
+        for (const auto* flag : {"--status", "--bt-devices"}) {
+            EXPECT_EQ(finish(spawn({cli, flag}, "cli.log")), 1) << flag;
+            EXPECT_NE(contents(root / "cli.log").find("The daemon is not running"), std::string::npos) << flag;
+        }
+    }
+
+    TEST_F(HeadlessRuntime, CliReportsADaemonThatHangsUp) {
+        fs::create_directories(root / "runtime/tether");
+        sockaddr_un address{};
+        address.sun_family = AF_UNIX;
+        strcpy(address.sun_path, (root / "runtime/tether/tetherd.sock").c_str());
+        Peer daemon;
+        daemon.fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+        ASSERT_EQ(bind(daemon.fd, reinterpret_cast<sockaddr*>(&address), sizeof(address)), 0);
+        ASSERT_EQ(listen(daemon.fd, 4), 0);
+
+        // More than the socket buffer holds, so the hang-up lands in the middle of the write.
+        std::ofstream(root / "big.txt") << std::string(4 << 20, 'a');
+        const auto cli = (root / "bin/tether").string();
+        const std::string set = "exec '" + cli + "' --set-clipboard < '" + (root / "big.txt").string() + "'";
+        for (const auto& args : {std::vector<std::string>{"/bin/sh", "-c", set},
+                                 std::vector<std::string>{cli, "--get-clipboard"},
+                                 std::vector<std::string>{cli, "--share-clipboard"}}) {
+            const pid_t pid = spawn(args, "cli.log");
+            pollfd pfd{daemon.fd, POLLIN, 0};
+            ASSERT_EQ(poll(&pfd, 1, 5000), 1) << args.back();
+            char byte;
+            const int client = accept(daemon.fd, nullptr, nullptr);
+            EXPECT_EQ(read(client, &byte, 1), 1);
+            close(client);
+            EXPECT_EQ(finish(pid), 1) << args.back();
+            EXPECT_NE(contents(root / "cli.log").find("Could not reach the"), std::string::npos) << args.back();
+        }
+    }
+
     TEST_F(HeadlessRuntime, CliLeavesAnEnabledUnitToSystemd) {
         fs::remove(root / "bin/tetherd");
         std::ofstream(root / "bin/tetherd") << "#!/bin/sh\nprintf invoked > '" << (root / "spawned").string() << "'\n";

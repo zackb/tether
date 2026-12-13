@@ -15,6 +15,7 @@ src/core/src/bluetooth/pairing.cpp
 src/core/src/bluetooth/profile_supervisor.cpp
 src/core/src/bluetooth/telephony.cpp
 src/core/src/bt_operations.cpp
+src/core/src/client.cpp
 src/core/src/outbox_delivery.cpp
 src/core/src/status.cpp
 src/core/src/tcp_server.cpp

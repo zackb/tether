@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-12 15:52-0800\n"
+"POT-Creation-Date: 2026-12-12 16:04-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Ukrainian\n"
@@ -105,6 +105,7 @@ msgid "AirPods handoff is off."
 msgstr "Передавання AirPods вимкнено."
 
 #: src/cli/bt_commands.cpp src/cli/daemon_io.cpp src/cli/network_commands.cpp
+#: src/cli/share_commands.cpp
 msgid "Could not reach the daemon.\n"
 msgstr "Не вдалося зв'язатися з демоном.\n"
 
@@ -794,14 +795,6 @@ msgid ""
 msgstr ""
 "\n"
 "Виконайте 'systemctl --user daemon-reload', щоб systemd забув про неї.\n"
-
-#: src/cli/main.cpp
-msgid ""
-"Explicit framework connection locally rejected! Did you target explicitly "
-"invalid TLS or is daemon broken?\n"
-msgstr ""
-"Явне з'єднання фреймворку локально відхилено! Ви вказали свідомо невірний "
-"TLS чи демон зламано?\n"
 
 #: src/cli/main.cpp
 msgid ""
@@ -2051,6 +2044,12 @@ msgstr ""
 "(i): іноді дозвіл потрібно надати повторно, навіть якщо він виглядає "
 "ввімкненим."
 
+#: src/core/src/client.cpp src/core/src/outbox_delivery.cpp
+#: src/gtk/devices_view.cpp src/gtk/messages_view.cpp src/tui/devices.cpp
+#: src/tui/messages.cpp
+msgid "Could not reach the Tether daemon."
+msgstr "Не вдалося зв'язатися з демоном Tether."
+
 #: src/core/src/outbox_delivery.cpp
 #, c++-format
 msgid "Sent {}"
@@ -2079,11 +2078,6 @@ msgstr "телефон"
 #, c++-format
 msgid "Queued {0}: it will arrive when {1} wakes."
 msgstr "{0} у черзі: файл надійде, коли {1} прокинеться."
-
-#: src/core/src/outbox_delivery.cpp src/gtk/devices_view.cpp
-#: src/gtk/messages_view.cpp src/tui/devices.cpp src/tui/messages.cpp
-msgid "Could not reach the Tether daemon."
-msgstr "Не вдалося зв'язатися з демоном Tether."
 
 #. TRANSLATORS: {0} is the device name, {1} is a shortened key fingerprint.
 #: src/core/src/tcp_server.cpp
@@ -3695,6 +3689,13 @@ msgstr ""
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Надіслати через Tether"
+
+#~ msgid ""
+#~ "Explicit framework connection locally rejected! Did you target explicitly "
+#~ "invalid TLS or is daemon broken?\n"
+#~ msgstr ""
+#~ "Явне з'єднання фреймворку локально відхилено! Ви вказали свідомо невірний "
+#~ "TLS чи демон зламано?\n"
 
 #~ msgid "Use on or off.\n"
 #~ msgstr "Використовуйте on або off.\n"

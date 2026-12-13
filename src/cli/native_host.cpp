@@ -1,7 +1,6 @@
 #include "commands.hpp"
 
 #include <atomic>
-#include <csignal>
 #include <iostream>
 #include <string>
 #include <tether/log.hpp>
@@ -12,10 +11,6 @@ namespace tether::cli {
 
     int run_native_host(Client& client, const Args&) {
         debug::log(INFO, "Starting Native Messaging Host loop...\n");
-
-        // When the browser tears down the port, stdout becomes a closed pipe. Ignore
-        // SIGPIPE so a write to it fails gracefully.
-        signal(SIGPIPE, SIG_IGN);
 
         // Subscribe to daemon broadcast events
         client.send("{\"command\":\"subscribe\"}\n");

@@ -91,7 +91,10 @@ namespace tether::cli {
 
     int share_clipboard(Client& client, const Args&) {
         // clipboard_send is local-socket only
-        client.send_and_wait("{\"command\":\"clipboard_send\"}\n");
+        if (client.send_and_wait("{\"command\":\"clipboard_send\"}\n").empty()) {
+            debug::log(ERR, _("Could not reach the daemon.\n"));
+            return 1;
+        }
         return 0;
     }
 

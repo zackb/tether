@@ -827,10 +827,8 @@ namespace tether::bluetooth {
         else
             debug::log(INFO, "bluetooth: favorites unavailable: {}", err);
 
-        {
-            std::lock_guard<std::mutex> lock(g_messages_mutex);
-            contact_store().set(std::move(contacts));
-        }
+        std::lock_guard<std::mutex> lock(g_messages_mutex);
+        contact_store().set(std::move(contacts));
         save_contacts(contact_store());
         debug::log(INFO, "bluetooth: pulled {} contacts, {} favorites", contact_store().size(), favorites.size());
     }

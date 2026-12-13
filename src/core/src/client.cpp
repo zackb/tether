@@ -18,6 +18,7 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <sys/wait.h>
+#include <tether/i18n.hpp>
 #include <tether/log.hpp>
 #include <unistd.h>
 
@@ -290,6 +291,10 @@ namespace tether {
         nlohmann::json j;
         j["command"] = "clipboard_get";
         std::string response = send_and_wait(j.dump() + "\n");
+        if (response.empty()) {
+            err_out = _("Could not reach the Tether daemon.");
+            return "";
+        }
 
         try {
             nlohmann::json r = nlohmann::json::parse(response);
@@ -308,6 +313,10 @@ namespace tether {
         j["command"] = "clipboard_set";
         j["content"] = text;
         std::string s_resp = send_and_wait(j.dump() + "\n");
+        if (s_resp.empty()) {
+            err_out = _("Could not reach the Tether daemon.");
+            return false;
+        }
         if (s_resp.find("unauthorized") != std::string::npos) {
             err_out = "Unauthorized. Device not paired.";
             return false;
