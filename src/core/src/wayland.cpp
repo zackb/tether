@@ -65,6 +65,7 @@ namespace tether {
         wlr_data_control_manager_.reset();
         seat_.reset();
         registry_.reset();
+        x11_ = false;
 
         // High-level wrapper for the display itself.
         if (display_) {
@@ -118,12 +119,16 @@ namespace tether {
         spec.it_value.tv_sec = 2;
         spec.it_interval.tv_sec = 2;
         timerfd_settime(retry_fd_, 0, &spec, nullptr);
-        debug::log(INFO, "WaylandContext: no Wayland or X11 display yet; waiting for one.");
+        debug::log(INFO, "WaylandContext: no display to sync the clipboard with yet: waiting for one.");
         loop_.addFd(retry_fd_, [this](int fd) {
             uint64_t ticks = 0;
             ssize_t ignored = read(fd, &ticks, sizeof(ticks));
             (void)ignored;
-            if (connect_display()) {
+            if (raw_display_) {
+                // compositor is up but XWayland is missing.
+                if (setup_x11())
+                    stop_retry();
+            } else if (connect_display()) {
                 stop_retry();
                 setup();
             } else if (setup_x11()) {
@@ -151,13 +156,31 @@ namespace tether {
 
     bool WaylandContext::setup_x11() {
 #ifdef TETHER_X11
+        // mutter's xwayland wants a cookie from $XAUTHORITY. if daemon started before
+        // the session it does not have it, or it's stale.
+        std::string cookie;
+        const char* xauthority = std::getenv("XAUTHORITY");
+        const char* runtime_dir = std::getenv("XDG_RUNTIME_DIR");
+        if (raw_display_ && runtime_dir && (!xauthority || access(xauthority, R_OK) != 0))
+            cookie = x11_cookie(mutter_xauthority(runtime_dir));
+        x11_set_cookie(std::move(cookie));
+
         std::unique_ptr<X11Clipboard> x11;
-        // $DISPLAY first; a daemon started before the session has none yet, so then the user's own X sockets.
-        if (const char* env = std::getenv("DISPLAY"); x11_display_plausible(env))
-            x11 = X11Clipboard::create(loop_, env);
-        if (!x11) {
+        // false for no listening server. XOpenDisplay has no timeout(?!)
+        const auto try_display = [&](const std::string& name) {
+            const std::string path = x11_socket_path(name);
+            const X11Probe probe = path.empty() ? X11Probe::Ready : x11_probe(path);
+            if (probe == X11Probe::Ready)
+                x11 = X11Clipboard::create(loop_, name.c_str());
+            return x11 || (!path.empty() && probe != X11Probe::Dead);
+        };
+
+        // $DISPLAY first, if daemon started before the session it doesnt have one yet, so then the user's X sockets.
+        // stop at the first alive one beacuase mutter has a private display, which is dumb.
+        const char* env = std::getenv("DISPLAY");
+        if (!x11_display_plausible(env) || !try_display(env)) {
             for (const auto& name : x11_displays("/tmp/.X11-unix", getuid())) {
-                if ((x11 = X11Clipboard::create(loop_, name.c_str())))
+                if (try_display(name))
                     break;
             }
         }
@@ -246,12 +269,14 @@ namespace tether {
         } else {
             debug::log(ERR,
                        "WaylandContext: compositor exposes neither ext_data_control_manager_v1 nor "
-                       "zwlr_data_control_manager_v1, and there is no X11 display to fall back to; "
+                       "zwlr_data_control_manager_v1, and no X11 display is ready to fall back to; "
                        "clipboard sync unavailable.");
-            return false;
+#ifdef TETHER_X11
+            start_retry();
+#endif
         }
 
-        if (!x11_)
+        if (clipboard_ && !x11_)
             attach_clipboard();
 
         // Attach to event loop!
