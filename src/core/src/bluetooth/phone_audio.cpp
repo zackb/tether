@@ -1,4 +1,5 @@
 #include "tether/bluetooth/phone_audio.hpp"
+#include "dbus_util.hpp"
 
 #include "tether/bluetooth/monitor.hpp"
 #include "tether/log.hpp"
@@ -135,25 +136,14 @@ namespace tether::bluetooth {
             err = "no phone";
             return false;
         }
-        GError* error = nullptr;
-        GVariant* reply = g_dbus_connection_call_sync(conn,
-                                                      "org.bluez",
-                                                      device_path.c_str(),
-                                                      "org.bluez.Device1",
-                                                      here ? "ConnectProfile" : "DisconnectProfile",
-                                                      g_variant_new("(s)", UUID_A2DP_SOURCE),
-                                                      nullptr,
-                                                      G_DBUS_CALL_FLAGS_NONE,
-                                                      PROFILE_TIMEOUT_MS,
-                                                      nullptr,
-                                                      &error);
-        if (!reply) {
-            err = error ? error->message : "unknown error";
-            g_clear_error(&error);
-            return false;
-        }
-        g_variant_unref(reply);
-        return true;
+        return call_void(conn,
+                         BLUEZ_NAME,
+                         device_path,
+                         IFACE_DEVICE,
+                         here ? "ConnectProfile" : "DisconnectProfile",
+                         g_variant_new("(s)", UUID_A2DP_SOURCE),
+                         PROFILE_TIMEOUT_MS,
+                         &err);
     }
 
     std::string phone_audio_route(const BluezObjects& objects, const std::string& address) {

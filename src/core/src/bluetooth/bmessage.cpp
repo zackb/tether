@@ -1,4 +1,5 @@
 #include "tether/bluetooth/bmessage.hpp"
+#include "../strings.hpp"
 #include "tether/bluetooth/vcard.hpp"
 
 #include <algorithm>
@@ -10,21 +11,6 @@
 namespace tether::bluetooth {
 
     namespace {
-
-        std::string trim(const std::string& text) {
-            size_t begin = text.find_first_not_of(" \t\r\n");
-            if (begin == std::string::npos)
-                return {};
-            size_t end = text.find_last_not_of(" \t\r\n");
-            return text.substr(begin, end - begin + 1);
-        }
-
-        std::string upper(std::string text) {
-            std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) {
-                return static_cast<char>(std::toupper(c));
-            });
-            return text;
-        }
 
         // Splits on CRLF, LF, or a bare CR, so a payload with any of the three
         // parses the same way.
@@ -225,12 +211,7 @@ namespace tether::bluetooth {
         return out;
     }
 
-    std::string normalize_email(const std::string& raw) {
-        std::string out = trim(raw);
-        std::transform(
-            out.begin(), out.end(), out.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-        return out;
-    }
+    std::string normalize_email(const std::string& raw) { return lower(trim(raw)); }
 
     namespace {
         bool has_letter(const std::string& text) {

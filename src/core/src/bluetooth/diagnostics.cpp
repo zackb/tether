@@ -1,4 +1,5 @@
 #include "tether/bluetooth/diagnostics.hpp"
+#include "../strings.hpp"
 #include <tether/secret_store.hpp>
 
 #include "tether/bluetooth/config.hpp"
@@ -68,24 +69,11 @@ namespace tether::bluetooth {
         bool is_generic_device_name(const std::string& name) {
             static const char* const GENERIC[] = {
                 "iphone", "ipad", "ipod", "mac", "macbook", "apple watch", "watch", "airpods", "tether", "phone"};
-            std::string lowered = name;
-            std::transform(lowered.begin(), lowered.end(), lowered.begin(), [](unsigned char c) {
-                return static_cast<char>(std::tolower(c));
-            });
+            const std::string lowered = lower(name);
             for (const char* generic : GENERIC)
                 if (lowered == generic)
                     return true;
             return false;
-        }
-
-        std::string upper(std::string s) {
-            std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return std::toupper(c); });
-            return s;
-        }
-
-        std::string lower(std::string s) {
-            std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return std::tolower(c); });
-            return s;
         }
 
         std::string replace_all(const std::string& in,

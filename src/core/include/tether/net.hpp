@@ -22,6 +22,8 @@ namespace tether {
 
     class TcpServer;
     class UnixServer;
+    struct DiscoveredDevice;
+    enum class Reply;
 
     // Simple registry for active clients to support broadcasting
     void register_client_fd(int fd);
@@ -42,6 +44,8 @@ namespace tether {
 
     // The mDNS peers the daemon currently knows of.
     void set_discovered_devices(const nlohmann::json& devices);
+    // Records them and tells local subscribers with a discovery_result event.
+    void publish_discovered_devices(const std::vector<DiscoveredDevice>& discovered);
 
     // Normalizes stored pairing requests to {fingerprint: {name, ts}} and drops
     // the ones older than the TTL.
@@ -89,6 +93,8 @@ namespace tether {
 
     // Bluetooth state, read from the BluezMonitor snapshot.
     nlohmann::json build_bt_status();
+    // Pushes the current bt_status to local subscribers.
+    void publish_bt_status();
     nlohmann::json build_bt_devices();
     nlohmann::json build_bt_airpods();
 
@@ -152,6 +158,7 @@ namespace tether {
     private:
         void handle_accept(int fd);
         void handle_client(int client_fd);
+        void drop_client(int client_fd);
 
         EpollEventLoop& loop_;
         TcpServer& tcp_server_;
@@ -194,45 +201,16 @@ namespace tether {
         void set_camera_handler(CameraHandler handler);
 
     private:
-        struct ConnectedClientInfo {
-            std::string address;
-            std::string fingerprint;
-            std::string device_name;
-            bool paired = false;
+        // A TLS connection. Who is on the other end is in the daemon's table of connected clients.
+        struct Session {
+            SSL* ssl = nullptr;
+            bool initiated = false; // we dialled
+            bool handshake_complete = false;
+            std::string buffer;
+            ClipboardImageReceiver clipboard_image;
         };
 
-        void handle_accept(int fd);
-        void handle_client(int client_fd);
-        void adopt_peer(int fd,
-                        const std::string& host,
-                        const std::string& peer_name,
-                        const std::string& expected_fingerprint);
-        void spawn_pair_dialog(int client_fd, SSL* ssl, const std::string& fingerprint, const std::string& device_name);
-        // Marks a session trusted and wires it into the broadcast registry.
-        void promote_session(int client_fd, const std::string& fingerprint, const std::string& device_name);
-        // Frees the SSL session, forgets every per-client table, and closes the fd.
-        void drop_client(int fd);
-        // Forgets every per-client table and stops polling fd, leaving fd and SSL open.
-        void detach_client(int fd);
-
-        EpollEventLoop& loop_;
-        int server_fd_ = -1;
-        int bind_port_;
-        std::map<int, std::string> client_buffers_;
-        std::map<int, ClipboardImageReceiver> clipboard_images_;
-        std::map<int, SSL*> active_ssl_;
-        std::map<int, bool> ssl_handshake_complete_;
-        std::map<int, bool> client_paired_;
-        std::map<int, ConnectedClientInfo> client_info_;
-        // fds we dialled
-        std::map<int, bool> client_initiated_;
-
-        std::set<std::string> dialing_;
-
-        std::function<void()> peers_changed_;
-        CameraHandler camera_handler_;
-
-        // Track spawned dialog child processes
+        // A running tether-dialog.
         struct PendingPairDialog {
             pid_t pid;
             int client_fd;
@@ -242,6 +220,50 @@ namespace tether {
             // non-zero exit is not a refusal.
             bool superseded = false;
         };
+
+        void handle_accept(int fd);
+        void add_session(int fd, SSL* ssl, bool initiated);
+        void handle_client(int client_fd);
+        void adopt_peer(int fd,
+                        const std::string& host,
+                        const std::string& peer_name,
+                        const std::string& expected_fingerprint);
+
+        // Both return false when the session is not ready to read from: still
+        // handshaking, or dropped.
+        bool drive_handshake(int client_fd, Session& session);
+        bool greet_peer(int client_fd, const Session& session);
+
+        // One message. `consumed` is how much of the session's buffer it and everything before it took.
+        Reply handle_message(int client_fd, Session& session, nlohmann::json& message, size_t consumed);
+        // The peer's answer to a pair_request of ours.
+        Reply handle_pairing_verdict(int client_fd, const Session& session, const nlohmann::json& message);
+        // From a peer we do not trust yet, which may only ask to pair.
+        Reply handle_unpaired(int client_fd, const Session& session, nlohmann::json& message);
+        Reply handle_hello(int client_fd, const Session& session, const nlohmann::json& message);
+        Reply start_camera(int client_fd, const Session& session, const nlohmann::json& message, size_t consumed);
+
+        void spawn_pair_dialog(int client_fd, const std::string& fingerprint, const std::string& device_name);
+        void on_pair_dialog_exit(int read_fd);
+        void reject_pairing(const PendingPairDialog& dialog);
+        // Marks a session trusted and wires it into the broadcast registry.
+        void promote_session(int client_fd, const std::string& fingerprint, const std::string& device_name);
+        void announce_disconnect(int client_fd);
+        // Frees the SSL session, forgets every per-client table, and closes the fd.
+        void drop_client(int fd);
+        // Forgets every per-client table and stops polling fd, leaving fd and SSL open.
+        void detach_client(int fd);
+
+        EpollEventLoop& loop_;
+        int server_fd_ = -1;
+        int bind_port_;
+        std::map<int, Session> sessions_;
+
+        std::set<std::string> dialing_;
+
+        std::function<void()> peers_changed_;
+        CameraHandler camera_handler_;
+
         // keyed by the pipe read-fd we monitor in epoll
         std::map<int, PendingPairDialog> pending_dialogs_;
     };

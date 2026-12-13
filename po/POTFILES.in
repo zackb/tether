@@ -1,4 +1,11 @@
+src/cli/bt_commands.cpp
+src/cli/daemon_io.cpp
+src/cli/install_commands.cpp
 src/cli/main.cpp
+src/cli/network_commands.cpp
+src/cli/options.cpp
+src/cli/output.cpp
+src/cli/share_commands.cpp
 src/core/src/bluetooth/airpods.cpp
 src/core/src/bluetooth/bearer_supervisor.cpp
 src/core/src/bluetooth/connection.cpp
@@ -7,7 +14,12 @@ src/core/src/bluetooth/objects.cpp
 src/core/src/bluetooth/pairing.cpp
 src/core/src/bluetooth/profile_supervisor.cpp
 src/core/src/bluetooth/telephony.cpp
-src/core/src/net.cpp
+src/core/src/bt_operations.cpp
+src/core/src/client.cpp
+src/core/src/outbox_delivery.cpp
+src/core/src/status.cpp
+src/core/src/tcp_server.cpp
+src/core/src/unix_commands.cpp
 src/daemon/main.cpp
 src/daemon/message_popups.cpp
 src/daemon/notification.cpp

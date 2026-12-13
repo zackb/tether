@@ -1,4 +1,7 @@
 #include "tether/bluetooth/connection.hpp"
+#include "bearer_ops.hpp"
+#include "dbus_util.hpp"
+#include "profile_ops.hpp"
 #include "tether/bluetooth/ancs/client.hpp"
 #include "tether/bluetooth/bmessage.hpp"
 #include "tether/bluetooth/config.hpp"
@@ -23,7 +26,6 @@
 #include <condition_variable>
 #include <ctime>
 #include <functional>
-#include <gio/gio.h>
 #include <mutex>
 #include <thread>
 
@@ -51,9 +53,13 @@ namespace tether::bluetooth {
         constexpr const char* MAP_OUTBOX = "telecom/msg/outbox";
         constexpr const char* MAP_FOLDER_INBOX = "inbox";
         constexpr const char* MAP_FOLDER_SENT = "sent";
-    } // namespace
 
-    namespace {
+        // The open MAP session, kept alive for as long as the caller, or null.
+        std::shared_ptr<MapSession> current_map_session() {
+            std::lock_guard<std::mutex> lock(g_map_mutex);
+            return g_map_session;
+        }
+
         bool roster_contradicted(const std::string& thread_key, const std::string& sender_key) {
             const std::vector<std::string>* roster = g_rosters.find(thread_key);
             if (!roster || sender_key.empty())
@@ -78,6 +84,16 @@ namespace tether::bluetooth {
             removed_threads() = std::move(loaded);
             if (unsaved)
                 save_removed_threads(removed_threads());
+        }
+
+        // Loads the open journal into the store and returns how many messages it
+        // held. Caller holds g_messages_mutex.
+        size_t replay_journal() {
+            const auto history = g_journal.load(static_cast<int64_t>(std::time(nullptr)));
+            for (const auto& message : history)
+                g_messages.add(message);
+            g_journal.compact(history);
+            return history.size();
         }
     } // namespace
 
@@ -116,11 +132,7 @@ namespace tether::bluetooth {
             recipients.push_back(recipient);
         }
 
-        std::shared_ptr<MapSession> session;
-        {
-            std::lock_guard<std::mutex> lock(g_map_mutex);
-            session = g_map_session;
-        }
+        const auto session = current_map_session();
         if (!session) {
             err_out = _("Messages are not connected.");
             return false;
@@ -230,11 +242,7 @@ namespace tether::bluetooth {
             return false;
         }
 
-        std::shared_ptr<MapSession> session;
-        {
-            std::lock_guard<std::mutex> lock(g_map_mutex);
-            session = g_map_session;
-        }
+        const auto session = current_map_session();
 
         if (session && !object_path.empty()) {
             std::string sync_err;
@@ -290,23 +298,6 @@ namespace tether::bluetooth {
 
     namespace {
 
-        constexpr const char* BLUEZ_NAME = "org.bluez";
-        constexpr const char* IFACE_DEVICE = "org.bluez.Device1";
-        constexpr const char* IFACE_BEARER_LE = "org.bluez.Bearer.LE1";
-        constexpr const char* IFACE_BEARER_BREDR = "org.bluez.Bearer.BREDR1";
-        constexpr const char* IFACE_PROPS = "org.freedesktop.DBus.Properties";
-
-        constexpr const char* OBEX_NAME = "org.bluez.obex";
-        constexpr const char* OBEX_ROOT = "/org/bluez/obex";
-        constexpr const char* OBEX_CLIENT = "org.bluez.obex.Client1";
-
-        constexpr int CONNECT_TIMEOUT_MS = 30000;
-        // BlueZ keeps working on a connect long after a caller gives up, and every
-        // later attempt then collides with it. The LE connect is issued
-        // asynchronously and left to run to completion rather than abandoned, so
-        // this is generous on purpose.
-        constexpr int LE_CONNECT_TIMEOUT_MS = 45000;
-
         constexpr int MESSAGE_POLL_SECONDS = 15;
         // obexd can drop a MAP session while the Classic link stays up, and the
         // profile supervisor short-circuits once map_open is set, so nothing else
@@ -314,11 +305,12 @@ namespace tether::bluetooth {
         constexpr int MAP_FAILURES_BEFORE_REOPEN = 3;
 
         // The OBEX session object is gone, or its transport died under it.
-        auto map_session_dead = [](const std::string& err) {
+        bool map_session_dead(const std::string& err) {
             return err.find("UnknownObject") != std::string::npos ||
                    err.find("Transport got disconnected") != std::string::npos ||
                    err.find("Transport is not connected") != std::string::npos;
-        };
+        }
+
         constexpr int MESSAGE_LIST_MAX = 200;
         // Bodies are fetched one OBEX Get at a time on the connection thread,
         // which also has ANCS and the bearer supervisor. Needs cap to keep the
@@ -326,15 +318,41 @@ namespace tether::bluetooth {
         constexpr size_t MESSAGE_BODY_FETCH_MAX = 20;
         constexpr int SUPERVISOR_TICK_SECONDS = 1;
 
+        // A listed message the store does not hold yet.
+        struct UnseenMessage {
+            Message message;
+            const MapListing* listing;
+        };
+
+        // MAP gives a group message one sender and no conversation
+        // identifier. The correlated Messages notification is the only
+        // side channel, and an ambiguous match is refused rather than
+        // guessed: filing it wrongly would also aim a reply wrongly.
+        void assign_group_thread(Message& message, int64_t listed_at) {
+            if (!g_group_replies_enabled)
+                return;
+            GroupInfo info;
+            std::lock_guard<std::mutex> group_lock(g_group_mutex);
+            if (g_correlator.correlate(message.body, listed_at, info) != Correlation::Matched)
+                return;
+            const std::string key = group_thread_key(info);
+            if (key.empty())
+                return;
+
+            const bool stale = !message.outgoing && roster_contradicted(key, message.thread_key);
+
+            // The sender label is display only and never becomes
+            // part of the thread identity or the reply route.
+            message.peer_name = info.sender;
+            message.thread_key = key;
+            const bool was_stale = g_group_info[key].route_invalidated;
+            g_group_info[key] = info;
+            g_group_info[key].route_invalidated = was_stale || stale;
+        }
+
         // Whether the controller can carry ANCS right now. Re-read rather than
         // latched: see the comment in ConnectionManager::start().
         bool ancs_available() { return g_bluez && g_bluez->capability().mode == DeliveryMode::Full; }
-
-        std::string normalize_address(std::string address) {
-            for (char& c : address)
-                c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
-            return address;
-        }
 
         // Percent from the LE Battery Service, else HFP's 0-5 level, else null.
         nlohmann::json
@@ -350,346 +368,6 @@ namespace tether::bluetooth {
                 return calls.value("battery", 0) * 20;
             return nullptr;
         }
-
-        // Bearer operations backed by BlueZ on the system bus.
-        class BluezBearerOps : public BearerOps {
-        public:
-            BluezBearerOps(BluezMonitor& monitor, std::string address)
-                : monitor_(monitor), address_(normalize_address(std::move(address))) {}
-
-            void set_address(const std::string& address) { address_ = normalize_address(address); }
-
-            bool device_present() const override { return lookup().has_value(); }
-
-            bool device_paired() const override {
-                auto device = lookup();
-                return device && device->paired;
-            }
-
-            bool classic_connected() const override {
-                auto device = lookup();
-                return device && device->classic_link_up();
-            }
-
-            bool le_bearer_available() const override {
-                auto device = lookup();
-                return device && device->has_le_bearer;
-            }
-
-            bool le_connected() const override {
-                auto device = lookup();
-                return device && link_up(*device);
-            }
-
-            std::string preferred_bearer() const override {
-                auto device = lookup();
-                return device ? device->preferred_bearer : std::string();
-            }
-
-            void set_preferred_bearer(const std::string& bearer) override {
-                auto device = lookup();
-                if (!device)
-                    return;
-                GError* error = nullptr;
-                GVariant* reply = g_dbus_connection_call_sync(
-                    monitor_.connection(),
-                    BLUEZ_NAME,
-                    device->path.c_str(),
-                    IFACE_PROPS,
-                    "Set",
-                    g_variant_new("(ssv)", IFACE_DEVICE, "PreferredBearer", g_variant_new_string(bearer.c_str())),
-                    nullptr,
-                    G_DBUS_CALL_FLAGS_NONE,
-                    5000,
-                    nullptr,
-                    &error);
-                if (reply)
-                    g_variant_unref(reply);
-                // Absent on older BlueZ; not having it is not an error.
-                g_clear_error(&error);
-            }
-
-            ConnectResult connect_classic(std::string& err) override {
-                auto device = lookup();
-                if (!device) {
-                    err = "device not present";
-                    return ConnectResult::Failed;
-                }
-                // bluez only exposes the per-bearer Connect while the device is connected on some bearer
-                std::string bearer_err;
-                if (device->has_classic_bearer && device->connected) {
-                    if (call(device->path, IFACE_BEARER_BREDR, "Connect", bearer_err))
-                        return ConnectResult::Requested;
-                    if (bearer_err.find("InProgress") != std::string::npos ||
-                        bearer_err.find("AlreadyConnected") != std::string::npos) {
-                        err = bearer_err;
-                        return ConnectResult::Failed;
-                    }
-                }
-
-                // Never over an LE dial in flight: the write aborts it.
-                if (!link_up(*device) && !le_connect_outstanding())
-                    set_preferred_bearer("bredr");
-                if (call(device->path, IFACE_DEVICE, "Connect", err))
-                    return ConnectResult::Requested;
-                // per-bearer refusal is the more specific one
-                if (!bearer_err.empty())
-                    err = bearer_err;
-                return ConnectResult::Failed;
-            }
-
-            bool le_connect_outstanding() const override {
-                std::lock_guard<std::mutex> lock(le_->mutex);
-                return le_->pending;
-            }
-
-            void set_telephony_probe(std::function<bool()> probe) { telephony_probe_ = std::move(probe); }
-
-            bool telephony_present() const override {
-                if (telephony_probe_)
-                    return telephony_probe_();
-                auto device = lookup();
-                return device && monitor_.snapshot().find_telephony(device->path) != nullptr;
-            }
-
-            bool disconnect_classic(std::string& err) override {
-                auto device = lookup();
-                if (!device) {
-                    err = "device not present";
-                    return false;
-                }
-                // Only the per-bearer call: Device1.Disconnect() would take the
-                // LE half and the ANCS subscription riding on it.
-                if (!device->has_classic_bearer) {
-                    err = "no BR/EDR bearer";
-                    return false;
-                }
-                return call(device->path, IFACE_BEARER_BREDR, "Disconnect", err);
-            }
-
-            bool solicitation_on_air() const override {
-                if (!ancs_solicitation_active())
-                    return false;
-                const auto objects = monitor_.snapshot();
-                auto device = lookup();
-                const Adapter* adapter = device ? objects.find_adapter(device->adapter_path) : nullptr;
-                return adapter && adapter->advertising_active_instances > 0;
-            }
-
-            // Issued asynchronously and never abandoned: a synchronous call that
-            // times out leaves BlueZ still connecting, and the next attempt then
-            // collides with it forever.
-            ConnectResult connect_le(std::string& err) override {
-                auto device = lookup();
-                if (!device) {
-                    err = "device not present";
-                    return ConnectResult::Failed;
-                }
-                if (!device->has_le_bearer) {
-                    err = "no LE bearer";
-                    return ConnectResult::Failed;
-                }
-
-                {
-                    std::lock_guard<std::mutex> lock(le_->mutex);
-                    if (le_->pending)
-                        return ConnectResult::Busy;
-                    if (!le_->error.empty()) {
-                        err = le_->error;
-                        le_->error.clear();
-                        return ConnectResult::Failed;
-                    }
-                    le_->pending = true;
-                }
-
-                // Some BlueZ builds publish Bearer.LE1 without Connect; the first
-                // reply says which, and every later attempt uses the one that
-                // exists.
-                if (le_->bearer_connect_missing)
-                    set_preferred_bearer("le");
-                const char* iface = le_->bearer_connect_missing ? IFACE_DEVICE : IFACE_BEARER_LE;
-                auto* holder = new std::shared_ptr<LeConnect>(le_);
-                const std::string path = device->path;
-                monitor_.invoke_sync([this, path, iface, holder] {
-                    g_dbus_connection_call(monitor_.connection(),
-                                           BLUEZ_NAME,
-                                           path.c_str(),
-                                           iface,
-                                           "Connect",
-                                           nullptr,
-                                           nullptr,
-                                           G_DBUS_CALL_FLAGS_NONE,
-                                           LE_CONNECT_TIMEOUT_MS,
-                                           nullptr,
-                                           on_le_connected,
-                                           holder);
-                });
-                return ConnectResult::Requested;
-            }
-
-        private:
-            // Outlives the ops object: a reply can land after the supervised
-            // device is torn down and replaced.
-            struct LeConnect {
-                mutable std::mutex mutex;
-                bool pending = false;
-                std::string error;
-                bool bearer_connect_missing = false;
-            };
-            std::shared_ptr<LeConnect> le_ = std::make_shared<LeConnect>();
-
-            static void on_le_connected(GObject* source, GAsyncResult* result, gpointer user_data) {
-                std::unique_ptr<std::shared_ptr<LeConnect>> holder(static_cast<std::shared_ptr<LeConnect>*>(user_data));
-                GError* error = nullptr;
-                GVariant* reply = g_dbus_connection_call_finish(G_DBUS_CONNECTION(source), result, &error);
-                std::string message;
-                if (reply)
-                    g_variant_unref(reply);
-                else {
-                    message = error ? error->message : "unknown error";
-                    g_clear_error(&error);
-                }
-
-                std::lock_guard<std::mutex> lock((*holder)->mutex);
-                (*holder)->pending = false;
-                // Not a failure of the connect, just the wrong interface. Retry on
-                // the next tick against Device1 and report nothing.
-                if (message.find("UnknownMethod") != std::string::npos)
-                    (*holder)->bearer_connect_missing = true;
-                else
-                    (*holder)->error = message;
-            }
-
-            std::optional<Device> lookup() const {
-                for (const auto& device : monitor_.snapshot().devices) {
-                    if (normalize_address(device.address) == address_)
-                        return device;
-                }
-                return std::nullopt;
-            }
-
-            // A BR/EDR reconnect sets ServicesResolved again while the stale ANCS
-            // Notifying flag survives, so the inferred LE link is confirmed with a read.
-            bool link_up(const Device& device) const {
-                if (device.le_connected)
-                    return true;
-                return device.le_link_up() && gatt_link_alive(monitor_.connection(), device.gap_name_path);
-            }
-
-            bool call(const std::string& path,
-                      const char* iface,
-                      const char* method,
-                      std::string& err,
-                      int timeout_ms = CONNECT_TIMEOUT_MS) {
-                GError* error = nullptr;
-                GVariant* reply = g_dbus_connection_call_sync(monitor_.connection(),
-                                                              BLUEZ_NAME,
-                                                              path.c_str(),
-                                                              iface,
-                                                              method,
-                                                              nullptr,
-                                                              nullptr,
-                                                              G_DBUS_CALL_FLAGS_NONE,
-                                                              timeout_ms,
-                                                              nullptr,
-                                                              &error);
-                if (!reply) {
-                    err = error ? error->message : "unknown error";
-                    g_clear_error(&error);
-                    return false;
-                }
-                g_variant_unref(reply);
-                return true;
-            }
-
-            BluezMonitor& monitor_;
-            std::string address_;
-            std::function<bool()> telephony_probe_;
-        };
-
-        // OBEX sessions live on the session bus, not the system bus.
-        class ObexProfileOps : public ProfileOps {
-        public:
-            explicit ObexProfileOps(std::string address) : address_(normalize_address(std::move(address))) {}
-
-            ~ObexProfileOps() override { g_clear_object(&conn_); }
-
-            void set_address(const std::string& address) { address_ = normalize_address(address); }
-
-            // The MAP session driver reuses this connection rather than opening a
-            // second one to the same bus.
-            GDBusConnection* bus() const { return conn_; }
-
-            std::string create_session(const std::string& target, std::string& err) override {
-                if (!ensure_connection(err))
-                    return {};
-
-                GVariantBuilder args;
-                g_variant_builder_init(&args, G_VARIANT_TYPE("a{sv}"));
-                g_variant_builder_add(&args, "{sv}", "Target", g_variant_new_string(target.c_str()));
-
-                GError* error = nullptr;
-                GVariant* reply = g_dbus_connection_call_sync(conn_,
-                                                              OBEX_NAME,
-                                                              OBEX_ROOT,
-                                                              OBEX_CLIENT,
-                                                              "CreateSession",
-                                                              g_variant_new("(sa{sv})", address_.c_str(), &args),
-                                                              G_VARIANT_TYPE("(o)"),
-                                                              G_DBUS_CALL_FLAGS_NONE,
-                                                              CONNECT_TIMEOUT_MS,
-                                                              nullptr,
-                                                              &error);
-                if (!reply) {
-                    err = error ? error->message : "unknown error";
-                    g_clear_error(&error);
-                    return {};
-                }
-
-                const gchar* path = nullptr;
-                g_variant_get(reply, "(&o)", &path);
-                std::string session = path ? path : "";
-                g_variant_unref(reply);
-                return session;
-            }
-
-            void remove_session(const std::string& path) override {
-                if (path.empty() || !conn_)
-                    return;
-                GError* error = nullptr;
-                GVariant* reply = g_dbus_connection_call_sync(conn_,
-                                                              OBEX_NAME,
-                                                              OBEX_ROOT,
-                                                              OBEX_CLIENT,
-                                                              "RemoveSession",
-                                                              g_variant_new("(o)", path.c_str()),
-                                                              nullptr,
-                                                              G_DBUS_CALL_FLAGS_NONE,
-                                                              5000,
-                                                              nullptr,
-                                                              &error);
-                if (reply)
-                    g_variant_unref(reply);
-                g_clear_error(&error);
-            }
-
-        private:
-            bool ensure_connection(std::string& err) {
-                if (conn_)
-                    return true;
-                GError* error = nullptr;
-                conn_ = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, &error);
-                if (!conn_) {
-                    err = std::string("session bus unavailable: ") + (error ? error->message : "unknown");
-                    g_clear_error(&error);
-                    return false;
-                }
-                return true;
-            }
-
-            GDBusConnection* conn_ = nullptr;
-            std::string address_;
-        };
 
     } // namespace
 
@@ -799,6 +477,16 @@ namespace tether::bluetooth {
         void supervise_away_lock(int64_t now, bool obex_up);
 
         void sync_messages(int64_t now);
+        void open_journal_after_unlock();
+        // Tracks the session the profile supervisor holds. False while none is open.
+        bool follow_map_session();
+        void close_map_session();
+        // Lists the inbox and the sent folder. False when the phone did not answer.
+        bool list_folders(MapSession& session, std::vector<MapListing>& listings);
+        // The newest listed messages not in the store, pointing into `listings`; the rest only have their read
+        // state refreshed. On a new session, `newest_known` is the newest message held before it.
+        std::vector<UnseenMessage> find_unseen(const std::vector<MapListing>& listings,
+                                               std::optional<int64_t>& newest_known) const;
         void sync_contacts();
         void sync_call_history();
         nlohmann::json call_history_json() const;
@@ -882,35 +570,31 @@ namespace tether::bluetooth {
         };
     }
 
-    // Pulls the inbox and folds it into the store, announcing anything new.
-    void ConnectionState::sync_messages(int64_t now) {
-        // The journal stays shut when the wallet was locked at startup
-        {
-            std::lock_guard<std::mutex> lock(g_messages_mutex);
-            if (!g_journal.is_open() && secret::retention() != Retention::None && secret::have_key()) {
-                if (g_journal.open()) {
-                    // PBAP pull while locked lives only in memory
-                    if (contact_store().size() == 0)
-                        contact_store() = load_contacts();
-                    else
-                        save_contacts(contact_store());
-                    restore_removed_threads();
-                    auto history = g_journal.load(now);
-                    for (const auto& message : history)
-                        g_messages.add(message);
-                    g_journal.compact(history);
-                    debug::log(INFO, "bluetooth: wallet unlocked; replayed {} message(s)", history.size());
-                }
-            }
-        }
-
-        if (!profiles->status().map_open) {
-            if (!open_map_path.empty()) {
-                std::lock_guard<std::mutex> lock(g_map_mutex);
-                g_map_session.reset();
-                open_map_path.clear();
-            }
+    // Opens the journal once a wallet that was locked at startup is unlocked.
+    void ConnectionState::open_journal_after_unlock() {
+        std::lock_guard<std::mutex> lock(g_messages_mutex);
+        if (g_journal.is_open() || secret::retention() == Retention::None || !secret::have_key() || !g_journal.open())
             return;
+        // PBAP pull while locked lives only in memory
+        if (contact_store().size() == 0)
+            contact_store() = load_contacts();
+        else
+            save_contacts(contact_store());
+        restore_removed_threads();
+        debug::log(INFO, "bluetooth: wallet unlocked; replayed {} message(s)", replay_journal());
+    }
+
+    void ConnectionState::close_map_session() {
+        std::lock_guard<std::mutex> lock(g_map_mutex);
+        g_map_session.reset();
+        open_map_path.clear();
+    }
+
+    bool ConnectionState::follow_map_session() {
+        if (!profiles->status().map_open) {
+            if (!open_map_path.empty())
+                close_map_session();
+            return false;
         }
 
         if (open_map_path != profiles->map_session()) {
@@ -930,22 +614,13 @@ namespace tether::bluetooth {
             map_lists_subfolders = true;
             map_lists_sent = true;
         }
+        return true;
+    }
 
-        if (now < next_message_poll)
-            return;
-        next_message_poll = now + MESSAGE_POLL_SECONDS;
-
-        std::shared_ptr<MapSession> session;
-        {
-            std::lock_guard<std::mutex> lock(g_map_mutex);
-            session = g_map_session;
-        }
-        if (!session)
-            return;
-
+    bool ConnectionState::list_folders(MapSession& session, std::vector<MapListing>& listings) {
         std::string err;
         // Empty means the current folder; a name means that child of it.
-        auto listings = session->list_messages(map_lists_subfolders ? MAP_FOLDER_INBOX : "", MESSAGE_LIST_MAX, err);
+        listings = session.list_messages(map_lists_subfolders ? MAP_FOLDER_INBOX : "", MESSAGE_LIST_MAX, err);
 
         // Some stacks only answer for the folder they are standing in. Walking
         // into the inbox costs the sent folder but keeps messages working, so it
@@ -957,10 +632,10 @@ namespace tether::bluetooth {
             map_lists_sent = false;
             std::string nav_err;
             // Relative: the session is parked on the message root.
-            if (!session->set_folder(MAP_FOLDER_INBOX, nav_err))
+            if (!session.set_folder(MAP_FOLDER_INBOX, nav_err))
                 debug::log(WARN, "bluetooth: SetFolder({}) failed: {}", MAP_FOLDER_INBOX, nav_err);
             err.clear();
-            listings = session->list_messages("", MESSAGE_LIST_MAX, err);
+            listings = session.list_messages("", MESSAGE_LIST_MAX, err);
         }
 
         if (!err.empty()) {
@@ -972,11 +647,9 @@ namespace tether::bluetooth {
                 debug::log(WARN, "bluetooth: MAP session is not answering; reopening it");
                 map_failures = 0;
                 profiles->drop_map();
-                std::lock_guard<std::mutex> lock(g_map_mutex);
-                g_map_session.reset();
-                open_map_path.clear();
+                close_map_session();
             }
-            return;
+            return false;
         }
         map_failures = 0;
 
@@ -985,7 +658,7 @@ namespace tether::bluetooth {
         // shows one side of itself.
         if (map_lists_sent) {
             std::string sent_err;
-            auto sent = session->list_messages(MAP_FOLDER_SENT, MESSAGE_LIST_MAX, sent_err);
+            auto sent = session.list_messages(MAP_FOLDER_SENT, MESSAGE_LIST_MAX, sent_err);
             if (!sent_err.empty()) {
                 if (!map_session_dead(sent_err)) {
                     debug::log(WARN,
@@ -999,18 +672,12 @@ namespace tether::bluetooth {
                 listings.insert(listings.end(), sent.begin(), sent.end());
             }
         }
+        return true;
+    }
 
-        // A listing reports the message text in Subject, which is a preview.
-        // Line breaks arrive flattened to spaces and a long one is cut. The
-        // bMessage is the only source of the real body, so every message not
-        // seen before costs one OBEX Get.
-        struct Pending {
-            Message message;
-            const MapListing* listing;
-        };
-
-        std::vector<Pending> unseen;
-        std::optional<int64_t> newest_known;
+    std::vector<UnseenMessage> ConnectionState::find_unseen(const std::vector<MapListing>& listings,
+                                                            std::optional<int64_t>& newest_known) const {
+        std::vector<UnseenMessage> unseen;
         {
             std::lock_guard<std::mutex> lock(g_messages_mutex);
             if (map_session_backfill)
@@ -1038,69 +705,75 @@ namespace tether::bluetooth {
 
         // Newest first, so when the cap defers part of a backfill the messages
         // the user is looking at are the ones that get their real body now.
-        std::sort(unseen.begin(), unseen.end(), [](const Pending& a, const Pending& b) {
+        std::sort(unseen.begin(), unseen.end(), [](const UnseenMessage& a, const UnseenMessage& b) {
             return a.message.timestamp > b.message.timestamp;
         });
         if (unseen.size() > MESSAGE_BODY_FETCH_MAX)
             unseen.resize(MESSAGE_BODY_FETCH_MAX);
+        return unseen;
+    }
 
-        for (auto& pending : unseen) {
+    // A listing reports the message text in Subject, which is a preview.
+    // Line breaks arrive flattened to spaces and a long one is cut. The
+    // bMessage is the only source of the real body, so every message not
+    // seen before costs one OBEX Get.
+    static void fetch_bodies(MapSession& session, std::vector<UnseenMessage>& unseen) {
+        for (auto& [message, listing] : unseen) {
             BMessage parsed;
             std::string body_err;
-            if (session->fetch_bmessage(pending.listing->handle, parsed, body_err))
-                pending.message.body = parsed.body;
+            if (session.fetch_bmessage(listing->handle, parsed, body_err))
+                message.body = parsed.body;
             else
-                debug::log(DEBUG,
-                           "bluetooth: no bMessage for {} ({}); keeping the listing preview",
-                           pending.message.handle,
-                           body_err);
+                debug::log(
+                    DEBUG, "bluetooth: no bMessage for {} ({}); keeping the listing preview", message.handle, body_err);
         }
+    }
 
+    // Adds the messages to the store and returns the ones that were new to it.
+    static std::vector<Message> file_messages(std::vector<UnseenMessage>& unseen, int64_t listed_at) {
         std::vector<Message> fresh;
-        {
-            std::lock_guard<std::mutex> lock(g_messages_mutex);
-            for (auto& pending : unseen) {
-                const MapListing& listing = *pending.listing;
-                Message& message = pending.message;
+        std::lock_guard<std::mutex> lock(g_messages_mutex);
+        for (auto& [message, source] : unseen) {
+            const MapListing& listing = *source;
 
-                // raw, before anything here can correct or discard it
-                if (listing.sent || is_outgoing_folder(listing.folder))
-                    debug::log(DEBUG,
-                               "bluetooth: phone lists sent msg folder='{}' recipient=[{}] sender=[{}] handle={}",
-                               listing.folder,
-                               listing.recipient_address,
-                               listing.sender_address,
-                               listing.handle);
+            // raw, before anything here can correct or discard it
+            if (listing.sent || is_outgoing_folder(listing.folder))
+                debug::log(DEBUG,
+                           "bluetooth: phone lists sent msg folder='{}' recipient=[{}] sender=[{}] handle={}",
+                           listing.folder,
+                           listing.recipient_address,
+                           listing.sender_address,
+                           listing.handle);
 
-                // MAP gives a group message one sender and no conversation
-                // identifier. The correlated Messages notification is the only
-                // side channel, and an ambiguous match is refused rather than
-                // guessed: filing it wrongly would also aim a reply wrongly.
-                if (g_group_replies_enabled) {
-                    GroupInfo info;
-                    std::lock_guard<std::mutex> group_lock(g_group_mutex);
-                    if (g_correlator.correlate(message.body, now, info) == Correlation::Matched) {
-                        const std::string key = group_thread_key(info);
-                        if (!key.empty()) {
-
-                            const bool stale = !message.outgoing && roster_contradicted(key, message.thread_key);
-
-                            // The sender label is display only and never becomes
-                            // part of the thread identity or the reply route.
-                            message.peer_name = info.sender;
-                            message.thread_key = key;
-                            const bool was_stale = g_group_info[key].route_invalidated;
-                            g_group_info[key] = info;
-                            g_group_info[key].route_invalidated = was_stale || stale;
-                        }
-                    }
-                }
-                if (g_messages.add(message))
-                    fresh.push_back(message);
-                else
-                    g_messages.set_read(message.handle, message.read);
-            }
+            assign_group_thread(message, listed_at);
+            if (g_messages.add(message))
+                fresh.push_back(message);
+            else
+                g_messages.set_read(message.handle, message.read);
         }
+        return fresh;
+    }
+
+    // Pulls the inbox and folds it into the store, announcing anything new.
+    void ConnectionState::sync_messages(int64_t now) {
+        open_journal_after_unlock();
+
+        if (!follow_map_session() || now < next_message_poll)
+            return;
+        next_message_poll = now + MESSAGE_POLL_SECONDS;
+
+        const auto session = current_map_session();
+        // Wall clock, like the notifications messages are matched to. Taken before the
+        // bodies are fetched, which can outlast the matching window.
+        const int64_t listed_at = static_cast<int64_t>(std::time(nullptr));
+        std::vector<MapListing> listings;
+        if (!session || !list_folders(*session, listings))
+            return;
+
+        std::optional<int64_t> newest_known;
+        auto unseen = find_unseen(listings, newest_known);
+        fetch_bodies(*session, unseen);
+        const auto fresh = file_messages(unseen, listed_at);
 
         const bool backfill = map_session_backfill;
         map_session_backfill = false;
@@ -1116,8 +789,8 @@ namespace tether::bluetooth {
         if (backfill && !fresh.empty() && on_backfill)
             on_backfill(fresh, newest_known);
     }
+
     // Pull the phonebook once per session, retrying a failed transfer with backoff.
-    // Pull the phonebook once per session, retrying a failed transfer after a cooldown.
     void ConnectionState::sync_contacts() {
         if (!profiles->status().pbap_open) {
             contact_pull.set_session({});
@@ -1154,10 +827,8 @@ namespace tether::bluetooth {
         else
             debug::log(INFO, "bluetooth: favorites unavailable: {}", err);
 
-        {
-            std::lock_guard<std::mutex> lock(g_messages_mutex);
-            contact_store().set(std::move(contacts));
-        }
+        std::lock_guard<std::mutex> lock(g_messages_mutex);
+        contact_store().set(std::move(contacts));
         save_contacts(contact_store());
         debug::log(INFO, "bluetooth: pulled {} contacts, {} favorites", contact_store().size(), favorites.size());
     }
@@ -1204,8 +875,7 @@ namespace tether::bluetooth {
             std::string name = card.name;
             if (name.empty() && !number.empty())
                 name = contact_store().name_for("tel:" + number);
-            std::string type = card.call_type;
-            std::transform(type.begin(), type.end(), type.begin(), [](unsigned char c) { return std::tolower(c); });
+            const std::string type = lower(card.call_type);
 
             nlohmann::json entry;
             entry["number"] = number;
@@ -1533,12 +1203,8 @@ namespace tether::bluetooth {
             contact_store() = load_contacts();
             restore_removed_threads();
             if (g_journal.open()) {
-                const int64_t now = static_cast<int64_t>(std::time(nullptr));
-                auto history = g_journal.load(now);
-                for (const auto& message : history)
-                    g_messages.add(message);
-                g_journal.compact(history);
-                debug::log(INFO, "bluetooth: replayed {} message(s) from the journal", history.size());
+                const size_t replayed = replay_journal();
+                debug::log(INFO, "bluetooth: replayed {} message(s) from the journal", replayed);
             }
         }
         state_->bearer_ops = std::make_unique<BluezBearerOps>(*state_->monitor, address);

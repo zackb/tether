@@ -1,4 +1,5 @@
 #include "tether/bluetooth/journal.hpp"
+#include "tether/core.hpp"
 #include "tether/log.hpp"
 #include "tether/paths.hpp"
 #include "tether/secret_store.hpp"
@@ -47,9 +48,7 @@ namespace tether::bluetooth {
 
     std::string journal_path() { return journal_path(secret::retention()); }
 
-    std::string serialize_message_line(const Message& message) {
-        return secret::seal(to_json(message).dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
-    }
+    std::string serialize_message_line(const Message& message) { return secret::seal(dump_lossy(to_json(message))); }
 
     bool deserialize_message_line(const std::string& line, Message& out) {
         std::string text;

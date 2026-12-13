@@ -1,4 +1,5 @@
 #include "tether/bluetooth/agent.hpp"
+#include "dbus_util.hpp"
 #include "tether/log.hpp"
 
 #include <algorithm>
@@ -8,7 +9,6 @@ namespace tether::bluetooth {
 
     namespace {
 
-        constexpr const char* BLUEZ_NAME = "org.bluez";
         constexpr const char* AGENT_PATH = "/org/tether/bt_agent";
         constexpr const char* AGENT_MANAGER = "org.bluez.AgentManager1";
         // DisplayYesNo yields numeric comparison, the only method Tether supports.
@@ -51,13 +51,6 @@ namespace tether::bluetooth {
 </node>)XML";
 
         constexpr const char* ERROR_REJECTED = "org.bluez.Error.Rejected";
-
-        bool iequals(const std::string& a, const std::string& b) {
-            return a.size() == b.size() &&
-                   std::equal(a.begin(), a.end(), b.begin(), [](unsigned char x, unsigned char y) {
-                       return std::tolower(x) == std::tolower(y);
-                   });
-        }
 
     } // namespace
 
@@ -240,64 +233,42 @@ namespace tether::bluetooth {
         if (state_->registration_id == 0)
             return false;
 
-        GError* error = nullptr;
-        GVariant* reply = g_dbus_connection_call_sync(state_->conn,
-                                                      BLUEZ_NAME,
-                                                      "/org/bluez",
-                                                      AGENT_MANAGER,
-                                                      "RegisterAgent",
-                                                      g_variant_new("(os)", state_->path.c_str(), AGENT_CAPABILITY),
-                                                      nullptr,
-                                                      G_DBUS_CALL_FLAGS_NONE,
-                                                      5000,
-                                                      nullptr,
-                                                      &error);
-        if (!reply) {
-            debug::log(ERR, "bluetooth: RegisterAgent failed: {}", error ? error->message : "unknown");
-            g_clear_error(&error);
+        std::string err;
+        if (!call_void(state_->conn,
+                       BLUEZ_NAME,
+                       "/org/bluez",
+                       AGENT_MANAGER,
+                       "RegisterAgent",
+                       g_variant_new("(os)", state_->path.c_str(), AGENT_CAPABILITY),
+                       5000,
+                       &err)) {
+            debug::log(ERR, "bluetooth: RegisterAgent failed: {}", err);
             return false;
         }
-        g_variant_unref(reply);
         state_->registered_with_bluez = true;
 
-        reply = g_dbus_connection_call_sync(state_->conn,
-                                            BLUEZ_NAME,
-                                            "/org/bluez",
-                                            AGENT_MANAGER,
-                                            "RequestDefaultAgent",
-                                            g_variant_new("(o)", state_->path.c_str()),
-                                            nullptr,
-                                            G_DBUS_CALL_FLAGS_NONE,
-                                            5000,
-                                            nullptr,
-                                            &error);
-        if (!reply) {
-            debug::log(WARN, "bluetooth: RequestDefaultAgent failed: {}", error ? error->message : "unknown");
-            g_clear_error(&error);
-            // Keep going: pairing can still succeed if no other agent competes.
-        } else {
-            g_variant_unref(reply);
-        }
+        // Keep going on failure: pairing can still succeed if no other agent competes.
+        if (!call_void(state_->conn,
+                       BLUEZ_NAME,
+                       "/org/bluez",
+                       AGENT_MANAGER,
+                       "RequestDefaultAgent",
+                       g_variant_new("(o)", state_->path.c_str()),
+                       5000,
+                       &err))
+            debug::log(WARN, "bluetooth: RequestDefaultAgent failed: {}", err);
         return true;
     }
 
     void PairingAgent::unregister_with_bluez() {
         if (state_->registered_with_bluez) {
-            GError* error = nullptr;
-            GVariant* reply = g_dbus_connection_call_sync(state_->conn,
-                                                          BLUEZ_NAME,
-                                                          "/org/bluez",
-                                                          AGENT_MANAGER,
-                                                          "UnregisterAgent",
-                                                          g_variant_new("(o)", state_->path.c_str()),
-                                                          nullptr,
-                                                          G_DBUS_CALL_FLAGS_NONE,
-                                                          5000,
-                                                          nullptr,
-                                                          &error);
-            if (reply)
-                g_variant_unref(reply);
-            g_clear_error(&error);
+            call_void(state_->conn,
+                      BLUEZ_NAME,
+                      "/org/bluez",
+                      AGENT_MANAGER,
+                      "UnregisterAgent",
+                      g_variant_new("(o)", state_->path.c_str()),
+                      5000);
             state_->registered_with_bluez = false;
         }
     }

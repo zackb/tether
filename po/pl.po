@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-07 18:53-0800\n"
+"POT-Creation-Date: 2026-12-12 16:04-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Polish\n"
@@ -19,439 +19,177 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
 "|| n%100>=20) ? 1 : 2);\n"
 
-#: src/cli/main.cpp
-msgid "yes"
-msgstr "tak"
+#: src/cli/bt_commands.cpp
+msgid "Bluetooth enabled.\n"
+msgstr "Bluetooth włączony.\n"
 
-#: src/cli/main.cpp
-msgid "no"
-msgstr "nie"
-
-#: src/cli/main.cpp
-msgid "Show this help message."
-msgstr "Wyświetl tę pomoc."
-
-#: src/cli/main.cpp
-msgid "Print the tether version."
-msgstr "Wyświetl wersję tether."
-
-#: src/cli/main.cpp
-msgid "Retrieve the current Wayland clipboard text."
-msgstr "Pobierz bieżący tekst ze schowka Waylanda."
-
-#: src/cli/main.cpp
-msgid "Take string input and copy it to the local Wayland clipboard."
-msgstr "Wczytaj tekst z wejścia i skopiuj go do lokalnego schowka Waylanda."
-
-#: src/cli/main.cpp
-msgid "Send the current Wayland clipboard to connected devices."
-msgstr "Wyślij bieżący schowek Wayland do połączonych urządzeń."
-
-#: src/cli/main.cpp
-msgid "Send a file through tether."
-msgstr "Wyślij plik przez tether."
-
-#: src/cli/main.cpp
-msgid "With --send-file, send to one paired device (name or fingerprint)."
-msgstr ""
-"Z --send-file wysyła do jednego sparowanego urządzenia (nazwa lub odcisk)."
-
-#: src/cli/main.cpp
-msgid "Start the browser Native Messaging Host proxy loop."
-msgstr "Uruchom pętlę proxy Native Messaging Host przeglądarki."
-
-#: src/cli/main.cpp
-msgid "Scan the local network for tetherd instances via mDNS."
-msgstr "Przeszukaj sieć lokalną w poszukiwaniu instancji tetherd przez mDNS."
-
-#: src/cli/main.cpp
-msgid "Connect over TCP to daemon ip instead of UNIX Socket."
-msgstr "Połącz się przez TCP z ip demona zamiast z gniazdem UNIX."
-
-#: src/cli/main.cpp
-msgid "Connect over TCP port (default 5134)."
-msgstr "Port TCP połączenia (domyślnie 5134)."
-
-#: src/cli/main.cpp
-msgid "Discovery scan duration in milliseconds (default 3000)."
-msgstr "Czas trwania wyszukiwania w milisekundach (domyślnie 3000)."
-
-#: src/cli/main.cpp
-msgid "List all paired connection devices."
-msgstr "Wypisz wszystkie sparowane urządzenia."
-
-#: src/cli/main.cpp
-msgid "List the networks this computer is on and whether Tether shows on them."
-msgstr ""
-"Wyświetl sieci, w których jest ten komputer, i czy Tether jest w nich "
-"widoczny."
-
-#: src/cli/main.cpp
-msgid "Show Tether on a network. Without a key, the one hidden network."
-msgstr "Pokaż Tether w sieci. Bez klucza w jedynej ukrytej sieci."
-
-#: src/cli/main.cpp
-msgid "Hide Tether on a network again."
-msgstr "Ponownie ukryj Tether w sieci."
-
-#: src/cli/main.cpp
-msgid "Show Tether on trusted networks only, or on every network."
-msgstr "Pokazuj Tether tylko w zaufanych sieciach lub we wszystkich."
-
-#: src/cli/main.cpp
-msgid "Show the one-time system setup Bluetooth still needs."
-msgstr ""
-"Pokaż jednorazową konfigurację systemu, której Bluetooth jeszcze wymaga."
-
-#: src/cli/main.cpp
-msgid "Show Bluetooth adapter capability and delivery mode."
-msgstr "Pokaż możliwości adaptera Bluetooth i tryb dostarczania."
-
-#: src/cli/main.cpp
-msgid "List Bluetooth devices known to BlueZ."
-msgstr "Wypisz urządzenia Bluetooth znane BlueZ."
-
-#: src/cli/main.cpp
-msgid "Show Bluetooth link and profile connection state."
-msgstr "Pokaż stan połączenia Bluetooth i profili."
-
-#: src/cli/main.cpp
-msgid "Show AirPods and case battery."
-msgstr "Pokaż poziom baterii AirPods i etui."
-
-#: src/cli/main.cpp
-msgid "Manage AirPods from Tether at all: on or off."
-msgstr "Zarządzanie AirPods przez Tether: on lub off."
-
-#: src/cli/main.cpp
-msgid "Set the AirPods listening mode: off, anc, transparency, adaptive."
-msgstr "Ustaw tryb słuchania AirPods: off, anc, transparency, adaptive."
-
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid ""
-"Pause local playback when an AirPod is removed: never, one-removed, both-"
-"removed."
+"Bluetooth disabled. Tether will not reconnect the iPhone. A link that is\n"
+"already up stays up until you disconnect it or the phone goes out of range.\n"
 msgstr ""
-"Wstrzymaj lokalne odtwarzanie po wyjęciu AirPoda: never, one-removed, both-"
-"removed."
+"Bluetooth wyłączony. Tether nie połączy iPhone'a ponownie. Połączenie, "
+"które\n"
+"już działa, pozostanie aktywne, dopóki go nie rozłączysz lub telefon nie "
+"wyjdzie poza zasięg.\n"
 
-#: src/cli/main.cpp
-msgid "Hand the AirPods to the iPhone during a call: on or off."
-msgstr "Przekaż AirPods do iPhone’a na czas rozmowy: on lub off."
+#: src/cli/bt_commands.cpp
+msgid "Notification mirroring enabled."
+msgstr "Kopiowanie powiadomień włączone."
 
-#: src/cli/main.cpp
-msgid "Lock the session when the iPhone goes out of range: on or off."
-msgstr "Zablokuj sesję, gdy iPhone znajdzie się poza zasięgiem: on lub off."
+#: src/cli/bt_commands.cpp
+msgid "Notification mirroring disabled."
+msgstr "Kopiowanie powiadomień wyłączone."
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
+msgid "Notification contents enabled."
+msgstr "Treść powiadomień włączona."
+
+#: src/cli/bt_commands.cpp
+msgid "Notification contents disabled."
+msgstr "Treść powiadomień wyłączona."
+
+#: src/cli/bt_commands.cpp
+msgid "Real app icons enabled."
+msgstr "Prawdziwe ikony aplikacji włączone."
+
+#: src/cli/bt_commands.cpp
+msgid "Real app icons disabled."
+msgstr "Prawdziwe ikony aplikacji wyłączone."
+
+#: src/cli/bt_commands.cpp
+msgid "Call control enabled."
+msgstr "Sterowanie połączeniami włączone."
+
+#: src/cli/bt_commands.cpp
+msgid "Call control disabled."
+msgstr "Sterowanie połączeniami wyłączone."
+
+#: src/cli/bt_commands.cpp
+msgid "The session will lock when the iPhone goes out of range."
+msgstr "Sesja zostanie zablokowana, gdy iPhone znajdzie się poza zasięgiem."
+
+#: src/cli/bt_commands.cpp
+msgid "Locking on the iPhone going out of range is off."
+msgstr "Blokowanie, gdy iPhone znajdzie się poza zasięgiem, jest wyłączone."
+
+#: src/cli/bt_commands.cpp
 msgid ""
-"Release messages and contacts while this computer is locked or idle: on or "
-"off."
+"Messages and contacts will be released while this computer is locked or idle."
 msgstr ""
-"Zwalniaj wiadomości i kontakty, gdy ten komputer jest zablokowany lub "
-"bezczynny: on lub off."
+"Wiadomości i kontakty będą zwalniane, gdy ten komputer jest zablokowany lub "
+"bezczynny."
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid ""
-"Release a profile for another computer until claimed: map, pbap, ancs, or "
-"all."
+"Messages and contacts stay connected while this computer is locked or idle."
 msgstr ""
-"Zwolnij profil dla innego komputera do czasu przejęcia: map, pbap, ancs lub "
-"all."
+"Wiadomości i kontakty pozostają połączone, gdy ten komputer jest zablokowany "
+"lub bezczynny."
 
-#: src/cli/main.cpp
-msgid "Take back a released profile: map, pbap, ancs, or all."
-msgstr "Przejmij z powrotem zwolniony profil: map, pbap, ancs lub all."
+#: src/cli/bt_commands.cpp
+msgid "Tether is managing the AirPods."
+msgstr "Tether zarządza AirPods."
 
-#: src/cli/main.cpp
-msgid "List iPhone message conversations."
-msgstr "Wypisz rozmowy z wiadomościami z iPhone'a."
+#: src/cli/bt_commands.cpp
+msgid "Tether has released the AirPods channel for another program."
+msgstr "Tether zwolnił kanał AirPods dla innego programu."
 
-#: src/cli/main.cpp
-msgid "Show messages in one conversation."
-msgstr "Pokaż wiadomości jednej rozmowy."
-
-#: src/cli/main.cpp
-msgid "Reply in one conversation."
-msgstr "Odpowiedz w jednej rozmowie."
-
-#: src/cli/main.cpp
-msgid "List iPhone contacts, or search them by name or number."
-msgstr "Wypisz kontakty z iPhone'a lub wyszukaj je według nazwy albo numeru."
-
-#: src/cli/main.cpp
-msgid "List contacts by first or last name."
-msgstr "Sortuj kontakty według imienia lub nazwiska."
-
-#: src/cli/main.cpp
-msgid "Pair with an iPhone over Bluetooth."
-msgstr "Sparuj iPhone'a przez Bluetooth."
-
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid ""
-"Ask the iPhone to authenticate directly instead of connecting first. Tether "
-"falls back to this on its own; use it to skip straight there."
+"An iPhone call will hand the AirPods to the phone and take them back after."
 msgstr ""
-"Poproś iPhone'a o bezpośrednie uwierzytelnienie zamiast najpierw łączenia. "
-"Tether sam się do tego ucieka; użyj, aby przejść od razu."
+"Rozmowa na iPhonie przekaże mu AirPods, a po jej zakończeniu odbierze je z "
+"powrotem."
 
-#: src/cli/main.cpp
-msgid "Remove a Bluetooth bond."
-msgstr "Usuń powiązanie Bluetooth."
+#: src/cli/bt_commands.cpp
+msgid "AirPods handoff is off."
+msgstr "Przekazywanie AirPods jest wyłączone."
 
-#: src/cli/main.cpp
-msgid ""
-"Re-advertise for ANCS so the iPhone shows its permission toggles again, "
-"without removing the bond."
-msgstr ""
-"Ogłoś się ponownie dla ANCS, aby iPhone znów pokazał swoje uprawnienia, bez "
-"usuwania powiązania."
+#: src/cli/bt_commands.cpp src/cli/daemon_io.cpp src/cli/network_commands.cpp
+#: src/cli/share_commands.cpp
+msgid "Could not reach the daemon.\n"
+msgstr "Nie udało się połączyć z demonem.\n"
 
-#: src/cli/main.cpp
-msgid "Connect to the iPhone over Bluetooth, or stop."
-msgstr "Połącz się z iPhone'em przez Bluetooth albo przerwij."
+#: src/cli/bt_commands.cpp src/gtk/calls_view.cpp src/tui/calls.cpp
+msgid "The call could not be placed."
+msgstr "Nie udało się nawiązać połączenia."
 
-#: src/cli/main.cpp
-msgid "Turn notification mirroring on or off."
-msgstr "Włącz lub wyłącz kopiowanie powiadomień."
-
-#: src/cli/main.cpp
-msgid "Mirror notification titles and bodies, not just the app."
-msgstr "Kopiuj tytuły i treść powiadomień, nie tylko aplikację."
-
-#: src/cli/main.cpp
-msgid ""
-"Download each notifying app's real icon from Apple's App Store. Only the "
-"app's identifier is sent."
-msgstr ""
-"Pobiera prawdziwą ikonę każdej aplikacji wysyłającej powiadomienia z App "
-"Store firmy Apple. Wysyłany jest tylko identyfikator aplikacji."
-
-#: src/cli/main.cpp
-msgid ""
-"Stop desktop popups from an iPhone app, by name or bundle id. It still lists "
-"in --bt-notifications."
-msgstr ""
-"Wyłącza wyskakujące powiadomienia z aplikacji na iPhonie, według nazwy lub "
-"bundle id. Nadal widać ją w --bt-notifications."
-
-#: src/cli/main.cpp
-msgid "Show desktop popups from a muted iPhone app again."
-msgstr ""
-"Ponownie pokazuje wyskakujące powiadomienia z wyciszonej aplikacji na "
-"iPhonie."
-
-#: src/cli/main.cpp
-msgid ""
-"How message history and contacts are kept on disk. Encrypted uses a key from "
-"the desktop keyring; none deletes what is stored and keeps nothing further."
-msgstr ""
-"Jak historia wiadomości i kontakty są przechowywane na dysku. encrypted "
-"używa klucza z pęku kluczy środowiska; none usuwa zapisane dane i niczego "
-"dalej nie przechowuje."
-
-#: src/cli/main.cpp
-msgid "Choose which Bluetooth controller to use."
-msgstr "Wybiera używany adapter Bluetooth."
-
-#: src/cli/main.cpp
-msgid "List mirrored iPhone notifications."
-msgstr "Wypisz skopiowane powiadomienia z iPhone'a."
-
-#: src/cli/main.cpp
-msgid "List calls on the iPhone."
-msgstr "Wyświetl połączenia na iPhonie."
-
-#: src/cli/main.cpp
-msgid "Place a call from the iPhone."
-msgstr "Nawiąż połączenie z iPhone’a."
-
-#: src/cli/main.cpp
-msgid "Answer the ringing call."
-msgstr "Odbierz przychodzące połączenie."
-
-#: src/cli/main.cpp
-msgid "Hang up every call."
-msgstr "Zakończ wszystkie połączenia."
-
-#: src/cli/main.cpp
-msgid ""
-"Turn call control on or off. Calls run over Bluetooth Hands-Free; the audio "
-"stays on the iPhone."
-msgstr ""
-"Włącz lub wyłącz sterowanie połączeniami. Połączenia idą przez zestaw "
-"głośnomówiący Bluetooth; dźwięk zostaje na iPhonie."
-
-#: src/cli/main.cpp
-msgid ""
-"Play call audio on this computer, or leave it on the iPhone. Needs PipeWire "
-"to be the stack holding Hands-Free; off applies from the next call."
-msgstr ""
-"Odtwarzaj dźwięk połączenia na tym komputerze lub pozostaw go w iPhonie. "
-"Wymaga, aby zestaw głośnomówiący obsługiwał PipeWire; off działa od "
-"następnego połączenia."
-
-#: src/cli/main.cpp
-msgid ""
-"Play the iPhone's music and sounds on this computer, or keep them on the "
-"iPhone. auto leaves it to the iPhone and the audio server. Without an "
-"argument, show where it plays."
-msgstr ""
-"Odtwarza muzykę i dźwięki z iPhone'a na tym komputerze albo zostawia je na "
-"iPhonie. auto zostawia to iPhone'owi i serwerowi dźwięku. Bez argumentu "
-"pokazuje, gdzie są odtwarzane."
-
-#: src/cli/main.cpp
-msgid "Print a redacted Bluetooth report for a bug report."
-msgstr "Wypisz oczyszczony raport Bluetooth do zgłoszenia błędu."
-
-#: src/cli/main.cpp
-msgid ""
-"Install the browser and mail extension's native messaging manifests for this "
-"user. Needed only for portable builds; the distro packages install them "
-"system-wide."
-msgstr ""
-"Instaluje manifesty natywnej komunikacji rozszerzenia przeglądarki i poczty "
-"dla tego użytkownika. Potrzebne tylko w wersjach przenośnych; pakiety "
-"dystrybucji instalują je systemowo."
-
-#: src/cli/main.cpp
-msgid ""
-"Write the tether-btclass@.service unit, which sets the Bluetooth adapter "
-"class iOS requires. Needs root, and never enables it. Needed only for "
-"portable builds; the distro packages install it."
-msgstr ""
-"Zapisuje jednostkę tether-btclass@.service, która ustawia klasę adaptera "
-"Bluetooth wymaganą przez iOS. Wymaga roota i nigdy jej nie włącza. Potrzebne "
-"tylko dla wersji przenośnych; pakiety dystrybucji instalują ją same."
-
-#: src/cli/main.cpp
-msgid ""
-"Write the tetherd systemd user service for this user, and print how to "
-"enable it. Needed only for portable builds; the distro packages install it."
-msgstr ""
-"Zapisuje usługę użytkownika systemd tetherd dla tego użytkownika i wypisuje, "
-"jak ją włączyć. Potrzebne tylko dla przenośnych kompilacji; pakiety "
-"dystrybucji instalują ją same."
-
-#: src/cli/main.cpp
-msgid "Remove the tetherd systemd user service this user installed."
-msgstr ""
-"Usuwa usługę użytkownika systemd tetherd zainstalowaną przez tego "
-"użytkownika."
-
-#: src/cli/main.cpp
-msgid "Show what the daemon is doing: devices, links, and recent transfers."
-msgstr "Pokazuje, co robi demon: urządzenia, połączenia i ostatnie transfery."
-
-#: src/cli/main.cpp
-msgid "List Wi-Fi pairing requests waiting to be accepted."
-msgstr "Wyświetla żądania parowania przez Wi-Fi oczekujące na zaakceptowanie."
-
-#: src/cli/main.cpp
-msgid "Accept a pending pairing request locally."
-msgstr "Zaakceptuj lokalnie oczekujące żądanie parowania."
-
-#: src/cli/main.cpp
-msgid "Remove a Wi-Fi pairing and drop its session."
-msgstr "Usuń parowanie Wi-Fi i zakończ jego sesję."
-
-#: src/cli/main.cpp
-msgid "Send a pair_request over TCP to the daemon."
-msgstr "Wyślij pair_request do demona przez TCP."
-
-#: src/cli/main.cpp
-msgid "tether - Wayland companion CLI"
-msgstr "tether - towarzyszące narzędzie wiersza poleceń dla Waylanda"
-
-#: src/cli/main.cpp
-msgid "Options:"
-msgstr "Opcje:"
-
-#: src/cli/main.cpp
-msgid "Commands:"
-msgstr "Polecenia:"
-
-#: src/cli/main.cpp
-msgid "Any --bt-<name> flag, as a subcommand."
-msgstr "Dowolna flaga --bt-<name> jako podpolecenie."
-
-#: src/cli/main.cpp
-msgid "Examples:"
-msgstr "Przykłady:"
-
-#: src/cli/main.cpp
-#, c-format
-msgid "Installed %s\n"
-msgstr "Zainstalowano %s\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid ""
-"The Flatpak cannot see any browser or mail client yet. For each one you use, "
-"run its line, then run this again:\n"
-"\n"
-msgstr ""
-"Flatpak nie widzi jeszcze żadnej przeglądarki ani klienta poczty. Dla "
-"każdego, którego używasz, uruchom jego wiersz, a następnie uruchom to "
-"polecenie ponownie:\n"
-"\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid ""
-"No browser or mail client profile was found for this user, so nothing was "
-"installed. Start Firefox, Thunderbird, or Chromium once and run this again.\n"
-msgstr ""
-"Nie znaleziono profilu przeglądarki ani klienta poczty dla tego użytkownika, "
-"więc nic nie zainstalowano. Uruchom raz przeglądarkę Firefox, program "
-"Thunderbird lub Chromium i wykonaj to ponownie.\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid ""
-"\n"
-"Restart the browser or mail client to pick this up.\n"
-msgstr ""
-"\n"
-"Uruchom ponownie przeglądarkę lub klienta poczty, aby to zadziałało.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Writing {} needs root. Run this with sudo.\n"
-msgstr "Zapis {} wymaga roota. Uruchom to przez sudo.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Could not write {}.\n"
-msgstr "Nie udało się zapisać {}.\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid ""
-"\n"
-"It is not enabled. Run 'systemctl daemon-reload', then 'systemctl enable --"
-"now tether-btclass@hci0' to apply it.\n"
-msgstr ""
-"\n"
-"Nie jest włączona. Uruchom 'systemctl daemon-reload', a następnie 'systemctl "
-"enable --now tether-btclass@hci0', aby ją zastosować.\n"
-
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Could not read Bluetooth status from the daemon.\n"
 msgstr "Nie udało się odczytać stanu Bluetooth od demona.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
+msgid "The iPhone's audio plays on this computer."
+msgstr "Dźwięk z iPhone'a jest odtwarzany na tym komputerze."
+
+#: src/cli/bt_commands.cpp
+msgid "The iPhone's audio stays on the iPhone."
+msgstr "Dźwięk z iPhone'a zostaje na iPhonie."
+
+#: src/cli/bt_commands.cpp
+msgid ""
+"Unavailable: the iPhone is not connected over Classic, or the audio server "
+"does not offer the a2dp_sink role."
+msgstr ""
+"Niedostępne: iPhone nie jest połączony przez Bluetooth Classic albo serwer "
+"dźwięku nie oferuje roli a2dp_sink."
+
+#: src/cli/bt_commands.cpp
+#, c++-format
+msgid "Remembered choice: {}"
+msgstr "Zapamiętany wybór: {}"
+
+#: src/cli/bt_commands.cpp
+#, c-format
+msgid ""
+"\n"
+"  Cannot confirm the pairing code: input is not a terminal.\n"
+msgstr ""
+"\n"
+"  Nie można potwierdzić kodu parowania: wejście nie jest terminalem.\n"
+
+#: src/cli/bt_commands.cpp
+#, c-format
+msgid ""
+"\n"
+"  The iPhone should be showing this code: %s\n"
+"  Does it match? [y/N] "
+msgstr ""
+"\n"
+"  iPhone powinien pokazywać ten kod: %s\n"
+"  Czy się zgadza? [y/N] "
+
+#: src/cli/bt_commands.cpp
+msgid "Daemon closed the connection before the operation finished.\n"
+msgstr "Demon zamknął połączenie, zanim operacja się zakończyła.\n"
+
+#: src/cli/bt_commands.cpp src/gtk/devices_view.cpp src/tui/devices.cpp
+#, c++-format
+msgid ""
+"The running tetherd is {}, but this is tether {}. Stop it and it\n"
+"restarts on demand:\n"
+"    pkill tetherd\n"
+msgstr ""
+"Działający tetherd to {}, a to jest tether {}. Zatrzymaj go; uruchomi się "
+"ponownie na żądanie:\n"
+"    pkill tetherd\n"
+
+#: src/cli/bt_commands.cpp src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "an older build"
+msgstr "starsza wersja"
+
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid "Bluetooth: unavailable (is bluetoothd running?)\n"
 msgstr "Bluetooth: niedostępny (czy bluetoothd działa?)\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid "Bluetooth setup is complete. Nothing to do.\n"
 msgstr "Konfiguracja Bluetooth jest zakończona. Nie ma nic do zrobienia.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid ""
 "\n"
@@ -469,7 +207,7 @@ msgstr[2] ""
 "\n"
 "Pozostało %zu kroków, zanim funkcje Bluetooth iPhone'a zadziałają:\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid ""
 "\n"
@@ -478,123 +216,83 @@ msgstr ""
 "\n"
 "Potem uruchom ponownie 'tether --bt-setup', aby to potwierdzić.\n"
 
-#: src/cli/main.cpp
-msgid "Could not read status from the daemon.\n"
-msgstr "Nie udało się odczytać stanu z demona.\n"
-
-#: src/cli/main.cpp
-msgid "Tether shows on every network."
-msgstr "Tether jest widoczny we wszystkich sieciach."
-
-#: src/cli/main.cpp
-msgid "Tether shows on trusted networks only."
-msgstr "Tether jest widoczny tylko w zaufanych sieciach."
-
-#: src/cli/main.cpp
-msgid "shown "
-msgstr "widoczna"
-
-#: src/cli/main.cpp
-msgid "hidden"
-msgstr "ukryta"
-
-#: src/cli/main.cpp
-msgid "Expected trusted or all, e.g. --lan-scope trusted\n"
-msgstr "Oczekiwano trusted lub all, np. --lan-scope trusted\n"
-
-#: src/cli/main.cpp
-msgid "No network to change.\n"
-msgstr "Brak sieci do zmiany.\n"
-
-#: src/cli/main.cpp
-msgid "More than one network; pass a key from --networks.\n"
-msgstr "Więcej niż jedna sieć; podaj klucz z --networks.\n"
-
-#: src/cli/main.cpp
-msgid "Could not reach the daemon.\n"
-msgstr "Nie udało się połączyć z demonem.\n"
-
-#: src/cli/main.cpp
-msgid "Done."
-msgstr "Gotowe."
-
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Mode"
 msgstr "Tryb"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Bearer API"
 msgstr "API bearer"
 
-#: src/cli/main.cpp src/core/src/bluetooth/pairing.cpp
+#: src/cli/bt_commands.cpp src/core/src/bluetooth/pairing.cpp
 msgid "unknown"
 msgstr "nieznane"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Adapter"
 msgstr "Adapter"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c++-format
 msgid "powered={0} central={1} peripheral={2} advertising={3} class={4}"
 msgstr "włączony={0} centralny={1} peryferyjny={2} rozgłasza={3} klasa={4}"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "ok"
 msgstr "poprawna"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "wrong"
 msgstr "niepoprawna"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c++-format
 msgid "secure-connections={}"
 msgstr "Secure Connections={}"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Bond"
 msgstr "Powiązanie"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "BR/EDR, notifications live"
 msgstr "BR/EDR, powiadomienia aktywne"
 
-#: src/cli/main.cpp src/gtk/devices_view.cpp src/gtk/main.cpp
+#: src/cli/bt_commands.cpp src/gtk/devices_view.cpp src/gtk/main.cpp
 #: src/tui/devices.cpp src/tui/notifications.cpp
 msgid "Notifications"
 msgstr "Powiadomienia"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "mirroring on"
 msgstr "kopiowanie włączone"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "mirroring off (tether --bt-ancs on)"
 msgstr "kopiowanie wyłączone (tether --bt-ancs on)"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Muted"
 msgstr "Wyciszone"
 
-#: src/cli/main.cpp src/daemon/main.cpp src/gtk/main.cpp
+#: src/cli/bt_commands.cpp src/daemon/main.cpp src/gtk/main.cpp
 #: src/gtk/tether-gtk.desktop.in
 msgid "Tether"
 msgstr "Tether"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "connecting"
 msgstr "łączenie"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "off (--bt-enable on)"
 msgstr "wyłączone (--bt-enable on)"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "History"
 msgstr "Historia"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid ""
 "paused - the desktop keyring has no key to offer yet.\n"
 "Unlock it, or run 'tether --bt-retention plaintext'."
@@ -602,16 +300,16 @@ msgstr ""
 "wstrzymane – pęk kluczy pulpitu nie ma jeszcze klucza.\n"
 "Odblokuj go lub uruchom „tether --bt-retention plaintext”."
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "in use"
 msgstr "w użyciu"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c++-format
 msgid "Controller {} is not present; using the first powered one instead."
 msgstr "Adapter {} nie jest obecny; używany jest pierwszy włączony."
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid ""
 "\n"
@@ -629,45 +327,94 @@ msgstr[2] ""
 "\n"
 "Pozostało %zu kroków konfiguracji. Uruchom: tether --bt-setup\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Could not read Bluetooth devices from the daemon.\n"
 msgstr "Nie udało się odczytać urządzeń Bluetooth od demona.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid "No Bluetooth devices known to BlueZ.\n"
 msgstr "BlueZ nie zna żadnych urządzeń Bluetooth.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
+msgid "Could not read Bluetooth connection state from the daemon.\n"
+msgstr "Nie udało się odczytać stanu połączenia Bluetooth od demona.\n"
+
+#: src/cli/bt_commands.cpp
+msgid "Device present"
+msgstr "Urządzenie obecne"
+
+#: src/cli/bt_commands.cpp
+msgid "BR/EDR"
+msgstr "BR/EDR"
+
+#: src/cli/bt_commands.cpp
+msgid "LE"
+msgstr "LE"
+
+#: src/cli/bt_commands.cpp
+msgid "(bearer unavailable)"
+msgstr "(bearer niedostępny)"
+
+#: src/cli/bt_commands.cpp
+msgid "Messages (MAP)"
+msgstr "Wiadomości (MAP)"
+
+#: src/cli/bt_commands.cpp
+msgid "Contacts (PBAP)"
+msgstr "Kontakty (PBAP)"
+
+#: src/cli/bt_commands.cpp
+msgid "no carrier"
+msgstr "brak operatora"
+
+#: src/cli/bt_commands.cpp
+#, c++-format
+msgid " signal {}/5"
+msgstr " sygnał {}/5"
+
+#: src/cli/bt_commands.cpp src/ui_common/ui_text.cpp
+msgid "roaming"
+msgstr "roaming"
+
+#: src/cli/bt_commands.cpp
+msgid "Calls (HFP)"
+msgstr "Połączenia (HFP)"
+
+#: src/cli/bt_commands.cpp
+msgid "Battery"
+msgstr "Bateria"
+
+#: src/cli/bt_commands.cpp
 msgid "Could not read the AirPods battery from the daemon.\n"
 msgstr "Nie można odczytać poziomu baterii AirPods z demona.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "No AirPods connected.\n"
 msgstr "Nie podłączono żadnych AirPods.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "AirPods management is off.\n"
 msgstr "Zarządzanie AirPods jest wyłączone.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Left"
 msgstr "Lewa"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Right"
 msgstr "Prawa"
 
 #. TRANSLATORS: The AirPods charging case, on the device row beside the two earbuds.
-#: src/cli/main.cpp src/ui_common/ui_text.cpp
+#: src/cli/bt_commands.cpp src/ui_common/ui_text.cpp
 msgid "Case"
 msgstr "Etui"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Worn"
 msgstr "Noszone"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid ""
 "This computer does not present itself as Apple hardware, so a call hands the "
 "buds over by disconnecting them. See DeviceID in /etc/bluetooth/main.conf."
@@ -676,193 +423,140 @@ msgstr ""
 "przekazuje AirPods przez ich rozłączenie. Zobacz DeviceID w /etc/bluetooth/"
 "main.conf."
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
+msgid "Could not read Bluetooth diagnostics from the daemon.\n"
+msgstr "Nie udało się odczytać diagnostyki Bluetooth od demona.\n"
+
+#: src/cli/bt_commands.cpp
+msgid "Could not read conversations from the daemon.\n"
+msgstr "Nie udało się odczytać rozmów od demona.\n"
+
+#: src/cli/bt_commands.cpp
+#, c-format
+msgid "No conversations yet. Check 'tether --bt-connection'.\n"
+msgstr "Nie ma jeszcze rozmów. Sprawdź 'tether --bt-connection'.\n"
+
+#: src/cli/bt_commands.cpp
+#, c++-format
+msgid "({} unread)"
+msgid_plural "({} unread)"
+msgstr[0] "({} nieprzeczytana)"
+msgstr[1] "({} nieprzeczytane)"
+msgstr[2] "({} nieprzeczytanych)"
+
+#: src/cli/bt_commands.cpp
+msgid "Could not read contacts from the daemon.\n"
+msgstr "Nie udało się odczytać kontaktów od demona.\n"
+
+#: src/cli/bt_commands.cpp
+#, c-format
+msgid "No contacts yet. Check 'tether --bt-connection'.\n"
+msgstr "Nie ma jeszcze kontaktów. Sprawdź 'tether --bt-connection'.\n"
+
+#: src/cli/bt_commands.cpp
+#, c-format
+msgid "No contacts match %s\n"
+msgstr "Żaden kontakt nie pasuje do %s\n"
+
+#: src/cli/bt_commands.cpp
+msgid "A thread key is required, e.g. --bt-messages tel:+15551234567\n"
+msgstr "Wymagany jest klucz rozmowy, np. --bt-messages tel:+15551234567\n"
+
+#: src/cli/bt_commands.cpp
+msgid "Could not read messages from the daemon.\n"
+msgstr "Nie udało się odczytać wiadomości od demona.\n"
+
+#: src/cli/bt_commands.cpp
+#, c-format
+msgid "No messages in %s\n"
+msgstr "Brak wiadomości w %s\n"
+
+#: src/cli/bt_commands.cpp
+msgid "me"
+msgstr "ja"
+
+#: src/cli/bt_commands.cpp
+msgid "them"
+msgstr "oni"
+
+#: src/cli/bt_commands.cpp
+msgid "Could not read notifications from the daemon.\n"
+msgstr "Nie udało się odczytać powiadomień od demona.\n"
+
+#: src/cli/bt_commands.cpp
+#, c-format
+msgid "No notifications yet. Check 'tether --bt-connection'.\n"
+msgstr "Nie ma jeszcze powiadomień. Sprawdź 'tether --bt-connection'.\n"
+
+#: src/cli/bt_commands.cpp
+msgid "Could not read calls from the daemon.\n"
+msgstr "Nie można odczytać połączeń z usługi.\n"
+
+#: src/cli/bt_commands.cpp
+#, c-format
+msgid "No calls. Check 'tether --bt-connection'.\n"
+msgstr "Brak połączeń. Sprawdź 'tether --bt-connection'.\n"
+
+#: src/cli/bt_commands.cpp
+msgid "withheld"
+msgstr "zastrzeżony"
+
+#: src/cli/bt_commands.cpp
+#, c++-format
+msgid "Expected on or off, e.g. {} on\n"
+msgstr "Oczekiwano on lub off, np. {} on\n"
+
+#: src/cli/bt_commands.cpp
+msgid "Expected first or last, e.g. --bt-contacts-sort last\n"
+msgstr "Oczekiwano first lub last, np. --bt-contacts-sort last\n"
+
+#: src/cli/bt_commands.cpp
+msgid "Contacts sorted by last name."
+msgstr "Kontakty posortowane według nazwiska."
+
+#: src/cli/bt_commands.cpp
+msgid "Contacts sorted by first name."
+msgstr "Kontakty posortowane według imienia."
+
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid "Listening mode set to %s.\n"
 msgstr "Tryb słuchania ustawiony na %s.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "The listening mode could not be set."
 msgstr "Nie można ustawić trybu słuchania."
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Use never, one-removed or both-removed.\n"
 msgstr "Użyj never, one-removed lub both-removed.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid "Pause on removal set to %s.\n"
 msgstr "Wstrzymanie przy wyjęciu ustawione na %s.\n"
 
-#: src/cli/main.cpp
-msgid "Use on or off.\n"
-msgstr "Użyj on lub off.\n"
-
-#: src/cli/main.cpp
-msgid "Tether is managing the AirPods."
-msgstr "Tether zarządza AirPods."
-
-#: src/cli/main.cpp
-msgid "Tether has released the AirPods channel for another program."
-msgstr "Tether zwolnił kanał AirPods dla innego programu."
-
-#: src/cli/main.cpp
-msgid ""
-"An iPhone call will hand the AirPods to the phone and take them back after."
-msgstr ""
-"Rozmowa na iPhonie przekaże mu AirPods, a po jej zakończeniu odbierze je z "
-"powrotem."
-
-#: src/cli/main.cpp
-msgid "AirPods handoff is off."
-msgstr "Przekazywanie AirPods jest wyłączone."
-
-#: src/cli/main.cpp
-msgid "The session will lock when the iPhone goes out of range."
-msgstr "Sesja zostanie zablokowana, gdy iPhone znajdzie się poza zasięgiem."
-
-#: src/cli/main.cpp
-msgid "Locking on the iPhone going out of range is off."
-msgstr "Blokowanie, gdy iPhone znajdzie się poza zasięgiem, jest wyłączone."
-
-#: src/cli/main.cpp
-msgid ""
-"Messages and contacts will be released while this computer is locked or idle."
-msgstr ""
-"Wiadomości i kontakty będą zwalniane, gdy ten komputer jest zablokowany lub "
-"bezczynny."
-
-#: src/cli/main.cpp
-msgid ""
-"Messages and contacts stay connected while this computer is locked or idle."
-msgstr ""
-"Wiadomości i kontakty pozostają połączone, gdy ten komputer jest zablokowany "
-"lub bezczynny."
-
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 msgid "Use map, pbap, ancs, or all.\n"
 msgstr "Użyj map, pbap, ancs lub all.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid "Released %s on this computer.\n"
 msgstr "Zwolniono na tym komputerze: %s.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid "Claiming %s. If another computer holds it, release it there first.\n"
 msgstr ""
 "Przejmowanie %s. Jeśli trzyma go inny komputer, najpierw zwolnij go tam.\n"
 
-#: src/cli/main.cpp
-msgid "Daemon closed the connection before the operation finished.\n"
-msgstr "Demon zamknął połączenie, zanim operacja się zakończyła.\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid ""
-"\n"
-"  The iPhone should be showing this code: %s\n"
-"  Does it match? [y/N] "
-msgstr ""
-"\n"
-"  iPhone powinien pokazywać ten kod: %s\n"
-"  Czy się zgadza? [y/N] "
-
-#: src/cli/main.cpp
-#, c-format
-msgid ""
-"\n"
-"  Cannot confirm the pairing code: input is not a terminal.\n"
-msgstr ""
-"\n"
-"  Nie można potwierdzić kodu parowania: wejście nie jest terminalem.\n"
-
-#: src/cli/main.cpp
-msgid "Could not read Bluetooth connection state from the daemon.\n"
-msgstr "Nie udało się odczytać stanu połączenia Bluetooth od demona.\n"
-
-#: src/cli/main.cpp
-msgid "Device present"
-msgstr "Urządzenie obecne"
-
-#: src/cli/main.cpp
-msgid "BR/EDR"
-msgstr "BR/EDR"
-
-#: src/cli/main.cpp
-msgid "LE"
-msgstr "LE"
-
-#: src/cli/main.cpp
-msgid "(bearer unavailable)"
-msgstr "(bearer niedostępny)"
-
-#: src/cli/main.cpp
-msgid "Messages (MAP)"
-msgstr "Wiadomości (MAP)"
-
-#: src/cli/main.cpp
-msgid "Contacts (PBAP)"
-msgstr "Kontakty (PBAP)"
-
-#: src/cli/main.cpp
-msgid "no carrier"
-msgstr "brak operatora"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid " signal {}/5"
-msgstr " sygnał {}/5"
-
-#: src/cli/main.cpp src/ui_common/ui_text.cpp
-msgid "roaming"
-msgstr "roaming"
-
-#: src/cli/main.cpp
-msgid "Calls (HFP)"
-msgstr "Połączenia (HFP)"
-
-#: src/cli/main.cpp
-msgid "Battery"
-msgstr "Bateria"
-
-#: src/cli/main.cpp
-msgid "Could not read Bluetooth diagnostics from the daemon.\n"
-msgstr "Nie udało się odczytać diagnostyki Bluetooth od demona.\n"
-
-#: src/cli/main.cpp src/gtk/calls_view.cpp src/tui/calls.cpp
-msgid "The call could not be placed."
-msgstr "Nie udało się nawiązać połączenia."
-
-#: src/cli/main.cpp
-msgid "Could not read calls from the daemon.\n"
-msgstr "Nie można odczytać połączeń z usługi.\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid "No calls. Check 'tether --bt-connection'.\n"
-msgstr "Brak połączeń. Sprawdź 'tether --bt-connection'.\n"
-
-#: src/cli/main.cpp
-msgid "withheld"
-msgstr "zastrzeżony"
-
-#: src/cli/main.cpp
-msgid "Could not read notifications from the daemon.\n"
-msgstr "Nie udało się odczytać powiadomień od demona.\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid "No notifications yet. Check 'tether --bt-connection'.\n"
-msgstr "Nie ma jeszcze powiadomień. Sprawdź 'tether --bt-connection'.\n"
-
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c++-format
 msgid "Expected an app, e.g. {} Signal\n"
 msgstr "Oczekiwano aplikacji, np. {} Signal\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c++-format
 msgid ""
 "No mirrored notification from '{}'. Use its bundle id, e.g. "
@@ -871,241 +565,124 @@ msgstr ""
 "Brak powielonego powiadomienia z '{}'. Użyj jej bundle id, np. "
 "org.whispersystems.signal\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c++-format
 msgid "'{}' is not muted.\n"
 msgstr "'{}' nie jest wyciszona.\n"
 
-#: src/cli/main.cpp src/tui/notifications.cpp
+#: src/cli/bt_commands.cpp src/tui/notifications.cpp
 #, c++-format
 msgid "Popups from {} muted."
 msgstr "Wyciszono powiadomienia z {}."
 
-#: src/cli/main.cpp src/tui/notifications.cpp
+#: src/cli/bt_commands.cpp src/tui/notifications.cpp
 #, c++-format
 msgid "Popups from {} unmuted."
 msgstr "Przywrócono powiadomienia z {}."
 
-#: src/cli/main.cpp
-msgid "Could not read conversations from the daemon.\n"
-msgstr "Nie udało się odczytać rozmów od demona.\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid "No conversations yet. Check 'tether --bt-connection'.\n"
-msgstr "Nie ma jeszcze rozmów. Sprawdź 'tether --bt-connection'.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "({} unread)"
-msgid_plural "({} unread)"
-msgstr[0] "({} nieprzeczytana)"
-msgstr[1] "({} nieprzeczytane)"
-msgstr[2] "({} nieprzeczytanych)"
-
-#: src/cli/main.cpp src/gtk/devices_view.cpp src/tui/devices.cpp
-#, c++-format
-msgid ""
-"The running tetherd is {}, but this is tether {}. Stop it and it\n"
-"restarts on demand:\n"
-"    pkill tetherd\n"
+#: src/cli/bt_commands.cpp
+msgid "Expected encrypted, plaintext or none, e.g. --bt-retention encrypted\n"
 msgstr ""
-"Działający tetherd to {}, a to jest tether {}. Zatrzymaj go; uruchomi się "
-"ponownie na żądanie:\n"
-"    pkill tetherd\n"
+"Oczekiwano encrypted, plaintext lub none, np. --bt-retention encrypted\n"
 
-#: src/cli/main.cpp src/gtk/devices_view.cpp src/tui/devices.cpp
-msgid "an older build"
-msgstr "starsza wersja"
-
-#: src/cli/main.cpp
-msgid "Could not read contacts from the daemon.\n"
-msgstr "Nie udało się odczytać kontaktów od demona.\n"
-
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
-msgid "No contacts yet. Check 'tether --bt-connection'.\n"
-msgstr "Nie ma jeszcze kontaktów. Sprawdź 'tether --bt-connection'.\n"
+msgid "Deleting stored messages and contacts.\n"
+msgstr "Usuwanie zapisanych wiadomości i kontaktów.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
-msgid "No contacts match %s\n"
-msgstr "Żaden kontakt nie pasuje do %s\n"
+msgid "Retention set to %s.\n"
+msgstr "Przechowywanie ustawione na %s.\n"
 
-#: src/cli/main.cpp
-msgid "Could not read messages from the daemon.\n"
-msgstr "Nie udało się odczytać wiadomości od demona.\n"
+#: src/cli/bt_commands.cpp
+msgid "Expected a controller, e.g. --bt-adapter hci1, or --bt-adapter auto\n"
+msgstr "Oczekiwano adaptera, np. --bt-adapter hci1, lub --bt-adapter auto\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
+#, c++-format
+msgid "No Bluetooth controller matches '{}'. Available:\n"
+msgstr "Żaden adapter Bluetooth nie pasuje do „{}”. Dostępne:\n"
+
+#: src/cli/bt_commands.cpp
 #, c-format
-msgid "No messages in %s\n"
-msgstr "Brak wiadomości w %s\n"
+msgid "Controller selection is automatic: the first powered one.\n"
+msgstr "Wybór adaptera jest automatyczny: pierwszy włączony.\n"
 
-#: src/cli/main.cpp
-msgid "me"
-msgstr "ja"
+#: src/cli/bt_commands.cpp
+#, c++-format
+msgid "Using controller {}."
+msgstr "Używany adapter: {}."
 
-#: src/cli/main.cpp
-msgid "them"
-msgstr "oni"
+#: src/cli/bt_commands.cpp
+msgid "Expected here, phone or auto, e.g. --bt-phone-audio here\n"
+msgstr "Oczekiwano here, phone lub auto, np. --bt-phone-audio here\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
+msgid "The iPhone's audio comes to this computer."
+msgstr "Dźwięk z iPhone'a przechodzi na ten komputer."
+
+#: src/cli/bt_commands.cpp
+msgid "The iPhone's audio goes back to the iPhone."
+msgstr "Dźwięk z iPhone'a wraca na iPhone'a."
+
+#: src/cli/bt_commands.cpp
+msgid "Phone audio follows the iPhone and the audio server."
+msgstr "Dźwięk z telefonu zależy od iPhone'a i serwera dźwięku."
+
+#: src/cli/bt_commands.cpp
+msgid "A number is required, e.g. --bt-call +15551234567\n"
+msgstr "Wymagany jest numer, np. --bt-call +15551234567\n"
+
+#: src/cli/bt_commands.cpp
+msgid "Dialing."
+msgstr "Wybieranie numeru."
+
+#: src/cli/bt_commands.cpp
+msgid "Answering."
+msgstr "Odbieranie."
+
+#: src/cli/bt_commands.cpp
+msgid "Hanging up."
+msgstr "Rozłączanie."
+
+#: src/cli/bt_commands.cpp
+msgid "Call audio comes to this computer."
+msgstr "Dźwięk połączenia trafia na ten komputer."
+
+#: src/cli/bt_commands.cpp
+msgid "Call audio stays on the iPhone."
+msgstr "Dźwięk połączenia zostaje na iPhonie."
+
+#: src/cli/bt_commands.cpp
+msgid ""
+"A conversation and a message are required, e.g. --bt-send tel:+15551234567 "
+"\"hi\"\n"
+msgstr ""
+"Wymagana jest rozmowa i wiadomość, np. --bt-send tel:+15551234567 \"cześć\"\n"
+
+#: src/cli/bt_commands.cpp
 msgid "Daemon closed the connection before the message was sent.\n"
 msgstr "Demon zamknął połączenie, zanim wiadomość została wysłana.\n"
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
 #, c-format
 msgid "Sent to %s\n"
 msgstr "Wysłano do %s\n"
 
-#: src/cli/main.cpp src/gtk/messages_view.cpp src/tui/messages.cpp
+#: src/cli/bt_commands.cpp src/gtk/messages_view.cpp src/tui/messages.cpp
 msgid "The message was not sent."
 msgstr "Wiadomość nie została wysłana."
 
-#: src/cli/main.cpp
+#: src/cli/bt_commands.cpp
+msgid "A Bluetooth address is required, e.g. --bt-pair AA:BB:CC:DD:EE:FF\n"
+msgstr "Wymagany jest adres Bluetooth, np. --bt-pair AA:BB:CC:DD:EE:FF\n"
+
+#: src/cli/daemon_io.cpp
 msgid "Could not read the daemon's state.\n"
 msgstr "Nie udało się odczytać stanu demona.\n"
 
-#: src/cli/main.cpp
-#, c++-format
-msgid "No paired device named {}. Run 'tether status' to see them.\n"
-msgstr ""
-"Brak sparowanego urządzenia o nazwie {}. Uruchom 'tether status', aby je "
-"zobaczyć.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "More than one device is named {}; pass its fingerprint instead.\n"
-msgstr ""
-"Więcej niż jedno urządzenie nazywa się {}; podaj zamiast tego jego odcisk.\n"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "Transfer Failed: {}"
-msgstr "Przesyłanie nie powiodło się: {}"
-
-#: src/cli/main.cpp
-msgid "Daemon closed the connection before the file was sent.\n"
-msgstr "Demon zamknął połączenie, zanim plik został wysłany.\n"
-
-#: src/cli/main.cpp
-msgid "shown on every network"
-msgstr "widoczny we wszystkich sieciach"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "shown on {}"
-msgstr "widoczny w sieci {}"
-
-#: src/cli/main.cpp
-#, c++-format
-msgid "hidden on {} (tether --trust-network)"
-msgstr "ukryty w sieci {} (tether --trust-network)"
-
-#: src/cli/main.cpp
-msgid "no network"
-msgstr "brak sieci"
-
-#: src/cli/main.cpp
-msgid "Version"
-msgstr "Wersja"
-
-#: src/cli/main.cpp
-msgid "Daemon"
-msgstr "Demon"
-
-#: src/cli/main.cpp
-msgid "running"
-msgstr "działa"
-
-#: src/cli/main.cpp
-msgid "Clipboard"
-msgstr "Schowek"
-
-#: src/cli/main.cpp
-msgid "syncing"
-msgstr "synchronizuje"
-
-#: src/cli/main.cpp
-msgid "off, no Wayland data-control or X11 session"
-msgstr "wyłączone, brak Wayland data-control i sesji X11"
-
-#: src/cli/main.cpp
-msgid "mDNS"
-msgstr "mDNS"
-
-#: src/cli/main.cpp
-msgid "advertising"
-msgstr "rozgłasza"
-
-#: src/cli/main.cpp
-msgid "unavailable"
-msgstr "niedostępne"
-
-#: src/cli/main.cpp src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Networks"
-msgstr "Sieci"
-
-#: src/cli/main.cpp
-msgid "Firewall"
-msgstr "Zapora sieciowa"
-
-#: src/cli/main.cpp
-msgid "active, inbound 5134/tcp must be allowed"
-msgstr "aktywna, przychodzący ruch 5134/tcp musi być dozwolony"
-
-#: src/cli/main.cpp
-msgid "none detected"
-msgstr "nie wykryto"
-
-#: src/cli/main.cpp
-msgid "Paired devices"
-msgstr "Sparowane urządzenia"
-
-#: src/cli/main.cpp
-msgid "Pending requests"
-msgstr "Oczekujące żądania"
-
-#: src/cli/main.cpp
-msgid "Connected now"
-msgstr "Połączone teraz"
-
-#: src/cli/main.cpp
-msgid "paired"
-msgstr "sparowane"
-
-#: src/cli/main.cpp
-msgid "unpaired"
-msgstr "niesparowane"
-
-#: src/cli/main.cpp
-msgid "Recently received:"
-msgstr "Ostatnio odebrane:"
-
-#: src/cli/main.cpp
-#, c-format
-msgid ""
-"\n"
-"Run 'tether --pending' to see what is waiting to be accepted.\n"
-msgstr ""
-"\n"
-"Uruchom 'tether --pending', aby zobaczyć, co czeka na zaakceptowanie.\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid "No pairing requests are waiting.\n"
-msgstr "Brak oczekujących żądań parowania.\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid ""
-"\n"
-"Accept one with: tether --accept <fingerprint>\n"
-msgstr ""
-"\n"
-"Zaakceptuj jedno poleceniem: tether --accept <fingerprint>\n"
-
-#: src/cli/main.cpp
+#: src/cli/install_commands.cpp
 #, c-format
 msgid ""
 "No systemd on this machine, so there is no user service to manage. Start "
@@ -1116,7 +693,64 @@ msgstr ""
 "zarządzania. Uruchom tetherd tym, czego ten system używa do usług, albo "
 "pozwól, by klient uruchomił go na żądanie.\n"
 
-#: src/cli/main.cpp
+#: src/cli/install_commands.cpp
+#, c-format
+msgid "Installed %s\n"
+msgstr "Zainstalowano %s\n"
+
+#: src/cli/install_commands.cpp
+#, c-format
+msgid ""
+"The Flatpak cannot see any browser or mail client yet. For each one you use, "
+"run its line, then run this again:\n"
+"\n"
+msgstr ""
+"Flatpak nie widzi jeszcze żadnej przeglądarki ani klienta poczty. Dla "
+"każdego, którego używasz, uruchom jego wiersz, a następnie uruchom to "
+"polecenie ponownie:\n"
+"\n"
+
+#: src/cli/install_commands.cpp
+#, c-format
+msgid ""
+"No browser or mail client profile was found for this user, so nothing was "
+"installed. Start Firefox, Thunderbird, or Chromium once and run this again.\n"
+msgstr ""
+"Nie znaleziono profilu przeglądarki ani klienta poczty dla tego użytkownika, "
+"więc nic nie zainstalowano. Uruchom raz przeglądarkę Firefox, program "
+"Thunderbird lub Chromium i wykonaj to ponownie.\n"
+
+#: src/cli/install_commands.cpp
+#, c-format
+msgid ""
+"\n"
+"Restart the browser or mail client to pick this up.\n"
+msgstr ""
+"\n"
+"Uruchom ponownie przeglądarkę lub klienta poczty, aby to zadziałało.\n"
+
+#: src/cli/install_commands.cpp
+#, c++-format
+msgid "Writing {} needs root. Run this with sudo.\n"
+msgstr "Zapis {} wymaga roota. Uruchom to przez sudo.\n"
+
+#: src/cli/install_commands.cpp
+#, c++-format
+msgid "Could not write {}.\n"
+msgstr "Nie udało się zapisać {}.\n"
+
+#: src/cli/install_commands.cpp
+#, c-format
+msgid ""
+"\n"
+"It is not enabled. Run 'systemctl daemon-reload', then 'systemctl enable --"
+"now tether-btclass@hci0' to apply it.\n"
+msgstr ""
+"\n"
+"Nie jest włączona. Uruchom 'systemctl daemon-reload', a następnie 'systemctl "
+"enable --now tether-btclass@hci0', aby ją zastosować.\n"
+
+#: src/cli/install_commands.cpp
 #, c-format
 msgid ""
 "\n"
@@ -1142,17 +776,17 @@ msgstr ""
 "\n"
 "loginctl enable-linger $USER\n"
 
-#: src/cli/main.cpp
+#: src/cli/install_commands.cpp
 #, c-format
 msgid "No tetherd user service was installed for this user.\n"
 msgstr "Dla tego użytkownika nie zainstalowano usługi użytkownika tetherd.\n"
 
-#: src/cli/main.cpp
+#: src/cli/install_commands.cpp
 #, c-format
 msgid "Removed %s\n"
 msgstr "Usunięto %s\n"
 
-#: src/cli/main.cpp
+#: src/cli/install_commands.cpp
 #, c-format
 msgid ""
 "\n"
@@ -1160,38 +794,6 @@ msgid ""
 msgstr ""
 "\n"
 "Uruchom 'systemctl --user daemon-reload', aby o niej zapomniał.\n"
-
-#: src/cli/main.cpp
-msgid "--port expects a number.\n"
-msgstr "--port oczekuje liczby.\n"
-
-#: src/cli/main.cpp
-msgid "--timeout expects a number in milliseconds.\n"
-msgstr "--timeout oczekuje liczby w milisekundach.\n"
-
-#: src/cli/main.cpp
-msgid "Unknown action. Run tether --help for options\n"
-msgstr "Nieznane działanie. Uruchom tether --help, aby zobaczyć opcje\n"
-
-#: src/cli/main.cpp
-msgid "  No tetherd instances found.\n"
-msgstr "  Nie znaleziono żadnych instancji tetherd.\n"
-
-#: src/cli/main.cpp
-msgid "[new]"
-msgstr "[nowe]"
-
-#: src/cli/main.cpp
-msgid "[known]"
-msgstr "[znane]"
-
-#: src/cli/main.cpp
-#, c-format
-msgid "Found %zu device in %.1fs\n"
-msgid_plural "Found %zu devices in %.1fs\n"
-msgstr[0] "Znaleziono %zu urządzenie w %.1fs\n"
-msgstr[1] "Znaleziono %zu urządzenia w %.1fs\n"
-msgstr[2] "Znaleziono %zu urządzeń w %.1fs\n"
 
 #: src/cli/main.cpp
 msgid ""
@@ -1208,204 +810,581 @@ msgstr ""
 msgid "No daemon answered at {}:{}.\n"
 msgstr "Żaden demon nie odpowiedział na {}:{}.\n"
 
-#: src/cli/main.cpp
-msgid ""
-"Explicit framework connection locally rejected! Did you target explicitly "
-"invalid TLS or is daemon broken?\n"
-msgstr ""
-"Jawne połączenie frameworku zostało lokalnie odrzucone! Czy wskazano jawnie "
-"nieprawidłowy TLS, czy demon jest uszkodzony?\n"
+#: src/cli/network_commands.cpp
+msgid "shown on every network"
+msgstr "widoczny we wszystkich sieciach"
 
-#: src/cli/main.cpp
+#: src/cli/network_commands.cpp
+#, c++-format
+msgid "shown on {}"
+msgstr "widoczny w sieci {}"
+
+#: src/cli/network_commands.cpp
+#, c++-format
+msgid "hidden on {} (tether --trust-network)"
+msgstr "ukryty w sieci {} (tether --trust-network)"
+
+#: src/cli/network_commands.cpp
+msgid "no network"
+msgstr "brak sieci"
+
+#: src/cli/network_commands.cpp
+msgid "Version"
+msgstr "Wersja"
+
+#: src/cli/network_commands.cpp
+msgid "Daemon"
+msgstr "Demon"
+
+#: src/cli/network_commands.cpp
+msgid "running"
+msgstr "działa"
+
+#: src/cli/network_commands.cpp
+msgid "Clipboard"
+msgstr "Schowek"
+
+#: src/cli/network_commands.cpp
+msgid "syncing"
+msgstr "synchronizuje"
+
+#: src/cli/network_commands.cpp
+msgid "off, no Wayland data-control or X11 session"
+msgstr "wyłączone, brak Wayland data-control i sesji X11"
+
+#: src/cli/network_commands.cpp
+msgid "mDNS"
+msgstr "mDNS"
+
+#: src/cli/network_commands.cpp
+msgid "advertising"
+msgstr "rozgłasza"
+
+#: src/cli/network_commands.cpp
+msgid "unavailable"
+msgstr "niedostępne"
+
+#: src/cli/network_commands.cpp src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Networks"
+msgstr "Sieci"
+
+#: src/cli/network_commands.cpp
+msgid "Firewall"
+msgstr "Zapora sieciowa"
+
+#: src/cli/network_commands.cpp
+msgid "active, inbound 5134/tcp must be allowed"
+msgstr "aktywna, przychodzący ruch 5134/tcp musi być dozwolony"
+
+#: src/cli/network_commands.cpp
+msgid "none detected"
+msgstr "nie wykryto"
+
+#: src/cli/network_commands.cpp
+msgid "Paired devices"
+msgstr "Sparowane urządzenia"
+
+#: src/cli/network_commands.cpp
+msgid "Pending requests"
+msgstr "Oczekujące żądania"
+
+#: src/cli/network_commands.cpp
+msgid "Connected now"
+msgstr "Połączone teraz"
+
+#: src/cli/network_commands.cpp
+msgid "paired"
+msgstr "sparowane"
+
+#: src/cli/network_commands.cpp
+msgid "unpaired"
+msgstr "niesparowane"
+
+#: src/cli/network_commands.cpp
+msgid "Recently received:"
+msgstr "Ostatnio odebrane:"
+
+#: src/cli/network_commands.cpp
+#, c-format
+msgid ""
+"\n"
+"Run 'tether --pending' to see what is waiting to be accepted.\n"
+msgstr ""
+"\n"
+"Uruchom 'tether --pending', aby zobaczyć, co czeka na zaakceptowanie.\n"
+
+#: src/cli/network_commands.cpp
+#, c-format
+msgid "No pairing requests are waiting.\n"
+msgstr "Brak oczekujących żądań parowania.\n"
+
+#: src/cli/network_commands.cpp
+#, c-format
+msgid ""
+"\n"
+"Accept one with: tether --accept <fingerprint>\n"
+msgstr ""
+"\n"
+"Zaakceptuj jedno poleceniem: tether --accept <fingerprint>\n"
+
+#: src/cli/network_commands.cpp
 msgid "--forget expects a fingerprint.\n"
 msgstr "--forget oczekuje odcisku.\n"
 
-#: src/cli/main.cpp
+#: src/cli/network_commands.cpp
 msgid "No paired device with that fingerprint.\n"
 msgstr "Brak sparowanego urządzenia o tym odcisku.\n"
 
-#: src/cli/main.cpp
-msgid "A number is required, e.g. --bt-call +15551234567\n"
-msgstr "Wymagany jest numer, np. --bt-call +15551234567\n"
+#: src/cli/network_commands.cpp
+msgid "  No tetherd instances found.\n"
+msgstr "  Nie znaleziono żadnych instancji tetherd.\n"
 
-#: src/cli/main.cpp
-msgid "Dialing."
-msgstr "Wybieranie numeru."
+#: src/cli/network_commands.cpp
+msgid "[new]"
+msgstr "[nowe]"
 
-#: src/cli/main.cpp
-msgid "Answering."
-msgstr "Odbieranie."
+#: src/cli/network_commands.cpp
+msgid "[known]"
+msgstr "[znane]"
 
-#: src/cli/main.cpp
-msgid "Call audio comes to this computer."
-msgstr "Dźwięk połączenia trafia na ten komputer."
+#: src/cli/network_commands.cpp
+#, c-format
+msgid "Found %zu device in %.1fs\n"
+msgid_plural "Found %zu devices in %.1fs\n"
+msgstr[0] "Znaleziono %zu urządzenie w %.1fs\n"
+msgstr[1] "Znaleziono %zu urządzenia w %.1fs\n"
+msgstr[2] "Znaleziono %zu urządzeń w %.1fs\n"
 
-#: src/cli/main.cpp
-msgid "Call audio stays on the iPhone."
-msgstr "Dźwięk połączenia zostaje na iPhonie."
+#: src/cli/network_commands.cpp
+msgid "Could not read status from the daemon.\n"
+msgstr "Nie udało się odczytać stanu z demona.\n"
 
-#: src/cli/main.cpp
-msgid "Hanging up."
-msgstr "Rozłączanie."
+#: src/cli/network_commands.cpp
+msgid "Tether shows on every network."
+msgstr "Tether jest widoczny we wszystkich sieciach."
 
-#: src/cli/main.cpp
-msgid "Expected first or last, e.g. --bt-contacts-sort last\n"
-msgstr "Oczekiwano first lub last, np. --bt-contacts-sort last\n"
+#: src/cli/network_commands.cpp
+msgid "Tether shows on trusted networks only."
+msgstr "Tether jest widoczny tylko w zaufanych sieciach."
 
-#: src/cli/main.cpp
-msgid "Contacts sorted by last name."
-msgstr "Kontakty posortowane według nazwiska."
+#: src/cli/network_commands.cpp
+msgid "shown "
+msgstr "widoczna"
 
-#: src/cli/main.cpp
-msgid "Contacts sorted by first name."
-msgstr "Kontakty posortowane według imienia."
+#: src/cli/network_commands.cpp
+msgid "hidden"
+msgstr "ukryta"
 
-#: src/cli/main.cpp
-msgid "The iPhone's audio plays on this computer."
-msgstr "Dźwięk z iPhone'a jest odtwarzany na tym komputerze."
+#: src/cli/network_commands.cpp
+msgid "Expected trusted or all, e.g. --lan-scope trusted\n"
+msgstr "Oczekiwano trusted lub all, np. --lan-scope trusted\n"
 
-#: src/cli/main.cpp
-msgid "The iPhone's audio stays on the iPhone."
-msgstr "Dźwięk z iPhone'a zostaje na iPhonie."
+#: src/cli/network_commands.cpp
+msgid "No network to change.\n"
+msgstr "Brak sieci do zmiany.\n"
 
-#: src/cli/main.cpp
+#: src/cli/network_commands.cpp
+msgid "More than one network; pass a key from --networks.\n"
+msgstr "Więcej niż jedna sieć; podaj klucz z --networks.\n"
+
+#: src/cli/network_commands.cpp
+msgid "Done."
+msgstr "Gotowe."
+
+#: src/cli/options.cpp
+msgid "Show this help message."
+msgstr "Wyświetl tę pomoc."
+
+#: src/cli/options.cpp
+msgid "Print the tether version."
+msgstr "Wyświetl wersję tether."
+
+#: src/cli/options.cpp
+msgid "Retrieve the current Wayland clipboard text."
+msgstr "Pobierz bieżący tekst ze schowka Waylanda."
+
+#: src/cli/options.cpp
+msgid "Take string input and copy it to the local Wayland clipboard."
+msgstr "Wczytaj tekst z wejścia i skopiuj go do lokalnego schowka Waylanda."
+
+#: src/cli/options.cpp
+msgid "Send the current Wayland clipboard to connected devices."
+msgstr "Wyślij bieżący schowek Wayland do połączonych urządzeń."
+
+#: src/cli/options.cpp
+msgid "Send a file through tether."
+msgstr "Wyślij plik przez tether."
+
+#: src/cli/options.cpp
+msgid "With --send-file, send to one paired device (name or fingerprint)."
+msgstr ""
+"Z --send-file wysyła do jednego sparowanego urządzenia (nazwa lub odcisk)."
+
+#: src/cli/options.cpp
+msgid "Start the browser Native Messaging Host proxy loop."
+msgstr "Uruchom pętlę proxy Native Messaging Host przeglądarki."
+
+#: src/cli/options.cpp
+msgid "Scan the local network for tetherd instances via mDNS."
+msgstr "Przeszukaj sieć lokalną w poszukiwaniu instancji tetherd przez mDNS."
+
+#: src/cli/options.cpp
+msgid "Connect over TCP to daemon ip instead of UNIX Socket."
+msgstr "Połącz się przez TCP z ip demona zamiast z gniazdem UNIX."
+
+#: src/cli/options.cpp
+msgid "Connect over TCP port (default 5134)."
+msgstr "Port TCP połączenia (domyślnie 5134)."
+
+#: src/cli/options.cpp
+msgid "Discovery scan duration in milliseconds (default 3000)."
+msgstr "Czas trwania wyszukiwania w milisekundach (domyślnie 3000)."
+
+#: src/cli/options.cpp
+msgid "List all paired connection devices."
+msgstr "Wypisz wszystkie sparowane urządzenia."
+
+#: src/cli/options.cpp
+msgid "List the networks this computer is on and whether Tether shows on them."
+msgstr ""
+"Wyświetl sieci, w których jest ten komputer, i czy Tether jest w nich "
+"widoczny."
+
+#: src/cli/options.cpp
+msgid "Show Tether on a network. Without a key, the one hidden network."
+msgstr "Pokaż Tether w sieci. Bez klucza w jedynej ukrytej sieci."
+
+#: src/cli/options.cpp
+msgid "Hide Tether on a network again."
+msgstr "Ponownie ukryj Tether w sieci."
+
+#: src/cli/options.cpp
+msgid "Show Tether on trusted networks only, or on every network."
+msgstr "Pokazuj Tether tylko w zaufanych sieciach lub we wszystkich."
+
+#: src/cli/options.cpp
+msgid "Show the one-time system setup Bluetooth still needs."
+msgstr ""
+"Pokaż jednorazową konfigurację systemu, której Bluetooth jeszcze wymaga."
+
+#: src/cli/options.cpp
+msgid "Show Bluetooth adapter capability and delivery mode."
+msgstr "Pokaż możliwości adaptera Bluetooth i tryb dostarczania."
+
+#: src/cli/options.cpp
+msgid "List Bluetooth devices known to BlueZ."
+msgstr "Wypisz urządzenia Bluetooth znane BlueZ."
+
+#: src/cli/options.cpp
+msgid "Show Bluetooth link and profile connection state."
+msgstr "Pokaż stan połączenia Bluetooth i profili."
+
+#: src/cli/options.cpp
+msgid "Show AirPods and case battery."
+msgstr "Pokaż poziom baterii AirPods i etui."
+
+#: src/cli/options.cpp
+msgid "Manage AirPods from Tether at all: on or off."
+msgstr "Zarządzanie AirPods przez Tether: on lub off."
+
+#: src/cli/options.cpp
+msgid "Set the AirPods listening mode: off, anc, transparency, adaptive."
+msgstr "Ustaw tryb słuchania AirPods: off, anc, transparency, adaptive."
+
+#: src/cli/options.cpp
 msgid ""
-"Unavailable: the iPhone is not connected over Classic, or the audio server "
-"does not offer the a2dp_sink role."
+"Pause local playback when an AirPod is removed: never, one-removed, both-"
+"removed."
 msgstr ""
-"Niedostępne: iPhone nie jest połączony przez Bluetooth Classic albo serwer "
-"dźwięku nie oferuje roli a2dp_sink."
+"Wstrzymaj lokalne odtwarzanie po wyjęciu AirPoda: never, one-removed, both-"
+"removed."
 
-#: src/cli/main.cpp
-#, c++-format
-msgid "Remembered choice: {}"
-msgstr "Zapamiętany wybór: {}"
+#: src/cli/options.cpp
+msgid "Hand the AirPods to the iPhone during a call: on or off."
+msgstr "Przekaż AirPods do iPhone’a na czas rozmowy: on lub off."
 
-#: src/cli/main.cpp
-msgid "Expected here, phone or auto, e.g. --bt-phone-audio here\n"
-msgstr "Oczekiwano here, phone lub auto, np. --bt-phone-audio here\n"
+#: src/cli/options.cpp
+msgid "Lock the session when the iPhone goes out of range: on or off."
+msgstr "Zablokuj sesję, gdy iPhone znajdzie się poza zasięgiem: on lub off."
 
-#: src/cli/main.cpp
-msgid "The iPhone's audio comes to this computer."
-msgstr "Dźwięk z iPhone'a przechodzi na ten komputer."
-
-#: src/cli/main.cpp
-msgid "The iPhone's audio goes back to the iPhone."
-msgstr "Dźwięk z iPhone'a wraca na iPhone'a."
-
-#: src/cli/main.cpp
-msgid "Phone audio follows the iPhone and the audio server."
-msgstr "Dźwięk z telefonu zależy od iPhone'a i serwera dźwięku."
-
-#: src/cli/main.cpp
-msgid "Expected on or off, e.g. --bt-calls-enable on\n"
-msgstr "Oczekiwano on lub off, np. --bt-calls-enable on\n"
-
-#: src/cli/main.cpp
-msgid "Call control enabled."
-msgstr "Sterowanie połączeniami włączone."
-
-#: src/cli/main.cpp
-msgid "Call control disabled."
-msgstr "Sterowanie połączeniami wyłączone."
-
-#: src/cli/main.cpp
-msgid "A thread key is required, e.g. --bt-messages tel:+15551234567\n"
-msgstr "Wymagany jest klucz rozmowy, np. --bt-messages tel:+15551234567\n"
-
-#: src/cli/main.cpp
+#: src/cli/options.cpp
 msgid ""
-"A conversation and a message are required, e.g. --bt-send tel:+15551234567 "
-"\"hi\"\n"
+"Release messages and contacts while this computer is locked or idle: on or "
+"off."
 msgstr ""
-"Wymagana jest rozmowa i wiadomość, np. --bt-send tel:+15551234567 \"cześć\"\n"
+"Zwalniaj wiadomości i kontakty, gdy ten komputer jest zablokowany lub "
+"bezczynny: on lub off."
 
-#: src/cli/main.cpp
-msgid "A Bluetooth address is required, e.g. --bt-pair AA:BB:CC:DD:EE:FF\n"
-msgstr "Wymagany jest adres Bluetooth, np. --bt-pair AA:BB:CC:DD:EE:FF\n"
-
-#: src/cli/main.cpp
-msgid "Expected on or off, e.g. --bt-enable off\n"
-msgstr "Oczekiwano on lub off, np. --bt-enable off\n"
-
-#: src/cli/main.cpp
-#, c-format
-msgid "Bluetooth enabled.\n"
-msgstr "Bluetooth włączony.\n"
-
-#: src/cli/main.cpp
-#, c-format
+#: src/cli/options.cpp
 msgid ""
-"Bluetooth disabled. Tether will not reconnect the iPhone. A link that is\n"
-"already up stays up until you disconnect it or the phone goes out of range.\n"
+"Release a profile for another computer until claimed: map, pbap, ancs, or "
+"all."
 msgstr ""
-"Bluetooth wyłączony. Tether nie połączy iPhone'a ponownie. Połączenie, "
-"które\n"
-"już działa, pozostanie aktywne, dopóki go nie rozłączysz lub telefon nie "
-"wyjdzie poza zasięg.\n"
+"Zwolnij profil dla innego komputera do czasu przejęcia: map, pbap, ancs lub "
+"all."
 
-#: src/cli/main.cpp
-#, c++-format
-msgid "Expected on or off, e.g. {} on\n"
-msgstr "Oczekiwano on lub off, np. {} on\n"
+#: src/cli/options.cpp
+msgid "Take back a released profile: map, pbap, ancs, or all."
+msgstr "Przejmij z powrotem zwolniony profil: map, pbap, ancs lub all."
 
-#: src/cli/main.cpp
-msgid "Notification contents enabled."
-msgstr "Treść powiadomień włączona."
+#: src/cli/options.cpp
+msgid "List iPhone message conversations."
+msgstr "Wypisz rozmowy z wiadomościami z iPhone'a."
 
-#: src/cli/main.cpp
-msgid "Notification contents disabled."
-msgstr "Treść powiadomień wyłączona."
+#: src/cli/options.cpp
+msgid "Show messages in one conversation."
+msgstr "Pokaż wiadomości jednej rozmowy."
 
-#: src/cli/main.cpp
-msgid "Notification mirroring enabled."
-msgstr "Kopiowanie powiadomień włączone."
+#: src/cli/options.cpp
+msgid "Reply in one conversation."
+msgstr "Odpowiedz w jednej rozmowie."
 
-#: src/cli/main.cpp
-msgid "Notification mirroring disabled."
-msgstr "Kopiowanie powiadomień wyłączone."
+#: src/cli/options.cpp
+msgid "List iPhone contacts, or search them by name or number."
+msgstr "Wypisz kontakty z iPhone'a lub wyszukaj je według nazwy albo numeru."
 
-#: src/cli/main.cpp
-msgid "Real app icons enabled."
-msgstr "Prawdziwe ikony aplikacji włączone."
+#: src/cli/options.cpp
+msgid "List contacts by first or last name."
+msgstr "Sortuj kontakty według imienia lub nazwiska."
 
-#: src/cli/main.cpp
-msgid "Real app icons disabled."
-msgstr "Prawdziwe ikony aplikacji wyłączone."
+#: src/cli/options.cpp
+msgid "Pair with an iPhone over Bluetooth."
+msgstr "Sparuj iPhone'a przez Bluetooth."
 
-#: src/cli/main.cpp
-msgid "Expected encrypted, plaintext or none, e.g. --bt-retention encrypted\n"
+#: src/cli/options.cpp
+msgid ""
+"Ask the iPhone to authenticate directly instead of connecting first. Tether "
+"falls back to this on its own; use it to skip straight there."
 msgstr ""
-"Oczekiwano encrypted, plaintext lub none, np. --bt-retention encrypted\n"
+"Poproś iPhone'a o bezpośrednie uwierzytelnienie zamiast najpierw łączenia. "
+"Tether sam się do tego ucieka; użyj, aby przejść od razu."
 
-#: src/cli/main.cpp
-#, c-format
-msgid "Deleting stored messages and contacts.\n"
-msgstr "Usuwanie zapisanych wiadomości i kontaktów.\n"
+#: src/cli/options.cpp
+msgid "Remove a Bluetooth bond."
+msgstr "Usuń powiązanie Bluetooth."
 
-#: src/cli/main.cpp
-#, c-format
-msgid "Retention set to %s.\n"
-msgstr "Przechowywanie ustawione na %s.\n"
+#: src/cli/options.cpp
+msgid ""
+"Re-advertise for ANCS so the iPhone shows its permission toggles again, "
+"without removing the bond."
+msgstr ""
+"Ogłoś się ponownie dla ANCS, aby iPhone znów pokazał swoje uprawnienia, bez "
+"usuwania powiązania."
 
-#: src/cli/main.cpp
-msgid "Expected a controller, e.g. --bt-adapter hci1, or --bt-adapter auto\n"
-msgstr "Oczekiwano adaptera, np. --bt-adapter hci1, lub --bt-adapter auto\n"
+#: src/cli/options.cpp
+msgid "Connect to the iPhone over Bluetooth, or stop."
+msgstr "Połącz się z iPhone'em przez Bluetooth albo przerwij."
 
-#: src/cli/main.cpp
+#: src/cli/options.cpp
+msgid "Turn notification mirroring on or off."
+msgstr "Włącz lub wyłącz kopiowanie powiadomień."
+
+#: src/cli/options.cpp
+msgid "Mirror notification titles and bodies, not just the app."
+msgstr "Kopiuj tytuły i treść powiadomień, nie tylko aplikację."
+
+#: src/cli/options.cpp
+msgid ""
+"Download each notifying app's real icon from Apple's App Store. Only the "
+"app's identifier is sent."
+msgstr ""
+"Pobiera prawdziwą ikonę każdej aplikacji wysyłającej powiadomienia z App "
+"Store firmy Apple. Wysyłany jest tylko identyfikator aplikacji."
+
+#: src/cli/options.cpp
+msgid ""
+"Stop desktop popups from an iPhone app, by name or bundle id. It still lists "
+"in --bt-notifications."
+msgstr ""
+"Wyłącza wyskakujące powiadomienia z aplikacji na iPhonie, według nazwy lub "
+"bundle id. Nadal widać ją w --bt-notifications."
+
+#: src/cli/options.cpp
+msgid "Show desktop popups from a muted iPhone app again."
+msgstr ""
+"Ponownie pokazuje wyskakujące powiadomienia z wyciszonej aplikacji na "
+"iPhonie."
+
+#: src/cli/options.cpp
+msgid ""
+"How message history and contacts are kept on disk. Encrypted uses a key from "
+"the desktop keyring; none deletes what is stored and keeps nothing further."
+msgstr ""
+"Jak historia wiadomości i kontakty są przechowywane na dysku. encrypted "
+"używa klucza z pęku kluczy środowiska; none usuwa zapisane dane i niczego "
+"dalej nie przechowuje."
+
+#: src/cli/options.cpp
+msgid "Choose which Bluetooth controller to use."
+msgstr "Wybiera używany adapter Bluetooth."
+
+#: src/cli/options.cpp
+msgid "List mirrored iPhone notifications."
+msgstr "Wypisz skopiowane powiadomienia z iPhone'a."
+
+#: src/cli/options.cpp
+msgid "List calls on the iPhone."
+msgstr "Wyświetl połączenia na iPhonie."
+
+#: src/cli/options.cpp
+msgid "Place a call from the iPhone."
+msgstr "Nawiąż połączenie z iPhone’a."
+
+#: src/cli/options.cpp
+msgid "Answer the ringing call."
+msgstr "Odbierz przychodzące połączenie."
+
+#: src/cli/options.cpp
+msgid "Hang up every call."
+msgstr "Zakończ wszystkie połączenia."
+
+#: src/cli/options.cpp
+msgid ""
+"Turn call control on or off. Calls run over Bluetooth Hands-Free; the audio "
+"stays on the iPhone."
+msgstr ""
+"Włącz lub wyłącz sterowanie połączeniami. Połączenia idą przez zestaw "
+"głośnomówiący Bluetooth; dźwięk zostaje na iPhonie."
+
+#: src/cli/options.cpp
+msgid ""
+"Play call audio on this computer, or leave it on the iPhone. Needs PipeWire "
+"to be the stack holding Hands-Free; off applies from the next call."
+msgstr ""
+"Odtwarzaj dźwięk połączenia na tym komputerze lub pozostaw go w iPhonie. "
+"Wymaga, aby zestaw głośnomówiący obsługiwał PipeWire; off działa od "
+"następnego połączenia."
+
+#: src/cli/options.cpp
+msgid ""
+"Play the iPhone's music and sounds on this computer, or keep them on the "
+"iPhone. auto leaves it to the iPhone and the audio server. Without an "
+"argument, show where it plays."
+msgstr ""
+"Odtwarza muzykę i dźwięki z iPhone'a na tym komputerze albo zostawia je na "
+"iPhonie. auto zostawia to iPhone'owi i serwerowi dźwięku. Bez argumentu "
+"pokazuje, gdzie są odtwarzane."
+
+#: src/cli/options.cpp
+msgid "Print a redacted Bluetooth report for a bug report."
+msgstr "Wypisz oczyszczony raport Bluetooth do zgłoszenia błędu."
+
+#: src/cli/options.cpp
+msgid ""
+"Install the browser and mail extension's native messaging manifests for this "
+"user. Needed only for portable builds; the distro packages install them "
+"system-wide."
+msgstr ""
+"Instaluje manifesty natywnej komunikacji rozszerzenia przeglądarki i poczty "
+"dla tego użytkownika. Potrzebne tylko w wersjach przenośnych; pakiety "
+"dystrybucji instalują je systemowo."
+
+#: src/cli/options.cpp
+msgid ""
+"Write the tether-btclass@.service unit, which sets the Bluetooth adapter "
+"class iOS requires. Needs root, and never enables it. Needed only for "
+"portable builds; the distro packages install it."
+msgstr ""
+"Zapisuje jednostkę tether-btclass@.service, która ustawia klasę adaptera "
+"Bluetooth wymaganą przez iOS. Wymaga roota i nigdy jej nie włącza. Potrzebne "
+"tylko dla wersji przenośnych; pakiety dystrybucji instalują ją same."
+
+#: src/cli/options.cpp
+msgid ""
+"Write the tetherd systemd user service for this user, and print how to "
+"enable it. Needed only for portable builds; the distro packages install it."
+msgstr ""
+"Zapisuje usługę użytkownika systemd tetherd dla tego użytkownika i wypisuje, "
+"jak ją włączyć. Potrzebne tylko dla przenośnych kompilacji; pakiety "
+"dystrybucji instalują ją same."
+
+#: src/cli/options.cpp
+msgid "Remove the tetherd systemd user service this user installed."
+msgstr ""
+"Usuwa usługę użytkownika systemd tetherd zainstalowaną przez tego "
+"użytkownika."
+
+#: src/cli/options.cpp
+msgid "Show what the daemon is doing: devices, links, and recent transfers."
+msgstr "Pokazuje, co robi demon: urządzenia, połączenia i ostatnie transfery."
+
+#: src/cli/options.cpp
+msgid "List Wi-Fi pairing requests waiting to be accepted."
+msgstr "Wyświetla żądania parowania przez Wi-Fi oczekujące na zaakceptowanie."
+
+#: src/cli/options.cpp
+msgid "Accept a pending pairing request locally."
+msgstr "Zaakceptuj lokalnie oczekujące żądanie parowania."
+
+#: src/cli/options.cpp
+msgid "Remove a Wi-Fi pairing and drop its session."
+msgstr "Usuń parowanie Wi-Fi i zakończ jego sesję."
+
+#: src/cli/options.cpp
+msgid "Send a pair_request over TCP to the daemon."
+msgstr "Wyślij pair_request do demona przez TCP."
+
+#: src/cli/options.cpp
+msgid "--port expects a number.\n"
+msgstr "--port oczekuje liczby.\n"
+
+#: src/cli/options.cpp
+msgid "--timeout expects a number in milliseconds.\n"
+msgstr "--timeout oczekuje liczby w milisekundach.\n"
+
+#: src/cli/options.cpp
+msgid "Unknown action. Run tether --help for options\n"
+msgstr "Nieznane działanie. Uruchom tether --help, aby zobaczyć opcje\n"
+
+#: src/cli/options.cpp
+msgid "tether - Wayland companion CLI"
+msgstr "tether - towarzyszące narzędzie wiersza poleceń dla Waylanda"
+
+#: src/cli/options.cpp
+msgid "Options:"
+msgstr "Opcje:"
+
+#: src/cli/options.cpp
+msgid "Commands:"
+msgstr "Polecenia:"
+
+#: src/cli/options.cpp
+msgid "Any --bt-<name> flag, as a subcommand."
+msgstr "Dowolna flaga --bt-<name> jako podpolecenie."
+
+#: src/cli/options.cpp
+msgid "Examples:"
+msgstr "Przykłady:"
+
+#: src/cli/output.cpp
+msgid "yes"
+msgstr "tak"
+
+#: src/cli/output.cpp
+msgid "no"
+msgstr "nie"
+
+#: src/cli/share_commands.cpp
 #, c++-format
-msgid "No Bluetooth controller matches '{}'. Available:\n"
-msgstr "Żaden adapter Bluetooth nie pasuje do „{}”. Dostępne:\n"
+msgid "No paired device named {}. Run 'tether status' to see them.\n"
+msgstr ""
+"Brak sparowanego urządzenia o nazwie {}. Uruchom 'tether status', aby je "
+"zobaczyć.\n"
 
-#: src/cli/main.cpp
-#, c-format
-msgid "Controller selection is automatic: the first powered one.\n"
-msgstr "Wybór adaptera jest automatyczny: pierwszy włączony.\n"
-
-#: src/cli/main.cpp
+#: src/cli/share_commands.cpp
 #, c++-format
-msgid "Using controller {}."
-msgstr "Używany adapter: {}."
+msgid "More than one device is named {}; pass its fingerprint instead.\n"
+msgstr ""
+"Więcej niż jedno urządzenie nazywa się {}; podaj zamiast tego jego odcisk.\n"
+
+#: src/cli/share_commands.cpp
+#, c++-format
+msgid "Transfer Failed: {}"
+msgstr "Przesyłanie nie powiodło się: {}"
+
+#: src/cli/share_commands.cpp
+msgid "Daemon closed the connection before the file was sent.\n"
+msgstr "Demon zamknął połączenie, zanim plik został wysłany.\n"
 
 #: src/core/src/bluetooth/airpods.cpp
 msgid "The AirPods address could not be read."
@@ -1747,7 +1726,8 @@ msgstr "Nie udało się przygotować rozgłaszania ANCS."
 msgid "Could not advertise for ANCS: {}"
 msgstr "Nie udało się rozgłosić ANCS: {}"
 
-#: src/core/src/bluetooth/pairing.cpp src/core/src/net.cpp
+#: src/core/src/bluetooth/pairing.cpp src/core/src/bt_operations.cpp
+#: src/core/src/status.cpp src/core/src/unix_commands.cpp
 msgid "Bluetooth is unavailable."
 msgstr "Bluetooth jest niedostępny."
 
@@ -2033,60 +2013,33 @@ msgstr "Nieznana akcja połączenia."
 msgid "Not a DTMF sequence."
 msgstr "To nie jest sekwencja DTMF."
 
-#: src/core/src/net.cpp
+#: src/core/src/bt_operations.cpp
 msgid "A Bluetooth scan is already running."
 msgstr "Skanowanie Bluetooth już trwa."
 
-#: src/core/src/net.cpp
+#: src/core/src/bt_operations.cpp
 msgid "Bluetooth scan finished."
 msgstr "Skanowanie Bluetooth zakończone."
 
-#: src/core/src/net.cpp
-#, c++-format
-msgid "{} was not delivered: the phone did not wake."
-msgstr "{} nie został dostarczony: telefon się nie wybudził."
-
-#: src/core/src/net.cpp
-#, c++-format
-msgid "Sent {}"
-msgstr "Wysłano {}"
-
-#: src/core/src/net.cpp
-#, c++-format
-msgid "Send failed: {}"
-msgstr "Wysyłanie nie powiodło się: {}"
-
-#: src/core/src/net.cpp
-msgid "unknown error"
-msgstr "nieznany błąd"
-
-#: src/core/src/net.cpp
+#: src/core/src/bt_operations.cpp
 msgid "Another pairing attempt is already in progress."
 msgstr "Inna próba parowania już trwa."
 
-#: src/core/src/net.cpp src/gtk/devices_view.cpp src/tui/devices.cpp
+#: src/core/src/bt_operations.cpp src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "Bluetooth is unavailable on this machine."
 msgstr "Bluetooth jest niedostępny na tej maszynie."
 
-#: src/core/src/net.cpp
+#: src/core/src/bt_operations.cpp
 msgid "Not an AirPods device."
 msgstr "To nie jest urządzenie AirPods."
 
-#: src/core/src/net.cpp
-msgid "Unknown listening mode."
-msgstr "Nieznany tryb słuchania."
-
-#: src/core/src/net.cpp src/gtk/devices_view.cpp src/tui/devices.cpp
-msgid "No AirPods are connected."
-msgstr "Nie podłączono żadnych AirPods."
-
-#: src/core/src/net.cpp
+#: src/core/src/bt_operations.cpp
 msgid "Notification mirroring is already active; nothing to do."
 msgstr "Kopiowanie powiadomień jest już aktywne, nie ma nic do zrobienia."
 
 #. TRANSLATORS: "Show Message Notifications" and the Settings path are
 #. the iPhone's own wording; use Apple's for the target language.
-#: src/core/src/net.cpp
+#: src/core/src/bt_operations.cpp
 msgid ""
 "Asked the iPhone to re-offer notification access. Watch the connection "
 "status. If it does not go active within a minute or two, toggle Show Message "
@@ -2099,38 +2052,66 @@ msgstr ""
 "Bluetooth > (i) — czasem trzeba przyznać uprawnienie jeszcze raz, nawet gdy "
 "wygląda na włączone."
 
-#: src/core/src/net.cpp
+#: src/core/src/client.cpp src/core/src/outbox_delivery.cpp
+#: src/gtk/devices_view.cpp src/gtk/messages_view.cpp src/tui/devices.cpp
+#: src/tui/messages.cpp
+msgid "Could not reach the Tether daemon."
+msgstr "Nie udało się połączyć z demonem Tether."
+
+#: src/core/src/outbox_delivery.cpp
+#, c++-format
+msgid "Sent {}"
+msgstr "Wysłano {}"
+
+#: src/core/src/outbox_delivery.cpp
+#, c++-format
+msgid "Send failed: {}"
+msgstr "Wysyłanie nie powiodło się: {}"
+
+#: src/core/src/outbox_delivery.cpp
+msgid "unknown error"
+msgstr "nieznany błąd"
+
+#: src/core/src/outbox_delivery.cpp
+#, c++-format
+msgid "{} was not delivered: the phone did not wake."
+msgstr "{} nie został dostarczony: telefon się nie wybudził."
+
+#: src/core/src/outbox_delivery.cpp
 msgid "the phone"
 msgstr "telefon"
 
 #. TRANSLATORS: {0} is a file name, {1} a device name.
-#: src/core/src/net.cpp
+#: src/core/src/outbox_delivery.cpp
 #, c++-format
 msgid "Queued {0}: it will arrive when {1} wakes."
 msgstr "{0} w kolejce: dotrze, gdy {1} się wybudzi."
 
-#: src/core/src/net.cpp src/gtk/devices_view.cpp src/gtk/messages_view.cpp
-#: src/tui/devices.cpp src/tui/messages.cpp
-msgid "Could not reach the Tether daemon."
-msgstr "Nie udało się połączyć z demonem Tether."
-
 #. TRANSLATORS: {0} is the device name, {1} is a shortened key fingerprint.
-#: src/core/src/net.cpp
+#: src/core/src/tcp_server.cpp
 #, c++-format
 msgid "{0} ({1}) wants to pair with this device."
 msgstr "{0} ({1}) chce sparować się z tym urządzeniem."
 
-#: src/core/src/net.cpp
+#: src/core/src/tcp_server.cpp
 msgid "Pairing Request"
 msgstr "Żądanie parowania"
 
-#: src/core/src/net.cpp
+#: src/core/src/tcp_server.cpp
 msgid "Accept"
 msgstr "Akceptuj"
 
-#: src/core/src/net.cpp
+#: src/core/src/tcp_server.cpp
 msgid "Reject"
 msgstr "Odrzuć"
+
+#: src/core/src/unix_commands.cpp
+msgid "Unknown listening mode."
+msgstr "Nieznany tryb słuchania."
+
+#: src/core/src/unix_commands.cpp src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "No AirPods are connected."
+msgstr "Nie podłączono żadnych AirPods."
 
 #: src/daemon/main.cpp
 msgid "Reply not sent"
@@ -3707,6 +3688,22 @@ msgstr "iPhone;iOS;SMS;Wiadomości;Schowek;Pliki;Powiadomienia;Połączenia;AirP
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Wyślij przez Tether"
+
+#~ msgid ""
+#~ "Explicit framework connection locally rejected! Did you target explicitly "
+#~ "invalid TLS or is daemon broken?\n"
+#~ msgstr ""
+#~ "Jawne połączenie frameworku zostało lokalnie odrzucone! Czy wskazano "
+#~ "jawnie nieprawidłowy TLS, czy demon jest uszkodzony?\n"
+
+#~ msgid "Use on or off.\n"
+#~ msgstr "Użyj on lub off.\n"
+
+#~ msgid "Expected on or off, e.g. --bt-calls-enable on\n"
+#~ msgstr "Oczekiwano on lub off, np. --bt-calls-enable on\n"
+
+#~ msgid "Expected on or off, e.g. --bt-enable off\n"
+#~ msgstr "Oczekiwano on lub off, np. --bt-enable off\n"
 
 #~ msgid "Stop popups from this app. Undo in Settings."
 #~ msgstr ""

@@ -3,6 +3,15 @@ add_library(tether STATIC
     src/i18n.cpp
     src/event_loop.cpp
     src/net.cpp
+    src/bt_operations.cpp
+    src/firewall.cpp
+    src/outbox_delivery.cpp
+    src/pending_pairs.cpp
+    src/settings.cpp
+    src/status.cpp
+    src/tcp_server.cpp
+    src/unix_commands.cpp
+    src/unix_server.cpp
     src/outbox.cpp
     src/base64.cpp
     src/app_icons.cpp
@@ -26,7 +35,9 @@ add_library(tether STATIC
     src/bluetooth/advert.cpp
     src/bluetooth/lan_info.cpp
     src/bluetooth/pairing.cpp
+    src/bluetooth/bearer_ops.cpp
     src/bluetooth/bearer_supervisor.cpp
+    src/bluetooth/profile_ops.cpp
     src/bluetooth/profile_supervisor.cpp
     src/bluetooth/vcard.cpp
     src/bluetooth/bmessage.cpp

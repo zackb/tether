@@ -1,4 +1,5 @@
 #include "tether/bluetooth/advert.hpp"
+#include "dbus_util.hpp"
 #include "tether/bluetooth/objects.hpp"
 #include "tether/log.hpp"
 
@@ -13,7 +14,6 @@ namespace tether::bluetooth {
 
     namespace {
 
-        constexpr const char* BLUEZ_NAME = "org.bluez";
         constexpr const char* ADVERT_PATH = "/org/tether/bt_advert";
         constexpr const char* ADVERT_MANAGER = "org.bluez.LEAdvertisingManager1";
 
@@ -196,21 +196,13 @@ namespace tether::bluetooth {
 
     void AncsAdvertisement::unregister_with_bluez() {
         if (state_->registered_with_bluez) {
-            GError* error = nullptr;
-            GVariant* reply = g_dbus_connection_call_sync(state_->conn,
-                                                          BLUEZ_NAME,
-                                                          state_->adapter_path.c_str(),
-                                                          ADVERT_MANAGER,
-                                                          "UnregisterAdvertisement",
-                                                          g_variant_new("(o)", ADVERT_PATH),
-                                                          nullptr,
-                                                          G_DBUS_CALL_FLAGS_NONE,
-                                                          5000,
-                                                          nullptr,
-                                                          &error);
-            if (reply)
-                g_variant_unref(reply);
-            g_clear_error(&error);
+            call_void(state_->conn,
+                      BLUEZ_NAME,
+                      state_->adapter_path,
+                      ADVERT_MANAGER,
+                      "UnregisterAdvertisement",
+                      g_variant_new("(o)", ADVERT_PATH),
+                      5000);
             state_->registered_with_bluez = false;
         }
     }

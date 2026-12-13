@@ -1,4 +1,5 @@
 #include "tether/bluetooth/telephony.hpp"
+#include "dbus_util.hpp"
 #include "tether/bluetooth/monitor.hpp"
 #include "tether/log.hpp"
 
@@ -11,22 +12,10 @@ namespace tether::bluetooth {
 
     namespace {
 
-        constexpr const char* BLUEZ_NAME = "org.bluez";
-        constexpr const char* IFACE_TELEPHONY = "org.bluez.Telephony1";
-        constexpr const char* IFACE_CALL = "org.bluez.Call1";
-        constexpr const char* IFACE_PROPS = "org.freedesktop.DBus.Properties";
-
         constexpr int CALL_TIMEOUT_MS = 10000;
 
         constexpr size_t MAX_DIAL_DIGITS = 32;
         constexpr size_t MAX_TONES = 32;
-
-        bool iequals(const std::string& a, const std::string& b) {
-            return a.size() == b.size() &&
-                   std::equal(a.begin(), a.end(), b.begin(), [](unsigned char x, unsigned char y) {
-                       return std::tolower(x) == std::tolower(y);
-                   });
-        }
 
     } // namespace
 
@@ -191,26 +180,10 @@ namespace tether::bluetooth {
             return false;
         }
 
-        GError* error = nullptr;
-        GVariant* reply = g_dbus_connection_call_sync(conn,
-                                                      source.ids().bus,
-                                                      path.c_str(),
-                                                      iface,
-                                                      method,
-                                                      args,
-                                                      nullptr,
-                                                      G_DBUS_CALL_FLAGS_NONE,
-                                                      CALL_TIMEOUT_MS,
-                                                      nullptr,
-                                                      &error);
-        if (!reply) {
-            err = error ? error->message : "unknown error";
-            g_clear_error(&error);
-            debug::log(WARN, "telephony: {} failed: {}", method, err);
-            return false;
-        }
-        g_variant_unref(reply);
-        return true;
+        if (call_void(conn, source.ids().bus, path, iface, method, args, CALL_TIMEOUT_MS, &err))
+            return true;
+        debug::log(WARN, "telephony: {} failed: {}", method, err);
+        return false;
     }
 
     bool TelephonyClient::route_audio(TelephonySource& source,

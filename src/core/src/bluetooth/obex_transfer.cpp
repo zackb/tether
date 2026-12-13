@@ -1,4 +1,5 @@
 #include "tether/bluetooth/obex_transfer.hpp"
+#include "dbus_util.hpp"
 #include "tether/net.hpp"
 
 #include <chrono>
@@ -8,9 +9,7 @@ namespace tether::bluetooth {
 
     namespace {
 
-        constexpr const char* OBEX_NAME = "org.bluez.obex";
         constexpr const char* IFACE_TRANSFER = "org.bluez.obex.Transfer1";
-        constexpr const char* IFACE_PROPS = "org.freedesktop.DBus.Properties";
         constexpr int POLL_INTERVAL_MS = 50;
 
         TransferState poll_once(GDBusConnection* bus, const std::string& path) {
@@ -72,21 +71,7 @@ namespace tether::bluetooth {
     }
 
     void cancel_transfer(GDBusConnection* bus, const std::string& path) {
-        GError* error = nullptr;
-        GVariant* reply = g_dbus_connection_call_sync(bus,
-                                                      OBEX_NAME,
-                                                      path.c_str(),
-                                                      IFACE_TRANSFER,
-                                                      "Cancel",
-                                                      nullptr,
-                                                      nullptr,
-                                                      G_DBUS_CALL_FLAGS_NONE,
-                                                      5000,
-                                                      nullptr,
-                                                      &error);
-        if (reply)
-            g_variant_unref(reply);
-        g_clear_error(&error);
+        call_void(bus, OBEX_NAME, path, IFACE_TRANSFER, "Cancel", nullptr, 5000);
     }
 
     std::filesystem::path obex_staging_path(const std::string& name) {

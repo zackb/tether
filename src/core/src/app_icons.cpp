@@ -1,4 +1,5 @@
 #include "tether/app_icons.hpp"
+#include "strings.hpp"
 #include "tether/log.hpp"
 #include "tether/paths.hpp"
 
@@ -310,9 +311,7 @@ namespace tether::app_icons {
         if (!std::isalpha(static_cast<unsigned char>(country[0])) ||
             !std::isalpha(static_cast<unsigned char>(country[1])))
             return {};
-        for (auto& c : country)
-            c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-        return country;
+        return lower(country);
     }
 
     std::string artwork_url(std::string_view lookup_json) {
@@ -369,10 +368,7 @@ namespace tether::app_icons {
         body.assign(raw.substr(end_of_headers + 4));
 
         // A body shorter than Content-Length means the connection was cut.
-        std::string headers(raw.substr(0, end_of_headers));
-        std::transform(headers.begin(), headers.end(), headers.begin(), [](unsigned char c) {
-            return static_cast<char>(std::tolower(c));
-        });
+        const std::string headers = lower(std::string(raw.substr(0, end_of_headers)));
         if (const size_t at = headers.find("\r\ncontent-length:"); at != std::string::npos) {
             const size_t length = std::strtoull(headers.c_str() + at + 17, nullptr, 10);
             if (body.size() < length)

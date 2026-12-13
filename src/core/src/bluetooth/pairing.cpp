@@ -1,4 +1,5 @@
 #include "tether/bluetooth/pairing.hpp"
+#include "dbus_util.hpp"
 #include "tether/bluetooth/advert.hpp"
 #include "tether/bluetooth/agent.hpp"
 #include "tether/bluetooth/monitor.hpp"
@@ -17,12 +18,6 @@ namespace tether::bluetooth {
 
     namespace {
 
-        constexpr const char* BLUEZ_NAME = "org.bluez";
-        constexpr const char* OBJECT_MANAGER = "org.freedesktop.DBus.ObjectManager";
-        constexpr const char* IFACE_DEVICE = "org.bluez.Device1";
-        constexpr const char* IFACE_ADAPTER = "org.bluez.Adapter1";
-        constexpr const char* IFACE_PROPS = "org.freedesktop.DBus.Properties";
-
         // iphone shows its confirmation prompt and waits for a slow human
         constexpr int PAIR_TIMEOUT_SECONDS = 90;
         constexpr int DIALOG_TIMEOUT_SECONDS = 60;
@@ -37,12 +32,6 @@ namespace tether::bluetooth {
         // how long to stand back after bluez refuses to put the solicitation on air
         constexpr int SOLICIT_RETRY_SECONDS = 30;
 
-        std::string normalize_address(std::string address) {
-            for (char& c : address)
-                c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
-            return address;
-        }
-
         void notify(const ProgressFn& progress, const std::string& step, const std::string& detail) {
             debug::log(INFO, "bluetooth: {} {}", step, detail);
             if (progress)
@@ -55,49 +44,13 @@ namespace tether::bluetooth {
                           const char* name,
                           GVariant* value,
                           std::string* err_out = nullptr) {
-            GError* error = nullptr;
-            GVariant* reply = g_dbus_connection_call_sync(conn,
-                                                          BLUEZ_NAME,
-                                                          path.c_str(),
-                                                          IFACE_PROPS,
-                                                          "Set",
-                                                          g_variant_new("(ssv)", iface, name, value),
-                                                          nullptr,
-                                                          G_DBUS_CALL_FLAGS_NONE,
-                                                          5000,
-                                                          nullptr,
-                                                          &error);
-            if (!reply) {
-                if (err_out)
-                    *err_out = error ? error->message : "unknown";
-                g_clear_error(&error);
-                return false;
-            }
-            g_variant_unref(reply);
-            return true;
+            return call_void(
+                conn, BLUEZ_NAME, path, IFACE_PROPS, "Set", g_variant_new("(ssv)", iface, name, value), 5000, err_out);
         }
 
         bool call_device(
             GDBusConnection* conn, const std::string& path, const char* method, int timeout_ms, std::string& err_out) {
-            GError* error = nullptr;
-            GVariant* reply = g_dbus_connection_call_sync(conn,
-                                                          BLUEZ_NAME,
-                                                          path.c_str(),
-                                                          IFACE_DEVICE,
-                                                          method,
-                                                          nullptr,
-                                                          nullptr,
-                                                          G_DBUS_CALL_FLAGS_NONE,
-                                                          timeout_ms,
-                                                          nullptr,
-                                                          &error);
-            if (!reply) {
-                err_out = error ? error->message : "unknown error";
-                g_clear_error(&error);
-                return false;
-            }
-            g_variant_unref(reply);
-            return true;
+            return call_void(conn, BLUEZ_NAME, path, IFACE_DEVICE, method, nullptr, timeout_ms, &err_out);
         }
 
         const Device* find_by_address(const BluezObjects& objects, const std::string& address) {
@@ -157,28 +110,13 @@ namespace tether::bluetooth {
                           const std::string& path,
                           const char* method,
                           std::string* err_out = nullptr) {
-            GError* error = nullptr;
-            GVariant* reply = g_dbus_connection_call_sync(conn,
-                                                          BLUEZ_NAME,
-                                                          path.c_str(),
-                                                          IFACE_ADAPTER,
-                                                          method,
-                                                          nullptr,
-                                                          nullptr,
-                                                          G_DBUS_CALL_FLAGS_NONE,
-                                                          5000,
-                                                          nullptr,
-                                                          &error);
-            if (!reply) {
-                const std::string message = error && error->message ? error->message : "unknown";
-                debug::log(WARN, "bluetooth: {} failed: {}", method, message);
-                if (err_out)
-                    *err_out = message;
-                g_clear_error(&error);
-                return false;
-            }
-            g_variant_unref(reply);
-            return true;
+            std::string message;
+            if (call_void(conn, BLUEZ_NAME, path, IFACE_ADAPTER, method, nullptr, 5000, &message))
+                return true;
+            debug::log(WARN, "bluetooth: {} failed: {}", method, message);
+            if (err_out)
+                *err_out = message;
+            return false;
         }
 
         bool get_adapter_bool(GDBusConnection* conn, const std::string& adapter, const char* name) {
