@@ -5,14 +5,22 @@
 #include <X11/extensions/Xfixes.h>
 
 #include <algorithm>
+#include <bit>
 #include <cctype>
+#include <cerrno>
 #include <climits>
+#include <cstdint>
 #include <cstring>
 #include <ctime>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <poll.h>
+#include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/un.h>
 #include <tether/log.hpp>
+#include <unistd.h>
 
 namespace tether {
 
@@ -21,6 +29,7 @@ namespace tether {
         constexpr size_t MAX_SELECTION_BYTES = 32u * 1024 * 1024;
         constexpr time_t READ_TIMEOUT_SECONDS = 10;
         constexpr time_t SEND_TIMEOUT_SECONDS = 30;
+        constexpr const char* COOKIE_NAME = "MIT-MAGIC-COOKIE-1";
 
         // A requestor window that disappears mid-transfer raises BadWindow, and
         // Xlib's default handler exits the process. Log and carry on instead.
@@ -505,6 +514,104 @@ namespace tether {
         for (auto& f : found)
             names.push_back(std::move(f.second));
         return names;
+    }
+
+    X11Probe x11_probe(const std::string& socket_path, int timeout_ms) {
+        sockaddr_un addr{};
+        addr.sun_family = AF_UNIX;
+        if (socket_path.size() >= sizeof(addr.sun_path))
+            return X11Probe::Dead;
+        std::memcpy(addr.sun_path, socket_path.c_str(), socket_path.size() + 1);
+
+        const int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
+        if (fd < 0)
+            return X11Probe::Dead;
+        const auto probe = [&] {
+            // EAGAIN is a full backlog: something listens, nothing accepts.
+            if (connect(fd, reinterpret_cast<const sockaddr*>(&addr), sizeof(addr)) != 0)
+                return errno == EAGAIN ? X11Probe::Silent : X11Probe::Dead;
+
+            // connection setup: byte order, pad, protocol 11.0, no auth
+            struct {
+                uint8_t order, pad;
+                uint16_t major, minor, name_len, data_len, pad2;
+            } const setup{std::endian::native == std::endian::little ? uint8_t{'l'} : uint8_t{'B'}, 0, 11, 0, 0, 0, 0};
+            static_assert(sizeof(setup) == 12);
+            if (send(fd, &setup, sizeof(setup), MSG_NOSIGNAL) != static_cast<ssize_t>(sizeof(setup)))
+                return X11Probe::Dead;
+
+            pollfd pfd{fd, POLLIN, 0};
+            if (poll(&pfd, 1, timeout_ms) <= 0)
+                return X11Probe::Silent;
+            char reply;
+            return recv(fd, &reply, 1, 0) == 1 ? X11Probe::Ready : X11Probe::Dead;
+        };
+        const X11Probe result = probe();
+        close(fd);
+        return result;
+    }
+
+    std::string x11_socket_path(const std::string& display) {
+        const auto colon = display.find(':');
+        if (colon == std::string::npos || (colon != 0 && display.substr(0, colon) != "unix"))
+            return {};
+        const auto end = display.find_first_not_of("0123456789", colon + 1);
+        const std::string number = display.substr(colon + 1, end == std::string::npos ? end : end - colon - 1);
+        return number.empty() ? std::string{} : "/tmp/.X11-unix/X" + number;
+    }
+
+    std::string mutter_xauthority(const std::string& runtime_dir) {
+        std::string newest;
+        timespec newest_time{};
+        std::error_code ec;
+        for (const auto& entry : std::filesystem::directory_iterator(runtime_dir, ec)) {
+            if (!entry.path().filename().string().starts_with(".mutter-Xwaylandauth."))
+                continue;
+            struct stat st{};
+            if (lstat(entry.path().c_str(), &st) != 0 || !S_ISREG(st.st_mode) || st.st_uid != getuid())
+                continue;
+            // A crashed session leaves its file behind.
+            if (newest.empty() ||
+                std::pair(st.st_mtim.tv_sec, st.st_mtim.tv_nsec) > std::pair(newest_time.tv_sec, newest_time.tv_nsec)) {
+                newest = entry.path().string();
+                newest_time = st.st_mtim;
+            }
+        }
+        return newest;
+    }
+
+    std::string x11_cookie(const std::string& xauthority) {
+        std::ifstream in(xauthority, std::ios::binary);
+        const std::string raw{std::istreambuf_iterator<char>(in), {}};
+        size_t pos = 0;
+        const auto read_u16 = [&](size_t& value) {
+            if (raw.size() - pos < 2)
+                return false;
+            value = static_cast<unsigned char>(raw[pos]) << 8 | static_cast<unsigned char>(raw[pos + 1]);
+            pos += 2;
+            return true;
+        };
+        const auto read_field = [&](std::string& field) {
+            size_t len = 0;
+            if (!read_u16(len) || raw.size() - pos < len)
+                return false;
+            field = raw.substr(pos, len);
+            pos += len;
+            return true;
+        };
+        // Each entry is a family, then four length-prefixed fields, all big-endian.
+        size_t family = 0;
+        std::string address, number, name, data;
+        while (read_u16(family) && read_field(address) && read_field(number) && read_field(name) && read_field(data)) {
+            if (name == COOKIE_NAME)
+                return data;
+        }
+        return {};
+    }
+
+    void x11_set_cookie(std::string cookie) {
+        std::string name = cookie.empty() ? "" : COOKIE_NAME;
+        XSetAuthorization(name.data(), static_cast<int>(name.size()), cookie.data(), static_cast<int>(cookie.size()));
     }
 
     std::unique_ptr<X11Clipboard> X11Clipboard::create(EpollEventLoop& loop, const char* display_name) {

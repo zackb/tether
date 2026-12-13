@@ -74,6 +74,24 @@ namespace tether {
     // X server without trying anyone else's.
     std::vector<std::string> x11_displays(const std::string& socket_dir, unsigned uid);
 
+    enum class X11Probe { Dead, Silent, Ready };
+
+    // If the X server on `socket_path` response to connection setup within `timeout_ms`.
+    // XOpenDisplay waits forever on one that connects but never writes. Refuse counts as Ready.
+    X11Probe x11_probe(const std::string& socket_path, int timeout_ms = 500);
+
+    // Socket path of a local display (":0", "unix:0.0"), empty for remote.
+    std::string x11_socket_path(const std::string& display);
+
+    // Newest of the user's Mutter XWayland authority files in `runtime_dir`, empty when there is none.
+    std::string mutter_xauthority(const std::string& runtime_dir);
+
+    // First MIT-MAGIC-COOKIE-1 in an Xauthority file, empty when missing or malformed.
+    std::string x11_cookie(const std::string& xauthority);
+
+    // Cookie used by XOpenDisplay. Empty restores the usual Xauthority lookup.
+    void x11_set_cookie(std::string cookie);
+
     // True when `display` names something XOpenDisplay could reach: ":0", "host:1.0", etc.
     inline bool x11_display_plausible(const char* display) {
         if (!display || !*display)

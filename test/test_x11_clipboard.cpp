@@ -83,6 +83,85 @@ TEST(X11ClipboardHelpers, FindsOnlyOwnNumberedSockets) {
     std::filesystem::remove_all(dir);
 }
 
+TEST(X11ClipboardHelpers, SocketPathIsLocalOnly) {
+    EXPECT_EQ(x11_socket_path(":0"), "/tmp/.X11-unix/X0");
+    EXPECT_EQ(x11_socket_path(":12.0"), "/tmp/.X11-unix/X12");
+    EXPECT_EQ(x11_socket_path("unix:1"), "/tmp/.X11-unix/X1");
+    EXPECT_EQ(x11_socket_path("localhost:10.0"), "");
+    EXPECT_EQ(x11_socket_path(":"), "");
+}
+
+TEST(X11ClipboardHelpers, ProbeNeverBlocksOnASilentServer) {
+    const auto path = std::filesystem::temp_directory_path() / ("tether-probe-" + std::to_string(getpid()));
+    EXPECT_EQ(x11_probe(path, 50), X11Probe::Dead); // no socket
+    make_socket(path);
+    EXPECT_EQ(x11_probe(path, 50), X11Probe::Dead); // nobody listens
+    std::filesystem::remove(path);
+
+    const int server = socket(AF_UNIX, SOCK_STREAM, 0);
+    ASSERT_GE(server, 0);
+    sockaddr_un addr{};
+    addr.sun_family = AF_UNIX;
+    std::strncpy(addr.sun_path, path.c_str(), sizeof(addr.sun_path) - 1);
+    ASSERT_EQ(bind(server, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)), 0);
+    ASSERT_EQ(listen(server, 1), 0);
+
+    // Never accepted: first a timeout, then a full backlog.
+    const auto start = std::chrono::steady_clock::now();
+    for (int i = 0; i < 5; ++i)
+        EXPECT_EQ(x11_probe(path, 50), X11Probe::Silent);
+    EXPECT_LT(std::chrono::steady_clock::now() - start, 2s);
+
+    // Answers every connection, including the abandoned ones, with a refusal.
+    std::thread answer([server] {
+        for (int fd; (fd = accept(server, nullptr, nullptr)) >= 0; close(fd)) {
+            char setup[12];
+            if (recv(fd, setup, sizeof(setup), MSG_WAITALL) == sizeof(setup))
+                send(fd, "\0", 1, MSG_NOSIGNAL);
+        }
+    });
+    X11Probe probe = X11Probe::Silent;
+    for (int i = 0; i < 100 && probe != X11Probe::Ready; ++i) {
+        std::this_thread::sleep_for(10ms); // a full backlog fails at once
+        probe = x11_probe(path, 500);
+    }
+    EXPECT_EQ(probe, X11Probe::Ready);
+
+    shutdown(server, SHUT_RDWR);
+    answer.join();
+    close(server);
+    std::filesystem::remove(path);
+}
+
+TEST(X11ClipboardHelpers, ReadsMutterCookie) {
+    const auto dir = std::filesystem::temp_directory_path() / ("tether-xauth-" + std::to_string(getpid()));
+    std::filesystem::create_directories(dir);
+    EXPECT_EQ(mutter_xauthority(dir), "");
+
+    const auto field = [](const std::string& s) {
+        return std::string{static_cast<char>(s.size() >> 8), static_cast<char>(s.size() & 0xFF)} + s;
+    };
+    const std::string cookie("\0\x01secret-cookie!", 16);
+    const std::string entry =
+        std::string("\x01\x00", 2) + field("host") + field("") + field("MIT-MAGIC-COOKIE-1") + field(cookie);
+    const std::string other = std::string("\x01\x00", 2) + field("host") + field("0") + field("OTHER") + field("x");
+
+    const auto stale = dir / ".mutter-Xwaylandauth.AAAAAA";
+    const auto live = dir / ".mutter-Xwaylandauth.BBBBBB";
+    std::ofstream(stale, std::ios::binary) << entry.substr(0, entry.size() - 1);
+    std::ofstream(live, std::ios::binary) << other << entry;
+    std::ofstream(dir / "unrelated") << "";
+    std::filesystem::last_write_time(stale, std::filesystem::last_write_time(live) - 1h);
+
+    EXPECT_EQ(mutter_xauthority(dir), live.string());
+    EXPECT_EQ(x11_cookie(live), cookie);
+    EXPECT_EQ(x11_cookie(stale), ""); // truncated
+    EXPECT_EQ(x11_cookie(dir / "missing"), "");
+    EXPECT_EQ(x11_cookie(""), "");
+
+    std::filesystem::remove_all(dir);
+}
+
 // ---- against a real X server ---------------------------------------------------------------
 // Set TETHER_TEST_X11_DISPLAY to a throwaway server (Xvfb/Xephyr), never the desktop in use:
 // these tests take over its clipboard.
