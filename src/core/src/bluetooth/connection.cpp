@@ -88,8 +88,8 @@ namespace tether::bluetooth {
 
         // Loads the open journal into the store and returns how many messages it
         // held. Caller holds g_messages_mutex.
-        size_t replay_journal(int64_t now) {
-            const auto history = g_journal.load(now);
+        size_t replay_journal() {
+            const auto history = g_journal.load(static_cast<int64_t>(std::time(nullptr)));
             for (const auto& message : history)
                 g_messages.add(message);
             g_journal.compact(history);
@@ -328,12 +328,12 @@ namespace tether::bluetooth {
         // identifier. The correlated Messages notification is the only
         // side channel, and an ambiguous match is refused rather than
         // guessed: filing it wrongly would also aim a reply wrongly.
-        void assign_group_thread(Message& message, int64_t now) {
+        void assign_group_thread(Message& message, int64_t listed_at) {
             if (!g_group_replies_enabled)
                 return;
             GroupInfo info;
             std::lock_guard<std::mutex> group_lock(g_group_mutex);
-            if (g_correlator.correlate(message.body, now, info) != Correlation::Matched)
+            if (g_correlator.correlate(message.body, listed_at, info) != Correlation::Matched)
                 return;
             const std::string key = group_thread_key(info);
             if (key.empty())
@@ -477,7 +477,7 @@ namespace tether::bluetooth {
         void supervise_away_lock(int64_t now, bool obex_up);
 
         void sync_messages(int64_t now);
-        void open_journal_after_unlock(int64_t now);
+        void open_journal_after_unlock();
         // Tracks the session the profile supervisor holds. False while none is open.
         bool follow_map_session();
         void close_map_session();
@@ -571,7 +571,7 @@ namespace tether::bluetooth {
     }
 
     // Opens the journal once a wallet that was locked at startup is unlocked.
-    void ConnectionState::open_journal_after_unlock(int64_t now) {
+    void ConnectionState::open_journal_after_unlock() {
         std::lock_guard<std::mutex> lock(g_messages_mutex);
         if (g_journal.is_open() || secret::retention() == Retention::None || !secret::have_key() || !g_journal.open())
             return;
@@ -581,7 +581,7 @@ namespace tether::bluetooth {
         else
             save_contacts(contact_store());
         restore_removed_threads();
-        debug::log(INFO, "bluetooth: wallet unlocked; replayed {} message(s)", replay_journal(now));
+        debug::log(INFO, "bluetooth: wallet unlocked; replayed {} message(s)", replay_journal());
     }
 
     void ConnectionState::close_map_session() {
@@ -730,7 +730,7 @@ namespace tether::bluetooth {
     }
 
     // Adds the messages to the store and returns the ones that were new to it.
-    static std::vector<Message> file_messages(std::vector<UnseenMessage>& unseen, int64_t now) {
+    static std::vector<Message> file_messages(std::vector<UnseenMessage>& unseen, int64_t listed_at) {
         std::vector<Message> fresh;
         std::lock_guard<std::mutex> lock(g_messages_mutex);
         for (auto& [message, source] : unseen) {
@@ -745,7 +745,7 @@ namespace tether::bluetooth {
                            listing.sender_address,
                            listing.handle);
 
-            assign_group_thread(message, now);
+            assign_group_thread(message, listed_at);
             if (g_messages.add(message))
                 fresh.push_back(message);
             else
@@ -756,13 +756,16 @@ namespace tether::bluetooth {
 
     // Pulls the inbox and folds it into the store, announcing anything new.
     void ConnectionState::sync_messages(int64_t now) {
-        open_journal_after_unlock(now);
+        open_journal_after_unlock();
 
         if (!follow_map_session() || now < next_message_poll)
             return;
         next_message_poll = now + MESSAGE_POLL_SECONDS;
 
         const auto session = current_map_session();
+        // Wall clock, like the notifications messages are matched to. Taken before the
+        // bodies are fetched, which can outlast the matching window.
+        const int64_t listed_at = static_cast<int64_t>(std::time(nullptr));
         std::vector<MapListing> listings;
         if (!session || !list_folders(*session, listings))
             return;
@@ -770,7 +773,7 @@ namespace tether::bluetooth {
         std::optional<int64_t> newest_known;
         auto unseen = find_unseen(listings, newest_known);
         fetch_bodies(*session, unseen);
-        const auto fresh = file_messages(unseen, now);
+        const auto fresh = file_messages(unseen, listed_at);
 
         const bool backfill = map_session_backfill;
         map_session_backfill = false;
@@ -1202,7 +1205,7 @@ namespace tether::bluetooth {
             contact_store() = load_contacts();
             restore_removed_threads();
             if (g_journal.open()) {
-                const size_t replayed = replay_journal(static_cast<int64_t>(std::time(nullptr)));
+                const size_t replayed = replay_journal();
                 debug::log(INFO, "bluetooth: replayed {} message(s) from the journal", replayed);
             }
         }
