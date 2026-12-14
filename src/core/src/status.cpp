@@ -41,7 +41,7 @@ namespace tether {
                 {{"name", device.name}, {"fingerprint", device.fingerprint}, {"addresses", std::move(addresses)}});
         }
         set_discovered_devices(devices);
-        broadcast_local_event(nlohmann::json{{"command", "discovery_result"}, {"devices", std::move(devices)}}.dump());
+        broadcast_local_event(nlohmann::json{{"command", "discovery_result"}, {"devices", std::move(devices)}});
     }
 
     struct ReceivedFileInfo {
@@ -70,7 +70,7 @@ namespace tether {
         event["path"] = file.path;
         event["filename"] = file.filename;
         event["bytes_written"] = file.bytes_written;
-        broadcast_local_event(event.dump());
+        broadcast_local_event(event);
     }
 
     static std::atomic<bool> g_mdns_available{false};
@@ -88,7 +88,7 @@ namespace tether {
             debug::log(INFO, "mDNS: avahi-daemon is available");
         else
             debug::log(ERR, "mDNS: avahi-daemon is unavailable; this machine cannot be discovered");
-        broadcast_local_event(build_mdns_status().dump());
+        broadcast_local_event(build_mdns_status());
     }
 
     nlohmann::json build_protocol_info() {
@@ -128,7 +128,7 @@ namespace tether {
         return networks;
     }
 
-    void publish_bt_status() { broadcast_local_event(build_bt_status().dump()); }
+    void publish_bt_status() { broadcast_local_event(build_bt_status()); }
 
     nlohmann::json build_bt_status() {
         nlohmann::json status;

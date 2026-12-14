@@ -31,7 +31,9 @@
 
 namespace tether {
 
-    static void send_json(SSL* ssl, const nlohmann::json& message) { write_ssl_packet(ssl, message.dump() + "\n"); }
+    static void send_json(SSL* ssl, const nlohmann::json& message) {
+        write_ssl_packet(ssl, dump_lossy(message) + "\n");
+    }
 
     // An event about a peer for local subscribers, e.g. client_connected.
     static nlohmann::json client_event(const char* command, const ConnectedClientSnapshot& client) {
@@ -45,7 +47,7 @@ namespace tether {
     static void announce_connected(const ConnectedClientSnapshot& client) {
         nlohmann::json event = client_event("client_connected", client);
         event["device"] = client.device;
-        broadcast_local_event(event.dump());
+        broadcast_local_event(event);
     }
 
     static std::vector<int> fds_of_peer(const std::string& fingerprint) {
@@ -346,7 +348,7 @@ namespace tether {
                                      {"device_name", peer_name},
                                      {"address", host},
                                      {"reason", failure}};
-                broadcast_local_event(event.dump());
+                broadcast_local_event(event);
                 return;
             }
 
@@ -493,7 +495,7 @@ namespace tether {
                                  {"address", client.address},
                                  {"fingerprint", print},
                                  {"device_name", "Unknown Device"}};
-            broadcast_local_event(event.dump());
+            broadcast_local_event(event);
         }
         return true;
     }
@@ -555,7 +557,7 @@ namespace tether {
         const std::string& print = it->second.fingerprint;
         if (!print.empty() && fds_of_peer(print).size() > 1)
             return;
-        broadcast_local_event(client_event("client_disconnected", it->second).dump());
+        broadcast_local_event(client_event("client_disconnected", it->second));
     }
 
     // --- Messages from an untrusted peer ---
@@ -578,7 +580,7 @@ namespace tether {
                                  {"device_name", name},
                                  {"address", client.address},
                                  {"connected", true}};
-            broadcast_local_event(event.dump());
+            broadcast_local_event(event);
             return Reply::Sent;
         }
 
@@ -588,7 +590,7 @@ namespace tether {
                                  {"fingerprint", print},
                                  {"device_name", client.device_name},
                                  {"address", client.address}};
-            broadcast_local_event(event.dump());
+            broadcast_local_event(event);
             return Reply::Sent;
         }
 
@@ -600,7 +602,7 @@ namespace tether {
                              {"fingerprint", print},
                              {"device_name", client.device_name},
                              {"address", client.address}};
-        broadcast_local_event(event.dump());
+        broadcast_local_event(event);
         drop_client(client_fd);
         return Reply::Closed;
     }
@@ -628,7 +630,7 @@ namespace tether {
                              {"fingerprint", print},
                              {"device_name", name},
                              {"address", client.address}};
-        broadcast_local_event(event.dump());
+        broadcast_local_event(event);
 
         // Launch the layer-shell dialog for interactive approval
         spawn_pair_dialog(client_fd, print, name);
@@ -802,7 +804,7 @@ namespace tether {
         const bool removed = Crypto::instance().remove_known_host(fingerprint);
 
         for (int client_fd : fds_of_peer(fingerprint)) {
-            broadcast_local_event(client_event("client_disconnected", connected_remote_clients.at(client_fd)).dump());
+            broadcast_local_event(client_event("client_disconnected", connected_remote_clients.at(client_fd)));
             drop_client(client_fd);
         }
 
@@ -845,7 +847,7 @@ namespace tether {
                              {"device_name", device_name},
                              {"address", address},
                              {"connected", promoted}};
-        broadcast_local_event(event.dump());
+        broadcast_local_event(event);
 
         if (!promoted && peers_changed_)
             peers_changed_();
@@ -1008,7 +1010,7 @@ namespace tether {
             {"command", "pair_rejected"}, {"fingerprint", dialog.fingerprint}, {"device_name", dialog.device_name}};
         if (auto client = connected_remote_clients.find(dialog.client_fd); client != connected_remote_clients.end())
             event["address"] = client->second.address;
-        broadcast_local_event(event.dump());
+        broadcast_local_event(event);
 
         if (auto session = sessions_.find(dialog.client_fd); session != sessions_.end())
             send_json(session->second.ssl, {{"command", "pair_rejected"}});

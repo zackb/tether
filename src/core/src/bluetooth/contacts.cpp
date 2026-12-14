@@ -1,6 +1,7 @@
 #include "tether/bluetooth/contacts.hpp"
 #include "../strings.hpp"
 #include "tether/bluetooth/bmessage.hpp"
+#include "tether/core.hpp"
 #include "tether/log.hpp"
 #include "tether/paths.hpp"
 #include "tether/secret_store.hpp"
@@ -180,7 +181,7 @@ namespace tether::bluetooth {
             j["contacts"].push_back(std::move(c));
         }
 
-        return secret::seal(j.dump(2));
+        return secret::seal(dump_lossy(j));
     }
 
     ContactStore deserialize_contacts(const std::string& text) {

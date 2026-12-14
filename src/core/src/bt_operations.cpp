@@ -38,7 +38,7 @@ namespace tether {
         if (g_bt_scan_busy.exchange(true)) {
             event["success"] = false;
             event["message"] = _("A Bluetooth scan is already running.");
-            broadcast_local_event(event.dump());
+            broadcast_local_event(event);
             return;
         }
 
@@ -48,13 +48,13 @@ namespace tether {
         const bool ok =
             bluetooth::g_bluez &&
             bluetooth::scan_devices(
-                *bluetooth::g_bluez, BT_SCAN_SECONDS, []() { broadcast_local_event(build_bt_devices().dump()); }, err);
+                *bluetooth::g_bluez, BT_SCAN_SECONDS, []() { broadcast_local_event(build_bt_devices()); }, err);
 
         g_bt_scan_busy = false;
         event["success"] = ok;
         event["message"] = ok ? _("Bluetooth scan finished.") : (err.empty() ? _("Bluetooth is unavailable.") : err);
-        broadcast_local_event(build_bt_devices().dump());
-        broadcast_local_event(event.dump());
+        broadcast_local_event(build_bt_devices());
+        broadcast_local_event(event);
     }
 
     void set_operation_id(nlohmann::json& event, const std::string& operation_id) {
@@ -80,11 +80,11 @@ namespace tether {
             if (success) {
                 nlohmann::json message = bluetooth::to_json(sent);
                 message["command"] = "bt_message";
-                broadcast_local_event(message.dump());
+                broadcast_local_event(message);
             } else {
                 event["message"] = err;
             }
-            broadcast_local_event(event.dump());
+            broadcast_local_event(event);
             if (on_done)
                 on_done(success, err);
         }).detach();
@@ -112,7 +112,7 @@ namespace tether {
         event["command"] = "bt_pair_confirm_request";
         event["code"] = code;
         set_operation_id(event, operation_id);
-        broadcast_local_event(event.dump());
+        broadcast_local_event(event);
 
         std::unique_lock<std::mutex> lock(g_bt_confirm_mutex);
         g_bt_confirm_cv.wait_for(
@@ -129,7 +129,7 @@ namespace tether {
             nlohmann::json event{
                 {"command", "bt_pair_result"}, {"success", false}, {"status", status}, {"message", message}};
             set_operation_id(event, operation_id);
-            broadcast_local_event(event.dump());
+            broadcast_local_event(event);
         };
         if (!bluetooth::g_bluez)
             return fail("error", _("Bluetooth is unavailable."));
@@ -147,7 +147,7 @@ namespace tether {
                 event["step"] = step;
                 event["detail"] = detail;
                 set_operation_id(event, operation_id);
-                broadcast_local_event(event.dump());
+                broadcast_local_event(event);
             },
             [operation_id](const std::string& code) { return ask_client_to_confirm(code, operation_id); },
             config.calls_enabled);
@@ -171,7 +171,7 @@ namespace tether {
         g_bt_pair_busy = false;
         nlohmann::json event = bluetooth::to_json(result);
         set_operation_id(event, operation_id);
-        broadcast_local_event(event.dump());
+        broadcast_local_event(event);
         publish_bt_status();
     }
 
@@ -188,14 +188,14 @@ namespace tether {
             nlohmann::json event{
                 {"command", "bt_unpair_result"}, {"success", false}, {"message", _("Bluetooth is unavailable.")}};
             set_operation_id(event, operation_id);
-            broadcast_local_event(event.dump());
+            broadcast_local_event(event);
             return;
         }
         auto result = bluetooth::unpair_device(*bluetooth::g_bluez, address);
         nlohmann::json event = bluetooth::to_json(result);
         event["command"] = "bt_unpair_result";
         set_operation_id(event, operation_id);
-        broadcast_local_event(event.dump());
+        broadcast_local_event(event);
         publish_bt_status();
     }
 
@@ -217,7 +217,7 @@ namespace tether {
                 ok = bluetooth::disconnect_device(*bluetooth::g_bluez, address, err);
         }
         broadcast_local_event(
-            nlohmann::json{{"command", "bt_airpods_connect_result"}, {"success", ok}, {"message", err}}.dump());
+            nlohmann::json{{"command", "bt_airpods_connect_result"}, {"success", ok}, {"message", err}});
     }
 
     void run_bt_solicit() {
@@ -233,7 +233,7 @@ namespace tether {
         if (live.value("ancs_ready", false) && live.value("map_open", false) && live.value("pbap_open", false)) {
             event["success"] = true;
             event["message"] = _("Notification mirroring is already active; nothing to do.");
-            broadcast_local_event(event.dump());
+            broadcast_local_event(event);
             return;
         }
 
@@ -247,7 +247,7 @@ namespace tether {
                                    "Message Notifications off and on in Settings > Bluetooth > (i) -- it can "
                                    "need re-granting even when it already looks enabled.")
                                : (err.empty() ? _("Bluetooth is unavailable.") : err);
-        broadcast_local_event(event.dump());
+        broadcast_local_event(event);
     }
 
 } // namespace tether

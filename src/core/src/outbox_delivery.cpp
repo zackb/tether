@@ -38,7 +38,7 @@ namespace tether {
     static void report_queued_send(bool success, const std::string& message, const std::string& operation_id) {
         nlohmann::json event{{"command", "queued_file_sent"}, {"success", success}, {"message", message}};
         set_operation_id(event, operation_id);
-        broadcast_local_event(event.dump());
+        broadcast_local_event(event);
     }
 
     static void expire_outbox() {
@@ -60,7 +60,7 @@ namespace tether {
         set_operation_id(event, operation_id);
         // TRANSLATORS: {0} is a file name, {1} a device name.
         event["message"] = tr_format(_("Queued {0}: it will arrive when {1} wakes."), file_name(path), device);
-        broadcast_local_event(event.dump());
+        broadcast_local_event(event);
     }
 
     void send_file_to_phone(const std::string& path, const std::string& operation_id, const std::string& target) {
@@ -80,7 +80,7 @@ namespace tether {
             nlohmann::json event{{"command", "file_send_complete"}, {"success", sent}};
             set_operation_id(event, operation_id);
             event["message"] = send_result_text(sent, path, err);
-            broadcast_local_event(event.dump());
+            broadcast_local_event(event);
         }).detach();
     }
 

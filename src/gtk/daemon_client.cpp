@@ -194,7 +194,7 @@ namespace tether::ui {
         // The socket is non-blocking, and these are newline-delimited commands:
         // a short write leaves the daemon parsing a fragment and every later
         // command on this socket is misframed. Write it all or report failure.
-        const std::string payload = message.dump() + "\n";
+        const std::string payload = tether::dump_lossy(message) + "\n";
         size_t written = 0;
         int stalls = 0;
         while (written < payload.size()) {

@@ -1,5 +1,6 @@
 #include "tether/client.hpp"
 #include "tether/base64.hpp"
+#include "tether/core.hpp"
 #include "tether/crypto.hpp"
 #include "tether/net.hpp"
 
@@ -290,7 +291,7 @@ namespace tether {
     std::string Client::get_clipboard(std::string& err_out) {
         nlohmann::json j;
         j["command"] = "clipboard_get";
-        std::string response = send_and_wait(j.dump() + "\n");
+        std::string response = send_and_wait(dump_lossy(j) + "\n");
         if (response.empty()) {
             err_out = _("Could not reach the Tether daemon.");
             return "";
@@ -312,7 +313,7 @@ namespace tether {
         nlohmann::json j;
         j["command"] = "clipboard_set";
         j["content"] = text;
-        std::string s_resp = send_and_wait(j.dump() + "\n");
+        std::string s_resp = send_and_wait(dump_lossy(j) + "\n");
         if (s_resp.empty()) {
             err_out = _("Could not reach the Tether daemon.");
             return false;
@@ -334,7 +335,7 @@ namespace tether {
             return false;
 
         nlohmann::json request{{"command", "accept_device"}, {"fingerprint", fingerprint}, {"device_name", name}};
-        const std::string response = send_and_wait(request.dump() + "\n");
+        const std::string response = send_and_wait(dump_lossy(request) + "\n");
         try {
             const auto parsed = nlohmann::json::parse(response);
             return parsed.value("command", "") == "accept_device_result" && parsed.value("accepted", false);
@@ -348,7 +349,7 @@ namespace tether {
             return false;
 
         nlohmann::json request{{"command", "forget_device"}, {"fingerprint", fingerprint}};
-        const std::string response = send_and_wait(request.dump() + "\n");
+        const std::string response = send_and_wait(dump_lossy(request) + "\n");
         try {
             const auto parsed = nlohmann::json::parse(response);
             return parsed.value("command", "") == "forget_device_result" && parsed.value("forgotten", false);
@@ -365,7 +366,7 @@ namespace tether {
         nlohmann::json j;
         j["command"] = "pair_request";
         j["device_name"] = device_name;
-        std::string response = send_and_wait(j.dump() + "\n");
+        std::string response = send_and_wait(dump_lossy(j) + "\n");
         if (response.empty()) {
             err_out = "No response from daemon.";
         }
@@ -400,7 +401,7 @@ namespace tether {
         if (!target.empty())
             j_start["target"] = target;
 
-        std::string s_resp = send_and_wait(j_start.dump() + "\n");
+        std::string s_resp = send_and_wait(dump_lossy(j_start) + "\n");
         if (std::string protocol_error = extract_protocol_error(s_resp); !protocol_error.empty()) {
             err_out = describe_send_error(protocol_error);
             return false;

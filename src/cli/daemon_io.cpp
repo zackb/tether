@@ -2,6 +2,7 @@
 
 #include <stdexcept>
 #include <string>
+#include <tether/core.hpp>
 #include <tether/i18n.hpp>
 #include <tether/log.hpp>
 
@@ -45,7 +46,7 @@ namespace tether::cli {
 
     std::optional<nlohmann::json> request(Client& client, const nlohmann::json& request, const char* failure) {
         try {
-            return nlohmann::json::parse(client.send_and_wait(request.dump() + "\n"));
+            return nlohmann::json::parse(client.send_and_wait(dump_lossy(request) + "\n"));
         } catch (const std::exception&) {
             debug::log(ERR, failure);
             return std::nullopt;
@@ -53,7 +54,7 @@ namespace tether::cli {
     }
 
     bool send_command(Client& client, const nlohmann::json& command) {
-        if (client.send(command.dump() + "\n"))
+        if (client.send(dump_lossy(command) + "\n"))
             return true;
         debug::log(ERR, _("Could not reach the daemon.\n"));
         return false;

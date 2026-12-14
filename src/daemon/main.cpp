@@ -287,7 +287,7 @@ static void warn_if_mdns_missing(EpollEventLoop& loop, DesktopNotifier& notifier
 static void on_message(DesktopNotifier& notifier, const bluetooth::Message& message, bool backfill) {
     nlohmann::json event = bluetooth::to_json(message);
     event["command"] = "bt_message";
-    broadcast_local_event(dump_lossy(event));
+    broadcast_local_event(event);
 
     std::string otp;
     if (!backfill && !message.outgoing) {
@@ -320,7 +320,7 @@ static void on_notification(DesktopNotifier& notifier, const bluetooth::ancs::No
 
     nlohmann::json event = bluetooth::ancs::to_json(notification);
     event["command"] = "bt_notification";
-    broadcast_local_event(dump_lossy(event));
+    broadcast_local_event(event);
 
     if (auto popup = notification_popup(notification, otp))
         notifier.notify(*popup);
@@ -328,7 +328,7 @@ static void on_notification(DesktopNotifier& notifier, const bluetooth::ancs::No
 
 static void on_notification_removed(DesktopNotifier& notifier, uint32_t uid) {
     notifier.withdraw(uid);
-    broadcast_local_event(nlohmann::json{{"command", "bt_notification_removed"}, {"uid", uid}}.dump());
+    broadcast_local_event(nlohmann::json{{"command", "bt_notification_removed"}, {"uid", uid}});
 }
 
 // Sends what the phone reports to local clients, the desktop and the AirPods handoff.
@@ -344,14 +344,14 @@ static void
         nlohmann::json event;
         event["command"] = "bt_calls";
         event["calls"] = calls;
-        broadcast_local_event(dump_lossy(event));
+        broadcast_local_event(event);
     });
 
     connections.set_call_history_handler([](const nlohmann::json& history) {
         nlohmann::json event;
         event["command"] = "bt_call_history";
         event["calls"] = history;
-        broadcast_local_event(dump_lossy(event));
+        broadcast_local_event(event);
     });
 
     connections.set_backfill_handler(
@@ -475,7 +475,7 @@ int main(int argc, char** argv) {
     bluetooth::PhoneAudioFollower phone_audio;
     bluetooth::ConnectionManager connections(
         bluez,
-        [](const nlohmann::json& status) { broadcast_local_event(status.dump()); },
+        [](const nlohmann::json& status) { broadcast_local_event(status); },
         [&notifier](const bluetooth::Message& message, bool backfill) { on_message(notifier, message, backfill); });
 
     const auto bt_config = bluetooth::load_config();
@@ -506,7 +506,7 @@ int main(int argc, char** argv) {
         loop.addFd(bluez.event_fd(), [&bluez, &handoff, &airpods, &phone_audio, &lan_info](int) {
             bluez.drain();
             follow_adapter(*lan_info, bluez);
-            broadcast_local_event(build_bt_devices().dump());
+            broadcast_local_event(build_bt_devices());
             publish_bt_status();
             handoff.follow(airpods);
             phone_audio.update(bluez.snapshot(), bluez.connection());
