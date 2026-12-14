@@ -65,16 +65,14 @@ namespace tether {
             device_->setDataOffer([this](Device*, wl_proxy* offer_proxy) {
                 auto offer = std::make_unique<Offer>(offer_proxy);
 
-                if (offers_.size() > 5) {
+                if (offers_.size() > 5)
                     offers_.erase(offers_.begin());
-                    offer_mimes_.erase(offer_mimes_.begin());
-                }
 
                 offer->setOffer([this, offer_proxy](Offer*, const char* mime_type) {
-                    offer_mimes_[offer_proxy].push_back(mime_type);
+                    offers_[offer_proxy].mimes.push_back(mime_type);
                 });
 
-                offers_[offer_proxy] = std::move(offer);
+                offers_[offer_proxy].offer = std::move(offer);
             });
 
             device_->setSelection([this](Device*, wl_proxy* offer_proxy) { on_selection(offer_proxy); });
@@ -104,6 +102,11 @@ namespace tether {
         void copy_image(const std::string& png) override { offer(png, {CLIPBOARD_IMAGE_MIME}); }
 
     private:
+        struct PendingOffer {
+            std::unique_ptr<Offer> offer;
+            std::vector<std::string> mimes; // empty when the source has none
+        };
+
         void offer(const std::string& data, std::initializer_list<const char*> mimes) {
             auto source = std::make_unique<Source>(manager_->sendCreateDataSource());
 
@@ -142,20 +145,16 @@ namespace tether {
         void on_selection(wl_proxy* offer_proxy) {
             if (!offer_proxy) {
                 offers_.clear();
-                offer_mimes_.clear();
                 if (cb_)
                     cb_("", "");
                 return;
             }
 
-            auto it_mimes = offer_mimes_.find(offer_proxy);
-            auto it_offer = offers_.find(offer_proxy);
-
-            if (it_mimes == offer_mimes_.end() || it_offer == offers_.end()) {
+            auto it = offers_.find(offer_proxy);
+            if (it == offers_.end())
                 return;
-            }
 
-            const std::string best_mime = pick_clipboard_mime(it_mimes->second);
+            const std::string best_mime = pick_clipboard_mime(it->second.mimes);
             if (best_mime.empty())
                 return;
 
@@ -166,17 +165,14 @@ namespace tether {
             // non-blocking read end for the event loop
             fcntl(pipefs[0], F_SETFL, O_NONBLOCK);
 
-            it_offer->second->sendReceive(best_mime.c_str(), pipefs[1]);
+            it->second.offer->sendReceive(best_mime.c_str(), pipefs[1]);
             close(pipefs[1]);
             wl_display_flush(display_);
 
             // Cleanup: remove all other offers as this one is now the active selection
-            auto saved_offer = std::move(it_offer->second);
-            auto saved_mimes = std::move(it_mimes->second);
+            auto active = offers_.extract(it);
             offers_.clear();
-            offer_mimes_.clear();
-            offers_[offer_proxy] = std::move(saved_offer);
-            offer_mimes_[offer_proxy] = std::move(saved_mimes);
+            offers_.insert(std::move(active));
 
             const bool is_image = best_mime == CLIPBOARD_IMAGE_MIME;
             loop_.addFd(pipefs[0], [this, best_mime, is_image](int fd) {
@@ -213,8 +209,7 @@ namespace tether {
         std::unique_ptr<Source> source_;
 
         std::function<void(const std::string&, const std::string&)> cb_;
-        std::map<wl_proxy*, std::unique_ptr<Offer>> offers_;
-        std::map<wl_proxy*, std::vector<std::string>> offer_mimes_;
+        std::map<wl_proxy*, PendingOffer> offers_;
         std::map<int, std::string> pending_reads_;
     };
 
