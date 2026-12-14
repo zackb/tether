@@ -32,6 +32,9 @@ namespace tether {
         std::vector<DiscoveredAddress> addresses; //< All reachable addresses
     };
 
+    // True for what Crypto::generate_fingerprint() produces: a SHA-256 in hex.
+    bool is_fingerprint(const std::string& text);
+
     // Group raw per-interface results into logical devices by fingerprint.
     std::vector<DiscoveredDevice> group_discovered_hosts(const std::vector<DiscoveredHost>& hosts,
                                                          const std::string& exclude_fingerprint = "");

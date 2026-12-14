@@ -289,7 +289,7 @@ namespace tether {
                 char* key = nullptr;
                 char* value = nullptr;
                 if (avahi_string_list_get_pair(item, &key, &value, nullptr) == 0) {
-                    if (key && value && std::strcmp(key, "fp") == 0) {
+                    if (key && value && std::strcmp(key, "fp") == 0 && is_fingerprint(value)) {
                         host.fingerprint = value;
                     }
                     avahi_free(key);
@@ -685,6 +685,10 @@ namespace tether {
         impl_->browse_browser = nullptr;
         impl_->browse_client = nullptr;
         impl_->browse_poll = nullptr;
+    }
+
+    bool is_fingerprint(const std::string& text) {
+        return text.size() == 64 && text.find_first_not_of("0123456789abcdefABCDEF") == std::string::npos;
     }
 
     // ─── Grouping helper ────────────────────────────────────────────

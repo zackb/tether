@@ -20,6 +20,7 @@
 
 #include "tether/base64.hpp"
 #include "tether/bluetooth/diagnostics.hpp"
+#include "tether/core.hpp"
 #include "tether/crypto.hpp"
 #include "tether/log.hpp"
 #include "tether/otp.hpp"
@@ -91,7 +92,7 @@ namespace tether {
         if (Otp current = otp_peek(); current && current.code == code)
             return;
         uint64_t id = otp_store(code, sender_domain);
-        broadcast_local_event(make_otp_event({code, sender_domain, id}).dump(), exclude_fd);
+        broadcast_local_event(make_otp_event({code, sender_domain, id}), exclude_fd);
     }
 
     void register_local_subscriber(int fd) {
@@ -208,10 +209,8 @@ namespace tether {
         robust_plain_write(fd, packet.c_str(), packet.size());
     }
 
-    void broadcast_local_event(const std::string& msg, int exclude_fd) {
-        std::string packet = msg;
-        if (packet.empty() || packet.back() != '\n')
-            packet += '\n';
+    void broadcast_local_event(const nlohmann::json& event, int exclude_fd) {
+        const std::string packet = dump_lossy(event) + '\n';
 
         // Bluetooth state events feed the diagnostic timeline.
         if (packet.find("\"bt_") != std::string::npos) {

@@ -225,7 +225,7 @@ namespace tether {
 
         s.prev.ear = state.ear;
 
-        broadcast_local_event(bluetooth::to_json(state).dump());
+        broadcast_local_event(bluetooth::to_json(state));
     }
 
     void AirPodsHandoff::on_stem(bluetooth::StemPress press) {

@@ -13,6 +13,7 @@
 #include <sys/un.h>
 #include <tether/base64.hpp>
 #include <tether/client.hpp>
+#include <tether/core.hpp>
 #include <tether/crypto.hpp>
 #include <tether/i18n.hpp>
 #include <tether/net.hpp>
@@ -1263,7 +1264,7 @@ namespace tether::tui {
             if (g.daemon_fd < 0)
                 return false;
 
-            const std::string payload = message.dump() + "\n";
+            const std::string payload = dump_lossy(message) + "\n";
             size_t written = 0;
             int stalls = 0;
             while (written < payload.size()) {

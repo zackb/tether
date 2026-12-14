@@ -32,7 +32,8 @@ namespace tether {
     void broadcast_message(const std::string& msg, int exclude_fd = -1);
     void register_local_subscriber(int fd);
     void unregister_local_subscriber(int fd);
-    void broadcast_local_event(const std::string& msg, int exclude_fd = -1);
+    // Invalid UTF-8 in the event is replaced: events carry names set by other devices.
+    void broadcast_local_event(const nlohmann::json& event, int exclude_fd = -1);
 
     // Sends an iPhone message over MAP on a worker thread and broadcasts the
     // result (and the sent message, on success) to local subscribers.

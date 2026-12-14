@@ -40,12 +40,6 @@ namespace tether {
         };
 
         Reply reply_with(const Request& request, const nlohmann::json& reply) {
-            write_plain_packet(request.fd, reply.dump() + "\n");
-            return Reply::Sent;
-        }
-
-        // For replies carrying text from the phone or the clipboard, which may not be valid UTF-8.
-        Reply reply_lossy(const Request& request, const nlohmann::json& reply) {
             write_plain_packet(request.fd, dump_lossy(reply) + "\n");
             return Reply::Sent;
         }
@@ -260,7 +254,7 @@ namespace tether {
         Reply set_hide_unknown_senders(const Request& request) {
             update_config([&](auto& c) { c.hide_unknown_senders = enabled(request, false); });
             publish_bt_status();
-            broadcast_local_event(build_bt_threads().dump());
+            broadcast_local_event(build_bt_threads());
             return Reply::Ok;
         }
 
@@ -359,9 +353,9 @@ namespace tether {
         }
 
         Reply bt_list_contacts(const Request& request) {
-            return reply_lossy(request,
-                               build_bt_contacts(request.args.value("query", ""),
-                                                 request.args.value("limit", BT_CONTACTS_DEFAULT_LIMIT)));
+            return reply_with(request,
+                              build_bt_contacts(request.args.value("query", ""),
+                                                request.args.value("limit", BT_CONTACTS_DEFAULT_LIMIT)));
         }
 
         Reply bt_mark_read(const Request& request) {
@@ -396,7 +390,7 @@ namespace tether {
                 bluetooth::removed_threads().remove(args["thread"].get<std::string>(), args["before"].get<int64_t>());
                 bluetooth::save_removed_threads(bluetooth::removed_threads());
             }
-            broadcast_local_event(build_bt_threads().dump());
+            broadcast_local_event(build_bt_threads());
             return Reply::Ok;
         }
 
@@ -411,7 +405,7 @@ namespace tether {
             nlohmann::json reply{{"command", "bt_notifications"}};
             reply["notifications"] =
                 bluetooth::g_bt_connections ? bluetooth::g_bt_connections->notifications() : nlohmann::json::array();
-            return reply_lossy(request, reply);
+            return reply_with(request, reply);
         }
 
         Reply bt_notification_action(const Request& request) {
@@ -424,7 +418,7 @@ namespace tether {
                                                                   request.args["uid"].get<uint32_t>(),
                                                                   positive ? bluetooth::ancs::ActionId::Positive
                                                                            : bluetooth::ancs::ActionId::Negative);
-            broadcast_local_event(event.dump());
+            broadcast_local_event(event);
             return Reply::Ok;
         }
 
@@ -434,14 +428,14 @@ namespace tether {
             nlohmann::json reply{{"command", "bt_calls"}};
             reply["calls"] =
                 bluetooth::g_bt_connections ? bluetooth::g_bt_connections->calls() : nlohmann::json::array();
-            return reply_lossy(request, reply);
+            return reply_with(request, reply);
         }
 
         Reply bt_list_call_history(const Request& request) {
             nlohmann::json reply{{"command", "bt_call_history"}};
             reply["calls"] =
                 bluetooth::g_bt_connections ? bluetooth::g_bt_connections->call_history() : nlohmann::json::array();
-            return reply_lossy(request, reply);
+            return reply_with(request, reply);
         }
 
         using CallFn = std::function<bool(bluetooth::ConnectionManager& phone, std::string& err)>;
@@ -453,7 +447,7 @@ namespace tether {
             nlohmann::json result{{"command", "bt_call_result"}, {"action", action}, {"success", success}};
             if (!success)
                 result["message"] = err;
-            broadcast_local_event(result.dump());
+            broadcast_local_event(result);
             return reply_with(request, result);
         }
 
@@ -501,8 +495,8 @@ namespace tether {
             // an explicit share reaches a suspended phone even with auto-share off
             if (!image.empty() || !text.empty())
                 ring_doorbell(bluetooth::RING_CLIPBOARD);
-            return reply_lossy(request,
-                               {{"command", "clipboard_content"}, {"content", text}, {"image", !image.empty()}});
+            return reply_with(request,
+                              {{"command", "clipboard_content"}, {"content", text}, {"image", !image.empty()}});
         }
 
         Reply new_otp(const Request& request) {
@@ -566,7 +560,7 @@ namespace tether {
             const nlohmann::json result{
                 {"command", "forget_device_result"}, {"fingerprint", print}, {"forgotten", forgotten}};
             reply_with(request, result);
-            broadcast_local_event(result.dump());
+            broadcast_local_event(result);
             return Reply::Sent;
         }
 

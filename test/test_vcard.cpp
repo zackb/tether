@@ -273,6 +273,13 @@ TEST(ContactStore, SurvivesJsonRoundTrip) {
     EXPECT_EQ(restored.name_for("email:ada@example.com"), "Ada");
 }
 
+TEST(ContactStore, InvalidUtf8InANameIsReplaced) {
+    ContactStore store;
+    store.set(parse_vcards("BEGIN:VCARD\nFN:Ad\xff\nTEL:+15551234567\nEND:VCARD\n"));
+
+    EXPECT_EQ(deserialize_contacts(serialize_contacts(store)).name_for("tel:+15551234567"), "Ad\xef\xbf\xbd");
+}
+
 TEST(ContactStore, CorruptCacheYieldsEmptyStore) {
     EXPECT_EQ(deserialize_contacts("{not json").size(), 0u);
     EXPECT_EQ(deserialize_contacts("").size(), 0u);

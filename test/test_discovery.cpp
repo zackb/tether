@@ -1,8 +1,9 @@
-#include <gtest/gtest.h>
-#include <tether/discovery.hpp>
 #include <chrono>
+#include <gtest/gtest.h>
 #include <mutex>
 #include <string>
+#include <tether/discovery.hpp>
+#include <tether/net.hpp>
 #include <thread>
 #include <vector>
 
@@ -13,9 +14,7 @@ TEST(DiscoveryTest, GroupDiscoveredHosts_EmptyInput) {
 }
 
 TEST(DiscoveryTest, GroupDiscoveredHosts_SingleHost) {
-    std::vector<tether::DiscoveredHost> hosts = {
-        {"device.local", "192.168.1.10", 5134, "abc123"}
-    };
+    std::vector<tether::DiscoveredHost> hosts = {{"device.local", "192.168.1.10", 5134, "abc123"}};
     auto result = tether::group_discovered_hosts(hosts);
     ASSERT_EQ(result.size(), 1);
     EXPECT_EQ(result[0].name, "device.local");
@@ -26,11 +25,9 @@ TEST(DiscoveryTest, GroupDiscoveredHosts_SingleHost) {
 }
 
 TEST(DiscoveryTest, GroupDiscoveredHosts_MultipleAddressesSameFingerprint) {
-    std::vector<tether::DiscoveredHost> hosts = {
-        {"device.local", "192.168.1.10", 5134, "abc123"},
-        {"device.local", "192.168.1.11", 5134, "abc123"},
-        {"device.local", "::1", 5134, "abc123"}
-    };
+    std::vector<tether::DiscoveredHost> hosts = {{"device.local", "192.168.1.10", 5134, "abc123"},
+                                                 {"device.local", "192.168.1.11", 5134, "abc123"},
+                                                 {"device.local", "::1", 5134, "abc123"}};
     auto result = tether::group_discovered_hosts(hosts);
     ASSERT_EQ(result.size(), 1);
     EXPECT_EQ(result[0].fingerprint, "abc123");
@@ -41,10 +38,8 @@ TEST(DiscoveryTest, GroupDiscoveredHosts_MultipleAddressesSameFingerprint) {
 }
 
 TEST(DiscoveryTest, GroupDiscoveredHosts_MultipleDevices) {
-    std::vector<tether::DiscoveredHost> hosts = {
-        {"device1.local", "192.168.1.10", 5134, "fp1"},
-        {"device2.local", "192.168.1.20", 5134, "fp2"}
-    };
+    std::vector<tether::DiscoveredHost> hosts = {{"device1.local", "192.168.1.10", 5134, "fp1"},
+                                                 {"device2.local", "192.168.1.20", 5134, "fp2"}};
     auto result = tether::group_discovered_hosts(hosts);
     ASSERT_EQ(result.size(), 2);
     EXPECT_EQ(result[0].fingerprint, "fp1");
@@ -52,10 +47,8 @@ TEST(DiscoveryTest, GroupDiscoveredHosts_MultipleDevices) {
 }
 
 TEST(DiscoveryTest, GroupDiscoveredHosts_EmptyFingerprintGroupsByName) {
-    std::vector<tether::DiscoveredHost> hosts = {
-        {"device.local", "192.168.1.10", 5134, ""},
-        {"device.local", "192.168.1.11", 5134, ""}
-    };
+    std::vector<tether::DiscoveredHost> hosts = {{"device.local", "192.168.1.10", 5134, ""},
+                                                 {"device.local", "192.168.1.11", 5134, ""}};
     auto result = tether::group_discovered_hosts(hosts);
     ASSERT_EQ(result.size(), 1);
     EXPECT_EQ(result[0].name, "device.local");
@@ -64,11 +57,9 @@ TEST(DiscoveryTest, GroupDiscoveredHosts_EmptyFingerprintGroupsByName) {
 }
 
 TEST(DiscoveryTest, GroupDiscoveredHosts_IPv4Sorting) {
-    std::vector<tether::DiscoveredHost> hosts = {
-        {"device.local", "::1", 5134, "fp1"},
-        {"device.local", "192.168.1.10", 5134, "fp1"},
-        {"device.local", "192.168.1.5", 5134, "fp1"}
-    };
+    std::vector<tether::DiscoveredHost> hosts = {{"device.local", "::1", 5134, "fp1"},
+                                                 {"device.local", "192.168.1.10", 5134, "fp1"},
+                                                 {"device.local", "192.168.1.5", 5134, "fp1"}};
     auto result = tether::group_discovered_hosts(hosts);
     ASSERT_EQ(result.size(), 1);
     EXPECT_EQ(result[0].addresses[0].address, "192.168.1.10");
@@ -77,12 +68,10 @@ TEST(DiscoveryTest, GroupDiscoveredHosts_IPv4Sorting) {
 }
 
 TEST(DiscoveryTest, GroupDiscoveredHosts_MixedFingerprintsAndNames) {
-    std::vector<tether::DiscoveredHost> hosts = {
-        {"device1", "192.168.1.10", 5134, "fp1"},
-        {"device2", "192.168.1.20", 5134, ""},
-        {"device1", "192.168.1.11", 5134, "fp1"},
-        {"device2", "192.168.1.21", 5134, ""}
-    };
+    std::vector<tether::DiscoveredHost> hosts = {{"device1", "192.168.1.10", 5134, "fp1"},
+                                                 {"device2", "192.168.1.20", 5134, ""},
+                                                 {"device1", "192.168.1.11", 5134, "fp1"},
+                                                 {"device2", "192.168.1.21", 5134, ""}};
     auto result = tether::group_discovered_hosts(hosts);
     ASSERT_EQ(result.size(), 2);
 }
@@ -90,11 +79,9 @@ TEST(DiscoveryTest, GroupDiscoveredHosts_MixedFingerprintsAndNames) {
 // A node advertises itself on the same LAN it browses, so without this filter it
 // lists itself as a pairable peer.
 TEST(DiscoveryTest, GroupDiscoveredHosts_ExcludesOwnFingerprint) {
-    std::vector<tether::DiscoveredHost> hosts = {
-        {"self", "192.168.1.10", 5134, "mine"},
-        {"peer", "192.168.1.20", 5134, "theirs"},
-        {"self", "10.0.0.5", 5134, "mine"}
-    };
+    std::vector<tether::DiscoveredHost> hosts = {{"self", "192.168.1.10", 5134, "mine"},
+                                                 {"peer", "192.168.1.20", 5134, "theirs"},
+                                                 {"self", "10.0.0.5", 5134, "mine"}};
 
     auto result = tether::group_discovered_hosts(hosts, "mine");
     ASSERT_EQ(result.size(), 1);
@@ -107,6 +94,20 @@ TEST(DiscoveryTest, GroupDiscoveredHosts_ExcludesOwnFingerprint) {
 // Publishing and continuous browse both watch the same daemon and each walks
 // the same client states, so the availability report must collapse repeats:
 // consecutive identical values would flap the UI indicator.
+TEST(DiscoveryTest, FingerprintIsSha256Hex) {
+    EXPECT_TRUE(tether::is_fingerprint(std::string(32, 'a') + std::string(32, '0')));
+    EXPECT_FALSE(tether::is_fingerprint(""));
+    EXPECT_FALSE(tether::is_fingerprint(std::string(63, 'a')));
+    EXPECT_FALSE(tether::is_fingerprint(std::string(63, 'a') + "g"));
+    EXPECT_FALSE(tether::is_fingerprint(std::string(63, 'a') + "\xff"));
+}
+
+// Anyone on the network can advertise, so neither field is guaranteed to be valid UTF-8.
+TEST(DiscoveryTest, PublishSurvivesInvalidUtf8) {
+    EXPECT_NO_THROW(tether::publish_discovered_devices({{"desk\xff", "\xff\xfe", {{"192.168.1.5", 5134}}}}));
+    tether::publish_discovered_devices({});
+}
+
 TEST(DiscoveryTest, StateCallbackReportsOnlyChanges) {
     tether::Discovery discovery;
 
