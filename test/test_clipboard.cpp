@@ -17,6 +17,69 @@ TEST(ClipboardMimeTest, TextWinsOverImage) {
     EXPECT_EQ(tether::pick_clipboard_mime({"text/html", "image/jpeg"}), "");
 }
 
+namespace {
+    // Stand-ins for the generated protocol wrappers, driven without a compositor.
+    struct FakeSource {
+        explicit FakeSource(wl_proxy*) {}
+        void sendOffer(const char*) {}
+        void setSend(std::function<void(FakeSource*, const char*, int32_t)>) {}
+        void setCancelled(std::function<void(FakeSource*)>) {}
+    };
+
+    struct FakeOffer {
+        static inline int live = 0;
+        static inline FakeOffer* last = nullptr;
+        std::function<void(FakeOffer*, const char*)> on_mime;
+
+        explicit FakeOffer(wl_proxy*) {
+            ++live;
+            last = this;
+        }
+        ~FakeOffer() { --live; }
+        void setOffer(std::function<void(FakeOffer*, const char*)> cb) { on_mime = std::move(cb); }
+        void sendReceive(const char*, int32_t) {}
+    };
+
+    struct FakeDevice {
+        static inline FakeDevice* last = nullptr;
+        std::function<void(FakeDevice*, wl_proxy*)> on_offer, on_selection;
+
+        explicit FakeDevice(wl_proxy*) { last = this; }
+        void setDataOffer(std::function<void(FakeDevice*, wl_proxy*)> cb) { on_offer = std::move(cb); }
+        void setSelection(std::function<void(FakeDevice*, wl_proxy*)> cb) { on_selection = std::move(cb); }
+        void sendSetSelection(FakeSource*) {}
+        void sendDestroy() {}
+    };
+
+    struct FakeManager {
+        wl_proxy* sendGetDataDevice(wl_proxy*) { return nullptr; }
+        wl_proxy* sendCreateDataSource() { return nullptr; }
+    };
+} // namespace
+
+// A source may offer no MIME types at all, and offers pile up until a usable selection arrives.
+TEST(DataControlClipboardTest, OffersWithoutMimeTypesAreEvicted) {
+    tether::EpollEventLoop loop;
+    FakeManager manager;
+    tether::DataControlClipboard<FakeManager, FakeDevice, FakeOffer, FakeSource> clipboard(
+        &manager, nullptr, loop, nullptr);
+    FakeDevice* device = FakeDevice::last;
+
+    char proxies[21];
+    const auto proxy = [&](int i) { return reinterpret_cast<wl_proxy*>(&proxies[i]); };
+    for (int i = 0; i < 20; ++i) {
+        device->on_offer(device, proxy(i));
+        device->on_selection(device, proxy(i));
+        EXPECT_LE(FakeOffer::live, 6);
+    }
+    device->on_offer(device, proxy(20));
+    FakeOffer::last->on_mime(FakeOffer::last, "text/plain");
+    EXPECT_LE(FakeOffer::live, 6);
+
+    device->on_selection(device, nullptr);
+    EXPECT_EQ(FakeOffer::live, 0);
+}
+
 // A selection is text or an image, never both: copying an image leaves no older
 // text behind for clipboard_get to hand out as current.
 TEST(ClipboardCacheTest, ImageReplacesText) {
