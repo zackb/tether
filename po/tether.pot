@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether 0.3.10\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 18:29-0800\n"
+"POT-Creation-Date: 2026-12-18 22:14-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1293,6 +1293,12 @@ msgstr ""
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
+"Notifications work, but the iPhone is not answering for messages and "
+"contacts. Turn Bluetooth off and back on on the iPhone."
+msgstr ""
+
+#: src/core/src/bluetooth/bearer_supervisor.cpp
+msgid ""
 "This computer is not putting the notification request on air, so the iPhone "
 "is never asked for the service. Nothing on the iPhone changes this and re-"
 "pairing will not either. Check the controller with tether --bt-status; "
@@ -1907,6 +1913,10 @@ msgstr ""
 msgid ""
 "avahi-daemon isn't running, so Tether can't advertise itself on the network. "
 "Start it with: sudo systemctl enable --now avahi-daemon"
+msgstr ""
+
+#: src/daemon/main.cpp
+msgid "iPhone messages are not arriving"
 msgstr ""
 
 #: src/daemon/message_popups.cpp

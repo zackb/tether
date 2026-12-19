@@ -62,6 +62,16 @@ namespace tether::bluetooth {
         bool operator==(const ProfileStatus&) const = default;
     };
 
+    // Whether both profiles are wanted and the phone answers neither. A refusal
+    // such as Forbidden or Busy is an answer, and has its own remedy.
+    inline bool obex_unanswered(const ProfileStatus& status) {
+        const auto silent = [](bool open, bool held, ObexError error) {
+            return !open && !held && (error == ObexError::Other || error == ObexError::Unavailable);
+        };
+        return silent(status.map_open, status.map_held, status.map_error) &&
+               silent(status.pbap_open, status.pbap_held, status.pbap_error);
+    }
+
     // Keeps exactly one MAP and one PBAP session alive for the daemon's lifetime.
     class ProfileSupervisor {
     public:

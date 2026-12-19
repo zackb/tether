@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 18:29-0800\n"
+"POT-Creation-Date: 2026-12-18 22:14-0800\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Spanish\n"
@@ -986,7 +986,8 @@ msgstr "Se esperaba trusted, all u off, p. ej. --lan-scope trusted\n"
 
 #: src/cli/network_commands.cpp
 msgid "Wi-Fi is off. Turn it on first: tether --lan-scope trusted\n"
-msgstr "El Wi-Fi está desactivado. Actívelo primero: tether --lan-scope trusted\n"
+msgstr ""
+"El Wi-Fi está desactivado. Actívelo primero: tether --lan-scope trusted\n"
 
 #: src/cli/network_commands.cpp
 msgid "No network to change.\n"
@@ -1072,7 +1073,8 @@ msgstr "Volver a ocultar Tether en una red."
 msgid ""
 "Show Tether on trusted networks only, on every network, or use Bluetooth "
 "only."
-msgstr "Mostrar Tether solo en redes de confianza, en todas, o usar solo Bluetooth."
+msgstr ""
+"Mostrar Tether solo en redes de confianza, en todas, o usar solo Bluetooth."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -1425,6 +1427,12 @@ msgstr ""
 "perfil al que conectarse: es lo habitual en un equipo sin pila de audio, o "
 "en uno donde los roles a2dp_sink y hfp_hf están desactivados. No falta nada "
 "y no hay que cambiar nada en el iPhone."
+
+#: src/core/src/bluetooth/bearer_supervisor.cpp
+msgid ""
+"Notifications work, but the iPhone is not answering for messages and "
+"contacts. Turn Bluetooth off and back on on the iPhone."
+msgstr "Las notificaciones funcionan, pero el iPhone no responde para mensajes y contactos. Apague y vuelva a encender el Bluetooth en el iPhone."
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
@@ -2158,6 +2166,10 @@ msgid ""
 msgstr ""
 "avahi-daemon no se está ejecutando, por lo que Tether no puede anunciarse en "
 "la red. Inícielo con: sudo systemctl enable --now avahi-daemon"
+
+#: src/daemon/main.cpp
+msgid "iPhone messages are not arriving"
+msgstr "No llegan los mensajes del iPhone"
 
 #: src/daemon/message_popups.cpp
 #, c++-format
@@ -3336,7 +3348,9 @@ msgstr "Mostrar Tether en"
 msgid ""
 "Off closes the network port and stops clipboard, file and camera sharing. "
 "Bluetooth keeps working."
-msgstr "Desactivado cierra el puerto de red y detiene el uso compartido del portapapeles, los archivos y la cámara. Bluetooth sigue funcionando."
+msgstr ""
+"Desactivado cierra el puerto de red y detiene el uso compartido del "
+"portapapeles, los archivos y la cámara. Bluetooth sigue funcionando."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."

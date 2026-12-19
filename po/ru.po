@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 18:29-0800\n"
+"POT-Creation-Date: 2026-12-18 22:14-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Russian\n"
@@ -1074,7 +1074,9 @@ msgstr "Снова скрыть Tether в сети."
 msgid ""
 "Show Tether on trusted networks only, on every network, or use Bluetooth "
 "only."
-msgstr "Показывать Tether только в доверенных сетях, во всех или использовать только Bluetooth."
+msgstr ""
+"Показывать Tether только в доверенных сетях, во всех или использовать только "
+"Bluetooth."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -1423,6 +1425,12 @@ msgstr ""
 "профиля для подключения — обычное дело на машине без звукового стека или "
 "там, где роли a2dp_sink и hfp_hf отключены. Ничего не отсутствует и ничего "
 "не нужно менять на iPhone."
+
+#: src/core/src/bluetooth/bearer_supervisor.cpp
+msgid ""
+"Notifications work, but the iPhone is not answering for messages and "
+"contacts. Turn Bluetooth off and back on on the iPhone."
+msgstr "Уведомления работают, но iPhone не отвечает на запросы сообщений и контактов. Выключите и снова включите Bluetooth на iPhone."
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
@@ -2145,6 +2153,10 @@ msgid ""
 msgstr ""
 "avahi-daemon не запущен, поэтому Tether не может объявить себя в сети. "
 "Запустите его командой: sudo systemctl enable --now avahi-daemon"
+
+#: src/daemon/main.cpp
+msgid "iPhone messages are not arriving"
+msgstr "Сообщения с iPhone не поступают"
 
 #: src/daemon/message_popups.cpp
 #, c++-format
@@ -3326,7 +3338,9 @@ msgstr "Где показывать Tether"
 msgid ""
 "Off closes the network port and stops clipboard, file and camera sharing. "
 "Bluetooth keeps working."
-msgstr "При выключении закрывается сетевой порт и прекращается обмен буфером, файлами и камерой. Bluetooth продолжает работать."
+msgstr ""
+"При выключении закрывается сетевой порт и прекращается обмен буфером, "
+"файлами и камерой. Bluetooth продолжает работать."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."

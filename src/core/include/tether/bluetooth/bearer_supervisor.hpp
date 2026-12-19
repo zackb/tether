@@ -23,6 +23,11 @@ namespace tether::bluetooth {
     // How many refused attempts before the status stops saying "connecting"
     inline constexpr int CLASSIC_FAILURES_BEFORE_ADVICE = 6;
 
+    // How long BR/EDR and OBEX may go unanswered while LE is connected before the
+    // status suggests the phone-side Bluetooth cycle. iOS declines BR/EDR for a few
+    // seconds at a time on its own.
+    inline constexpr int CLASSIC_STUCK_SECONDS = 300;
+
     // How long LE may stay down, with the solicitation broadcasting, before the
     // status stops saying "waiting" and names the phone-side Bluetooth cycle.
     // A phone that is answering does so in about a second, so silence this far
@@ -102,6 +107,8 @@ namespace tether::bluetooth {
         bool le_connected = false;
         bool le_available = false;
         bool le_dialling = false;
+        // br/edr unanswered for CLASSIC_STUCK_SECONDS with le connected
+        bool classic_stuck = false;
         int classic_backoff = 0;
         // LE links lost in the last LE_SILENT_SECONDS.
         int le_drops = 0;
@@ -167,8 +174,9 @@ namespace tether::bluetooth {
         // Drive once per BEARER_POLL_SECONDS with a monotonic clock. Returns true
         // when the reported status changed, so callers only broadcast on change.
         // `obex_up` is an open MAP or PBAP session, which is proof BR/EDR reaches
-        // the phone whatever BlueZ reports about the link.
-        bool tick(int64_t now, bool obex_up = false);
+        // the phone whatever BlueZ reports about the link. `obex_unanswered` is
+        // the reverse: both profiles are wanted and the phone answers neither.
+        bool tick(int64_t now, bool obex_up = false, bool obex_unanswered = false);
 
         // Clears connection state and backoff after a disconnect or a resume, so
         // recovery starts immediately instead of waiting out a stale backoff.
@@ -179,6 +187,9 @@ namespace tether::bluetooth {
         const BearerStatus& status() const { return status_; }
 
     private:
+        // Measures time, not attempts: BlueZ can accept connects that never link.
+        void track_classic_stuck(int64_t now, bool obex_unanswered);
+
         // Counts links too short for a tick to observe as connected.
         void track_le_drops(int64_t now);
 
@@ -192,6 +203,8 @@ namespace tether::bluetooth {
         bool hfp_cycle_spent_ = false;
         int64_t telephony_absent_since_ = -1;
         int64_t classic_connected_since_ = -1;
+        int64_t classic_stuck_since_ = -1;
+        std::string last_classic_result_;
         int64_t le_down_since_ = -1;
         std::optional<uint64_t> le_drops_seen_;
         std::deque<int64_t> le_drop_times_;

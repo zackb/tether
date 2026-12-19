@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 18:29-0800\n"
+"POT-Creation-Date: 2026-12-18 22:14-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Dutch\n"
@@ -1069,7 +1069,9 @@ msgstr "Tether op een netwerk weer verbergen."
 msgid ""
 "Show Tether on trusted networks only, on every network, or use Bluetooth "
 "only."
-msgstr "Tether alleen op vertrouwde netwerken tonen, op alle netwerken, of alleen Bluetooth gebruiken."
+msgstr ""
+"Tether alleen op vertrouwde netwerken tonen, op alle netwerken, of alleen "
+"Bluetooth gebruiken."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -1419,6 +1421,12 @@ msgstr ""
 "te verbinden — gebruikelijk op een machine zonder audiostack, of waar de "
 "rollen a2dp_sink en hfp_hf uitstaan. Er ontbreekt niets en er hoeft niets te "
 "veranderen op de iPhone."
+
+#: src/core/src/bluetooth/bearer_supervisor.cpp
+msgid ""
+"Notifications work, but the iPhone is not answering for messages and "
+"contacts. Turn Bluetooth off and back on on the iPhone."
+msgstr "Meldingen werken, maar de iPhone antwoordt niet voor berichten en contacten. Schakel Bluetooth op de iPhone uit en weer in."
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
@@ -2148,6 +2156,10 @@ msgid ""
 msgstr ""
 "avahi-daemon draait niet, dus Tether kan zichzelf niet op het netwerk "
 "aankondigen. Start het met: sudo systemctl enable --now avahi-daemon"
+
+#: src/daemon/main.cpp
+msgid "iPhone messages are not arriving"
+msgstr "iPhone-berichten komen niet binnen"
 
 #: src/daemon/message_popups.cpp
 #, c++-format
@@ -3325,7 +3337,9 @@ msgstr "Tether tonen op"
 msgid ""
 "Off closes the network port and stops clipboard, file and camera sharing. "
 "Bluetooth keeps working."
-msgstr "Uit sluit de netwerkpoort en stopt het delen van klembord, bestanden en camera. Bluetooth blijft werken."
+msgstr ""
+"Uit sluit de netwerkpoort en stopt het delen van klembord, bestanden en "
+"camera. Bluetooth blijft werken."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."

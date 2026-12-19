@@ -78,6 +78,10 @@ namespace tether::bluetooth {
                "the a2dp_sink and hfp_hf roles are turned off. Nothing is missing and nothing needs changing on "
                "the iPhone.");
 
+        constexpr const char* CLASSIC_STUCK_ADVICE =
+            N_("Notifications work, but the iPhone is not answering for messages and contacts. Turn Bluetooth off "
+               "and back on on the iPhone.");
+
         constexpr const char* LE_NEVER_SOLICITED_ADVICE =
             N_("This computer is not putting the notification request on air, so the iPhone is never asked for "
                "the service. Nothing on the iPhone changes this and re-pairing will not either. Check the "
@@ -108,6 +112,8 @@ namespace tether::bluetooth {
     void BearerSupervisor::reset() {
         // hfp_cycle_spent_ deliberately survives
         classic_failures_ = 0;
+        classic_stuck_since_ = -1;
+        status_.classic_stuck = false;
         telephony_absent_since_ = -1;
         le_down_since_ = -1;
         solicited_since_le_down_ = false;
@@ -129,7 +135,24 @@ namespace tether::bluetooth {
         status_.le_drops = static_cast<int>(le_drop_times_.size());
     }
 
-    bool BearerSupervisor::tick(int64_t now, bool obex_up) {
+    void BearerSupervisor::track_classic_stuck(int64_t now, bool obex_unanswered) {
+        if (!obex_unanswered || !status_.le_connected || status_.classic_connected) {
+            classic_stuck_since_ = -1;
+            status_.classic_stuck = false;
+            return;
+        }
+        if (classic_stuck_since_ < 0)
+            classic_stuck_since_ = now;
+        if (status_.classic_stuck || now - classic_stuck_since_ < CLASSIC_STUCK_SECONDS)
+            return;
+        status_.classic_stuck = true;
+        debug::log(WARN,
+                   "bluetooth: BR/EDR unanswered for {}s with LE up (last connect: {})",
+                   now - classic_stuck_since_,
+                   last_classic_result_);
+    }
+
+    bool BearerSupervisor::tick(int64_t now, bool obex_up, bool obex_unanswered) {
         BearerStatus previous = status_;
 
         status_.device_present = ops_.device_present();
@@ -140,6 +163,8 @@ namespace tether::bluetooth {
             status_.le_available = false;
             status_.le_dialling = ops_.le_connect_outstanding();
             classic_connected_since_ = -1;
+            classic_stuck_since_ = -1;
+            status_.classic_stuck = false;
             status_.reason = status_.device_present ? "iPhone is not paired." : "iPhone not known to BlueZ.";
             return !(status_ == previous);
         }
@@ -185,7 +210,9 @@ namespace tether::bluetooth {
 
             if (now >= next_classic_attempt_) {
                 std::string err;
-                switch (classify(ops_.connect_classic(err), err)) {
+                const ConnectResult result = classify(ops_.connect_classic(err), err);
+                last_classic_result_ = !err.empty() ? err : result == ConnectResult::Requested ? "accepted" : "busy";
+                switch (result) {
                 case ConnectResult::Requested:
                     status_.classic_backoff = 0;
                     next_classic_attempt_ = 0;
@@ -208,6 +235,7 @@ namespace tether::bluetooth {
             }
 
             status_.le_dialling = ops_.le_connect_outstanding();
+            track_classic_stuck(now, obex_unanswered && !obex_up);
 
             // An iPhone that keeps refusing while unlocked, with its Bluetooth
             // permissions already on, is wedged on its own side: nothing here
@@ -222,6 +250,7 @@ namespace tether::bluetooth {
                                  ? _("The iPhone keeps refusing the Bluetooth connection. Turn Bluetooth off and "
                                      "back on on the iPhone — that clears it even when the permissions are already "
                                      "on. Re-pairing is not the fix.")
+                             : status_.classic_stuck ? _(CLASSIC_STUCK_ADVICE)
                              : status_.le_connected
                                  ? _("Notifications are connected. Still reaching the iPhone for messages and "
                                      "contacts...")
@@ -230,6 +259,7 @@ namespace tether::bluetooth {
         }
 
         // Classic is up.
+        track_classic_stuck(now, false);
         if (calls_enabled_ && !ops_.telephony_present()) {
             if (telephony_absent_since_ < 0)
                 telephony_absent_since_ = now;
