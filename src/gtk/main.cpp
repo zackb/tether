@@ -70,6 +70,14 @@ namespace {
         return content;
     }
 
+    // Don't let a tall child set the window's minimum height
+    GtkWidget* vertical_scroller(GtkWidget* child) {
+        GtkWidget* scroll = gtk_scrolled_window_new(nullptr, nullptr);
+        gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+        gtk_container_add(GTK_CONTAINER(scroll), child);
+        return scroll;
+    }
+
     // what the current invocation asked to see
     std::string g_requested_view;
     std::string g_requested_thread;
@@ -325,6 +333,8 @@ namespace {
 
         GtkWidget* stack = gtk_stack_new();
         g_stack = stack;
+
+        gtk_stack_set_vhomogeneous(GTK_STACK(stack), FALSE);
         gtk_stack_set_transition_type(GTK_STACK(stack), GTK_STACK_TRANSITION_TYPE_CROSSFADE);
         gtk_stack_add_titled(
             GTK_STACK(stack), page_frame(devices_view_new(), _("Devices"), "devices"), "devices", _("Devices"));
@@ -425,8 +435,8 @@ namespace {
 
         GtkWidget* root = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
         GtkWidget* body = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-        gtk_box_pack_start(GTK_BOX(body), sidebar, FALSE, FALSE, 0);
-        gtk_box_pack_start(GTK_BOX(body), stack, TRUE, TRUE, 0);
+        gtk_box_pack_start(GTK_BOX(body), vertical_scroller(sidebar), FALSE, FALSE, 0);
+        gtk_box_pack_start(GTK_BOX(body), vertical_scroller(stack), TRUE, TRUE, 0);
         gtk_box_pack_start(GTK_BOX(root), body, TRUE, TRUE, 0);
         gtk_box_pack_start(GTK_BOX(root), create_route_bar(), FALSE, FALSE, 0);
         gtk_container_add(GTK_CONTAINER(window), root);

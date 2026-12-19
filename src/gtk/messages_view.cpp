@@ -1106,7 +1106,7 @@ namespace tether::ui {
         GtkWidget* thread_scroll = gtk_scrolled_window_new(nullptr, nullptr);
         g_messages.thread_scroll = thread_scroll;
         gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(thread_scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-        gtk_widget_set_size_request(thread_scroll, 270, -1);
+        gtk_widget_set_size_request(thread_scroll, 220, -1);
         g_messages.thread_list = gtk_list_box_new();
         gtk_style_context_add_class(gtk_widget_get_style_context(g_messages.thread_list), "tether-list");
         g_messages.thread_selected_handler =
