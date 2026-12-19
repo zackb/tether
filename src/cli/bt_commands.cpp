@@ -260,7 +260,17 @@ namespace tether::cli {
             muted += (muted.empty() ? "" : "\n") + app.value("app_name", "") + " (" + app.value("app_id", "") + ")";
         if (!muted.empty())
             fields.emplace_back(_("Muted"), muted);
-        fields.emplace_back(_("Tether"), resp->value("enabled", true) ? _("connecting") : _("off (--bt-enable on)"));
+        std::string link = _("off (--bt-enable on)");
+        if (resp->value("enabled", true)) {
+            const auto conn = request(client,
+                                      {{"command", "bt_connection"}},
+                                      _("Could not read Bluetooth connection state from the daemon.\n"));
+            if (!conn)
+                return 1;
+            link = conn->value("classic_connected", false) || conn->value("le_connected", false) ? _("connected")
+                                                                                                 : _("connecting");
+        }
+        fields.emplace_back(_("Tether"), link);
 
         if (resp->value("retention", "encrypted") == "encrypted" && !resp->value("retention_ready", true))
             fields.emplace_back(_("History"),
