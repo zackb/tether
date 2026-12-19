@@ -35,6 +35,7 @@ namespace tether::bluetooth::ancs {
         std::string data_source_path;
 
         bool subscribed = false;
+        bool dead_link_logged = false;
 
         std::atomic<bool> ready{false};
         bool content_enabled = false;
@@ -259,8 +260,12 @@ namespace tether::bluetooth::ancs {
             return false;
 
         // cached tree can accept StartNotify with no link
-        if (!link_alive())
+        if (!link_alive()) {
+            if (!dead_link_logged)
+                debug::log(INFO, "ancs: GATT reads answer \"Not connected\", waiting for a live LE link");
+            dead_link_logged = true;
             return false;
+        }
 
         GDBusConnection* conn = monitor->connection();
         bool object_gone = false;
@@ -689,6 +694,8 @@ namespace tether::bluetooth::ancs {
 
     bool AncsClient::ready() const { return state_->ready; }
 
+    bool AncsClient::subscribed() const { return state_->subscribed; }
+
     const std::string& AncsClient::status_reason() const { return state_->reason; }
 
     std::vector<Notification> AncsClient::recent_notifications(size_t limit) const {
@@ -804,6 +811,7 @@ namespace tether::bluetooth::ancs {
                 return;
             }
             s->subscribed = true;
+            s->dead_link_logged = false;
             uint64_t session = 0;
             {
                 std::lock_guard<std::mutex> lock(s->registry_mutex);

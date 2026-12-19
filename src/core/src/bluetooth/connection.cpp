@@ -913,30 +913,23 @@ namespace tether::bluetooth {
             std::lock_guard<std::mutex> lock(status_mutex);
             ready = ancs_ready;
         }
-        // ponytail: one fixed grace window rather than per-phase tuning. Widen it
-        // if a controller is seen flapping slower than this.
         const bool hold = should_hold_ancs(ready, bearers->status(), now, le_down_since);
 
         std::string device_path;
-        bool offers_ancs = false;
         if (hold && bearers->status().device_present) {
             auto objects = monitor->snapshot();
             for (const auto& device : objects.devices) {
                 if (device.address == address || normalize_address(device.address) == normalize_address(address)) {
                     device_path = device.path;
-                    offers_ancs = device.supports_ancs();
                     break;
                 }
             }
         }
 
-        // An LE link the daemon dialled can come up with no ANCS at all: the
-        // phone never answered a solicitation, so it never offered the service.
-        if (ready || !le_up || offers_ancs) {
-            ancs_absent_since = -1;
-        } else if (ancs_absent_since < 0) {
-            ancs_absent_since = now;
-        } else if (now - ancs_absent_since >= ANCS_ABSENT_GRACE_SECONDS) {
+        // LE link can read "connected" and have no ANCS: the phone was never
+        // solicited on it, or BlueZ still reports a link that is gone.
+        ancs_absent_since = track_ancs_absence(ancs_absent_since, client->subscribed(), le_up, now);
+        if (ancs_absent_since >= 0 && now - ancs_absent_since >= ANCS_ABSENT_GRACE_SECONDS) {
             std::lock_guard<std::mutex> lock(status_mutex);
             ancs_reason = _("The iPhone is not offering notifications on this link. Asking it again...");
             if (!current_status.is_null())
