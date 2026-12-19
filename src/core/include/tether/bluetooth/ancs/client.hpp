@@ -63,6 +63,8 @@ namespace tether::bluetooth::ancs {
         void set_inbox_wake(std::function<void()> wake);
 
         bool ready() const;
+        // Whether a notification subscription is held. tick()'s thread only.
+        bool subscribed() const;
         const std::string& status_reason() const;
 
         // Queues a notification's positive or negative action. ANCS offers only these two.

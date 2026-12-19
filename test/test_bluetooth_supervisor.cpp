@@ -334,6 +334,28 @@ TEST(AncsSolicitation, GoesBackOnAirOverAnLeLinkThatCarriesNoAncs) {
     EXPECT_FALSE(should_solicit_ancs(true, bearer, 10'000, -1));
 }
 
+// An LE link can read connected while nothing is subscribed on it (#424).
+TEST(AncsSolicitation, AbsenceIsTimedFromTheSubscription) {
+    BearerStatus bearer;
+    bearer.le_available = true;
+    bearer.le_connected = true;
+
+    int64_t since = track_ancs_absence(-1, true, true, 50);
+    EXPECT_EQ(since, -1);
+
+    for (int64_t now = 100; now < 100 + ANCS_ABSENT_GRACE_SECONDS; ++now) {
+        since = track_ancs_absence(since, false, true, now);
+        EXPECT_EQ(since, 100);
+        EXPECT_FALSE(should_solicit_ancs(true, bearer, now, since));
+    }
+    const int64_t due = 100 + ANCS_ABSENT_GRACE_SECONDS;
+    since = track_ancs_absence(since, false, true, due);
+    EXPECT_TRUE(should_solicit_ancs(true, bearer, due, since));
+
+    EXPECT_EQ(track_ancs_absence(since, true, true, due), -1) << "subscribing must clear the timer";
+    EXPECT_EQ(track_ancs_absence(since, false, false, due), -1) << "losing LE must clear the timer";
+}
+
 // A phone that is answering answers in about a second. A long silence with the
 // advert up is the iPhone having gone quiet, and only cycling Bluetooth on the
 // phone clears that -- so the status has to say so rather than "waiting" forever.

@@ -991,7 +991,7 @@ checks the daemon does not make.
 | `tether --bt-status` reports `Bond: BR/EDR, notifications live` | The bond has no visible LE half (no bearer API on 5.72 in #226, or none at all in #303), but ANCS is subscribed and delivering, over BR/EDR ATT in #303 | Nothing. The BR/EDR-only warning is held back while ANCS is live, and comes back while the phone is away |
 | Walked back into range and nothing reconnected for minutes | Fixed. The ANCS advert was gated on the Classic link, and the Classic backoff had no event that ended the absence | Nothing. The advert stays on air whenever LE is down, and an LE link coming up clears the Classic backoff -- see 2026-08-22 |
 | Startup logs `StartNotify not ready yet (InProgress)` for up to a minute | GATT discovery is still running on the new LE link | Nothing. It subscribes on its own. Only treat it as the 2026-08-19 hang if the LE link never comes up |
-| `tether --bt-connection` reports LE and messages up but `Notifications: no`, for hours | Fixed. The LE link was opened by the dial and carries no ANCS. A connected link used to take the solicitation off air, so the phone was never asked for the service | Nothing. The advert goes back on air over a link that has stayed up without ANCS -- see 2026-08-23. To clear it by hand on an older build, `tether --bt-solicit`; do not re-pair, and do not cycle the phone's Bluetooth |
+| `tether --bt-connection` reports LE and messages up but `Notifications: no`, for hours | Fixed. The LE link was opened by the dial and carries no ANCS. A connected link used to take the solicitation off air, so the phone was never asked for the service | Nothing. The advert goes back on air over a link that has stayed up without an ANCS subscription -- see 2026-08-23, and 2026-12-18 (#424) for a link that stopped carrying one. To clear it by hand on an older build, `tether --bt-solicit`; do not re-pair, and do not cycle the phone's Bluetooth |
 | LE never comes up on a `BR/EDR + LE` bond, the advert is on air, and cycling the phone's Bluetooth changes nothing | The bond is pinned to `PreferredBearer=bredr`, so the inbound LE link the iPhone opens is never accepted | Fixed. The supervisor hands the preference back to `le` once the Classic link has settled, on every bond including older ones. **Re-pairing was never the fix** -- the Classic fallback re-pinned it on the next drop -- see 2026-09-07 below. `tether --bt-diagnostics` reports `preferred_bearer`; by hand it is `busctl set-property org.bluez /org/bluez/hci0/dev_<ADDR> org.bluez.Device1 PreferredBearer s le` |
 | `tether --bt-connection` says `LE: yes` and `Notifications: yes`, but nothing arrives, and only toggling Bluetooth on the iPhone fixes it | The LE bearer dropped while Classic stayed up, and BlueZ left `Notifying` set on the ANCS characteristics, so the daemon read the dead link as live and stopped trying to recover it | Fixed. `le_link_up()` now requires `ServicesResolved` alongside `Notifying` -- see 2026-09-07 below. On an older build, toggling the phone's Bluetooth is the only remedy, which is why it was the only one that ever worked |
 | Notifications go quiet after a reconnect and dismissing one logs `ATT error: 0xa2`, with `ancs_ready: true` | Fixed. ANCS UIDs are per-connection counters, and the reset for them was bound to the device path -- which the bearer grace window deliberately holds across exactly the reconnect that rotates them | Nothing. The reset now runs when the notification subscription comes up -- see 2026-09-08 below. On an older build, restarting the daemon clears it until the next reconnect |
@@ -4197,3 +4197,17 @@ The strategy is no longer saved, and an `auth_strategy` left in `bluetooth.json`
 
 Not settled: that first bond never connected over LE. `bluetoothd` was running without
 `--experimental` at the time. The second explicit pair, with it enabled, did bring LE up.
+
+### 2026-12-18 - A cached ANCS UUID kept the advert off a dead link (#424)
+
+Intel BE211, BlueZ 5.88, iPhone 17 Pro on iOS 27.2.1, Tether 0.3.10. The subscription ended with `LE link
+gone`, then nothing was logged for almost six hours. LE read connected throughout and the status stayed on
+"Subscribing to the iPhone's notifications...". `tether --bt-solicit` brought up a new session in 12 seconds.
+
+The 2026-08-23 recovery never ran. Its timer was cleared whenever `Device1.UUIDs` listed ANCS, and BlueZ
+keeps that UUID after the service stops being reachable. The timer now runs while LE reads connected and
+no subscription is held, so the advert returns after `ANCS_ABSENT_GRACE_SECONDS`. A subscription still
+waiting for the phone's permission does not count as absent.
+
+`subscribe()` also gave up silently when the GATT probe answered `Not connected`. It logs that once per outage.
+
