@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-13 10:04-0800\n"
+"POT-Creation-Date: 2026-12-18 18:29-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Japanese\n"
@@ -795,6 +795,10 @@ msgstr ""
 msgid "No daemon answered at {}:{}.\n"
 msgstr "{}:{} で応答するデーモンがありません。\n"
 
+#: src/cli/network_commands.cpp src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off, Bluetooth only"
+msgstr "オフ（Bluetooth のみ）"
+
 #: src/cli/network_commands.cpp
 msgid "shown on every network"
 msgstr "すべてのネットワークで表示"
@@ -943,6 +947,10 @@ msgid "Could not read status from the daemon.\n"
 msgstr "デーモンから状態を読み取れませんでした。\n"
 
 #: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Tether uses Bluetooth only."
+msgstr "Wi-Fi はオフです。Tether は Bluetooth のみを使用します。"
+
+#: src/cli/network_commands.cpp
 msgid "Tether shows on every network."
 msgstr "Tether はすべてのネットワークで表示されます。"
 
@@ -959,8 +967,12 @@ msgid "hidden"
 msgstr "非表示"
 
 #: src/cli/network_commands.cpp
-msgid "Expected trusted or all, e.g. --lan-scope trusted\n"
-msgstr "trusted または all を指定してください（例: --lan-scope trusted）\n"
+msgid "Expected trusted, all or off, e.g. --lan-scope trusted\n"
+msgstr "trusted、all、off のいずれかを指定してください（例: --lan-scope trusted）\n"
+
+#: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Turn it on first: tether --lan-scope trusted\n"
+msgstr "Wi-Fi はオフです。先にオンにしてください: tether --lan-scope trusted\n"
 
 #: src/cli/network_commands.cpp
 msgid "No network to change.\n"
@@ -1046,10 +1058,10 @@ msgid "Hide Tether on a network again."
 msgstr "ネットワークで Tether を再び非表示にします。"
 
 #: src/cli/options.cpp
-msgid "Show Tether on trusted networks only, or on every network."
-msgstr ""
-"Tether を信頼済みネットワークだけで表示するか、すべてのネットワークで表示しま"
-"す。"
+msgid ""
+"Show Tether on trusted networks only, on every network, or use Bluetooth "
+"only."
+msgstr "Tether を信頼済みネットワークだけで表示するか、すべてのネットワークで表示するか、Bluetooth のみを使用します。"
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -2525,6 +2537,10 @@ msgid "Folders can't be sent — drop files instead."
 msgstr "フォルダは送信できません。ファイルをドロップしてください。"
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "Wi-Fi is off. Turn it on under Networks in Settings."
+msgstr "Wi-Fi はオフです。設定の「ネットワーク」でオンにしてください。"
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "Clipboard, files, and OTP are connected."
 msgstr "クリップボード、ファイル、OTP が接続されています。"
 
@@ -3263,16 +3279,22 @@ msgstr ""
 "Wi-Fi または Ethernet でこのコンピューターを見つけて接続できる場所です。"
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Only on trusted networks"
-msgstr "信頼済みネットワークのみ"
+msgid "Trusted networks"
+msgstr "信頼済みネットワーク"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Every network"
+msgstr "すべてのネットワーク"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Show Tether on"
+msgstr "Tether を表示する場所"
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid ""
-"Elsewhere Tether is not advertised and refuses connections. Bluetooth keeps "
-"working."
-msgstr ""
-"それ以外では Tether は告知されず、接続を拒否します。Bluetooth は引き続き動作"
-"します。"
+"Off closes the network port and stops clipboard, file and camera sharing. "
+"Bluetooth keeps working."
+msgstr "オフにするとネットワークポートを閉じ、クリップボード、ファイル、カメラの共有を停止します。Bluetooth は引き続き動作します。"
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."
@@ -3667,6 +3689,13 @@ msgstr "iPhone;iOS;SMS;メッセージ;クリップボード;ファイル;通知
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Tetherで送信"
+
+#~ msgid ""
+#~ "Elsewhere Tether is not advertised and refuses connections. Bluetooth "
+#~ "keeps working."
+#~ msgstr ""
+#~ "それ以外では Tether は告知されず、接続を拒否します。Bluetooth は引き続き動"
+#~ "作します。"
 
 #~ msgid ""
 #~ "Explicit framework connection locally rejected! Did you target explicitly "

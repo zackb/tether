@@ -64,8 +64,9 @@ Show Tether on a network: advertise it there and accept connections. Without
 Hide Tether on a network again. Without \fIKEY\fR, the one current trusted
 network.
 .TP
-\fB\-\-lan\-scope\fR \fBtrusted\fR|\fBall\fR
-Show Tether on trusted networks only (the default), or on every network. See
+\fB\-\-lan\-scope\fR \fBtrusted\fR|\fBall\fR|\fBoff\fR
+Show Tether on trusted networks only (the default), on every network, or on
+none, which leaves Bluetooth only and closes the network port. See
 \fBtetherd\fR(8).
 .TP
 \fB\-\-status\fR

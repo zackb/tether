@@ -1,5 +1,7 @@
 #include "app.hpp"
 
+#include <algorithm>
+#include <iterator>
 #include <set>
 #include <tether/i18n.hpp>
 
@@ -7,7 +9,7 @@ namespace tether::tui {
 
     namespace {
 
-        // One daemon-backed setting. Retention is the only one with more than two values.
+        // One daemon-backed setting. Retention and networks have more than two values.
         struct Setting {
             const char* id;
             const char* group;
@@ -78,8 +80,9 @@ namespace tether::tui {
              true},
             {"networks",
              N_("Networks"),
-             N_("Only on trusted networks"),
-             N_("Elsewhere Tether is not advertised and refuses connections. Bluetooth keeps working."),
+             N_("Show Tether on"),
+             N_("Off closes the network port and stops clipboard, file and camera sharing. Bluetooth keeps "
+                "working."),
              "set_lan_scope",
              "lan_scope",
              true},
@@ -121,14 +124,19 @@ namespace tether::tui {
              false},
         };
 
-        struct Retention {
+        struct Choice {
             const char* wire;
             const char* label;
         };
-        const Retention RETENTIONS[] = {
+        const Choice RETENTIONS[] = {
             {"encrypted", N_("Encrypted")},
             {"plaintext", N_("Unencrypted")},
             {"none", N_("Do not keep")},
+        };
+        const Choice LAN_SCOPES[] = {
+            {"trusted", N_("Trusted networks")},
+            {"all", N_("Every network")},
+            {"off", N_("Off, Bluetooth only")},
         };
 
         class SettingsPage : public Page {
@@ -157,7 +165,10 @@ namespace tether::tui {
                     row.tone = usable(setting) ? Tone::Normal : Tone::Muted;
                     if (std::string(setting.id) == "retention") {
                         row.text = _(setting.title);
-                        row.meta = retention_label(status_.value("retention", "encrypted"));
+                        row.meta = choice_label(RETENTIONS, status_.value("retention", "encrypted"));
+                    } else if (std::string(setting.id) == "networks") {
+                        row.text = _(setting.title);
+                        row.meta = choice_label(LAN_SCOPES, status_.value("lan_scope", "trusted"));
                     } else {
                         row.text = std::string(value(setting) ? "[x] " : "[ ] ") + _(setting.title);
                     }
@@ -205,7 +216,21 @@ namespace tether::tui {
                                      Tone::Bad));
                     }
                 }
-                if (std::string(setting->id) == "networks" && value(*setting)) {
+                const std::string scope = status_.value("lan_scope", "trusted");
+                if (std::string(setting->id) == "networks") {
+                    for (const auto& option : LAN_SCOPES) {
+                        Row row;
+                        row.text = std::string(scope == option.wire ? "(•) " : "( ) ") + _(option.label);
+                        row.id = option.wire;
+                        row.selectable = true;
+                        row.activate = [wire = option.wire] {
+                            app::send({{"command", "set_lan_scope"}, {"scope", wire}});
+                        };
+                        rows.push_back(row);
+                    }
+                }
+                if (std::string(setting->id) == "networks" && scope == "trusted") {
+                    rows.push_back(blank_row());
                     std::set<std::string> current;
                     for (const auto& net : status_.value("lan_networks", json::array())) {
                         const std::string key = net.value("key", "");
@@ -240,10 +265,10 @@ namespace tether::tui {
                 return rows;
             }
 
-            // Enter or Space on a list row flips it; retention opens its choices.
+            // Enter or Space on a list row flips it; retention and networks open their choices.
             void open(const std::string& id) override {
                 const Setting* setting = find(id);
-                if (!setting || std::string(setting->id) == "retention")
+                if (!setting || std::string(setting->id) == "retention" || std::string(setting->id) == "networks")
                     return;
                 if (!usable(*setting)) {
                     app::status(_("No iPhone is paired over Bluetooth, so the Bluetooth settings below cannot be "
@@ -256,16 +281,21 @@ namespace tether::tui {
             bool command(const std::string& name, const std::string& args) override {
                 if (name != "set")
                     return false;
-                // ":set popups", ":set nopopups", ":set retention=none"
+                // ":set popups", ":set nopopups", ":set retention=none", ":set networks=off"
                 const size_t eq = args.find('=');
                 const std::string key = args.substr(0, eq);
                 if (eq != std::string::npos && key == "retention") {
                     app::send({{"command", "bt_set_retention"}, {"retention", args.substr(eq + 1)}});
                     return true;
                 }
+                if (eq != std::string::npos && key == "networks" && has_choice(LAN_SCOPES, args.substr(eq + 1))) {
+                    app::send({{"command", "set_lan_scope"}, {"scope", args.substr(eq + 1)}});
+                    return true;
+                }
                 const bool off = key.rfind("no", 0) == 0;
                 const Setting* setting = find(off ? key.substr(2) : key);
-                if (!setting || std::string(setting->id) == "retention") {
+                if (!setting || std::string(setting->id) == "retention" ||
+                    (eq != std::string::npos && key == "networks")) {
                     std::string names;
                     for (const Setting& s : SETTINGS)
                         names += std::string(names.empty() ? "" : ", ") + s.id;
@@ -303,8 +333,6 @@ namespace tether::tui {
                     const std::string route = status_.value("phone_audio_route", "unavailable");
                     return route == "unavailable" ? status_.value("phone_audio", "auto") == "here" : route == "here";
                 }
-                if (std::string(setting.id) == "networks")
-                    return status_.value("lan_scope", "trusted") != "all";
                 return status_.value(setting.status_key, setting.fallback);
             }
 
@@ -330,11 +358,16 @@ namespace tether::tui {
                 return true;
             }
 
-            static std::string retention_label(const std::string& wire) {
-                for (const auto& option : RETENTIONS)
+            template <size_t N> static std::string choice_label(const Choice (&options)[N], const std::string& wire) {
+                for (const auto& option : options)
                     if (wire == option.wire)
                         return _(option.label);
                 return wire;
+            }
+
+            template <size_t N> static bool has_choice(const Choice (&options)[N], const std::string& wire) {
+                return std::any_of(
+                    std::begin(options), std::end(options), [&](const Choice& option) { return wire == option.wire; });
             }
 
             json status_ = json::object();

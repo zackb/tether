@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-13 10:04-0800\n"
+"POT-Creation-Date: 2026-12-18 18:29-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Czech\n"
@@ -802,6 +802,10 @@ msgstr ""
 msgid "No daemon answered at {}:{}.\n"
 msgstr "Na {}:{} neodpověděl žádný démon.\n"
 
+#: src/cli/network_commands.cpp src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off, Bluetooth only"
+msgstr "Vypnuto, jen Bluetooth"
+
 #: src/cli/network_commands.cpp
 msgid "shown on every network"
 msgstr "viditelný ve všech sítích"
@@ -952,6 +956,10 @@ msgid "Could not read status from the daemon.\n"
 msgstr "Nepodařilo se načíst stav z démona.\n"
 
 #: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Tether uses Bluetooth only."
+msgstr "Wi-Fi je vypnutá. Tether používá jen Bluetooth."
+
+#: src/cli/network_commands.cpp
 msgid "Tether shows on every network."
 msgstr "Tether je vidět ve všech sítích."
 
@@ -968,8 +976,12 @@ msgid "hidden"
 msgstr "skrytá"
 
 #: src/cli/network_commands.cpp
-msgid "Expected trusted or all, e.g. --lan-scope trusted\n"
-msgstr "Očekáváno trusted nebo all, např. --lan-scope trusted\n"
+msgid "Expected trusted, all or off, e.g. --lan-scope trusted\n"
+msgstr "Očekáváno trusted, all nebo off, např. --lan-scope trusted\n"
+
+#: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Turn it on first: tether --lan-scope trusted\n"
+msgstr "Wi-Fi je vypnutá. Nejdřív ji zapněte: tether --lan-scope trusted\n"
 
 #: src/cli/network_commands.cpp
 msgid "No network to change.\n"
@@ -1050,8 +1062,10 @@ msgid "Hide Tether on a network again."
 msgstr "Znovu skrýt Tether v síti."
 
 #: src/cli/options.cpp
-msgid "Show Tether on trusted networks only, or on every network."
-msgstr "Zobrazovat Tether jen v důvěryhodných sítích, nebo ve všech."
+msgid ""
+"Show Tether on trusted networks only, on every network, or use Bluetooth "
+"only."
+msgstr "Zobrazovat Tether jen v důvěryhodných sítích, ve všech, nebo používat jen Bluetooth."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -2520,6 +2534,10 @@ msgid "Folders can't be sent — drop files instead."
 msgstr "Složky nelze odeslat — přetáhněte místo nich soubory."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "Wi-Fi is off. Turn it on under Networks in Settings."
+msgstr "Wi-Fi je vypnutá. Zapněte ji v Nastavení v části Sítě."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "Clipboard, files, and OTP are connected."
 msgstr "Schránka, soubory a OTP jsou připojeny."
 
@@ -3260,14 +3278,22 @@ msgstr ""
 "Kde lze tento počítač najít a připojit se k němu přes Wi-Fi nebo Ethernet."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Only on trusted networks"
-msgstr "Jen v důvěryhodných sítích"
+msgid "Trusted networks"
+msgstr "Důvěryhodné sítě"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Every network"
+msgstr "Všechny sítě"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Show Tether on"
+msgstr "Kde zobrazovat Tether"
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid ""
-"Elsewhere Tether is not advertised and refuses connections. Bluetooth keeps "
-"working."
-msgstr "Jinde se Tether neohlašuje a odmítá připojení. Bluetooth funguje dál."
+"Off closes the network port and stops clipboard, file and camera sharing. "
+"Bluetooth keeps working."
+msgstr "Vypnutí zavře síťový port a zastaví sdílení schránky, souborů a kamery. Bluetooth funguje dál."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."
@@ -3659,6 +3685,12 @@ msgstr "iPhone;iOS;SMS;Zprávy;Schránka;Soubory;Oznámení;Hovory;AirPods;"
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Odeslat přes Tether"
+
+#~ msgid ""
+#~ "Elsewhere Tether is not advertised and refuses connections. Bluetooth "
+#~ "keeps working."
+#~ msgstr ""
+#~ "Jinde se Tether neohlašuje a odmítá připojení. Bluetooth funguje dál."
 
 #~ msgid ""
 #~ "Explicit framework connection locally rejected! Did you target explicitly "

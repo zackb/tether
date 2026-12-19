@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-13 10:04-0800\n"
+"POT-Creation-Date: 2026-12-18 18:29-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Russian\n"
@@ -811,6 +811,10 @@ msgstr ""
 msgid "No daemon answered at {}:{}.\n"
 msgstr "На {}:{} не ответил ни один демон.\n"
 
+#: src/cli/network_commands.cpp src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off, Bluetooth only"
+msgstr "Выключено, только Bluetooth"
+
 #: src/cli/network_commands.cpp
 msgid "shown on every network"
 msgstr "виден во всех сетях"
@@ -961,6 +965,10 @@ msgid "Could not read status from the daemon.\n"
 msgstr "Не удалось получить состояние от демона.\n"
 
 #: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Tether uses Bluetooth only."
+msgstr "Wi-Fi выключен. Tether использует только Bluetooth."
+
+#: src/cli/network_commands.cpp
 msgid "Tether shows on every network."
 msgstr "Tether виден во всех сетях."
 
@@ -977,8 +985,12 @@ msgid "hidden"
 msgstr "скрыта"
 
 #: src/cli/network_commands.cpp
-msgid "Expected trusted or all, e.g. --lan-scope trusted\n"
-msgstr "Ожидалось trusted или all, например --lan-scope trusted\n"
+msgid "Expected trusted, all or off, e.g. --lan-scope trusted\n"
+msgstr "Ожидалось trusted, all или off, например --lan-scope trusted\n"
+
+#: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Turn it on first: tether --lan-scope trusted\n"
+msgstr "Wi-Fi выключен. Сначала включите его: tether --lan-scope trusted\n"
 
 #: src/cli/network_commands.cpp
 msgid "No network to change.\n"
@@ -1059,8 +1071,10 @@ msgid "Hide Tether on a network again."
 msgstr "Снова скрыть Tether в сети."
 
 #: src/cli/options.cpp
-msgid "Show Tether on trusted networks only, or on every network."
-msgstr "Показывать Tether только в доверенных сетях или во всех."
+msgid ""
+"Show Tether on trusted networks only, on every network, or use Bluetooth "
+"only."
+msgstr "Показывать Tether только в доверенных сетях, во всех или использовать только Bluetooth."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -2543,6 +2557,10 @@ msgid "Folders can't be sent — drop files instead."
 msgstr "Папки отправить нельзя — перетащите вместо них файлы."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "Wi-Fi is off. Turn it on under Networks in Settings."
+msgstr "Wi-Fi выключен. Включите его в настройках в разделе «Сети»."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "Clipboard, files, and OTP are connected."
 msgstr "Буфер обмена, файлы и OTP подключены."
 
@@ -3293,16 +3311,22 @@ msgstr ""
 "Где этот компьютер можно найти и подключиться к нему по Wi-Fi или Ethernet."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Only on trusted networks"
-msgstr "Только в доверенных сетях"
+msgid "Trusted networks"
+msgstr "Доверенные сети"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Every network"
+msgstr "Все сети"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Show Tether on"
+msgstr "Где показывать Tether"
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid ""
-"Elsewhere Tether is not advertised and refuses connections. Bluetooth keeps "
-"working."
-msgstr ""
-"В других сетях Tether не объявляется и отклоняет подключения. Bluetooth "
-"продолжает работать."
+"Off closes the network port and stops clipboard, file and camera sharing. "
+"Bluetooth keeps working."
+msgstr "При выключении закрывается сетевой порт и прекращается обмен буфером, файлами и камерой. Bluetooth продолжает работать."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."
@@ -3700,6 +3724,13 @@ msgstr ""
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Отправить через Tether"
+
+#~ msgid ""
+#~ "Elsewhere Tether is not advertised and refuses connections. Bluetooth "
+#~ "keeps working."
+#~ msgstr ""
+#~ "В других сетях Tether не объявляется и отклоняет подключения. Bluetooth "
+#~ "продолжает работать."
 
 #~ msgid ""
 #~ "Explicit framework connection locally rejected! Did you target explicitly "

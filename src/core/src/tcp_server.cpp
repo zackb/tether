@@ -115,6 +115,9 @@ namespace tether {
     }
 
     bool TcpServer::start() {
+        if (server_fd_ >= 0)
+            return true;
+
         bool dual_stack = true;
         server_fd_ = bind_listen_socket(AF_INET6, bind_port_);
         if (server_fd_ < 0) {
@@ -145,6 +148,7 @@ namespace tether {
             client_fds.push_back(fd);
         }
         for (int fd : client_fds) {
+            announce_disconnect(fd);
             drop_client(fd);
         }
     }
@@ -322,6 +326,16 @@ namespace tether {
             return false;
 
         const bool by_fingerprint = !expected_fingerprint.empty();
+        if (lan_off()) {
+            if (!by_fingerprint)
+                broadcast_local_event({{"command", "pair_rejected"},
+                                       {"fingerprint", ""},
+                                       {"device_name", peer_name},
+                                       {"address", host},
+                                       {"reason", "lan_off"}});
+            return false;
+        }
+
         for (auto const& [fd, remote] : connected_remote_clients) {
             (void)fd;
             const bool match = by_fingerprint ? remote.fingerprint == expected_fingerprint : remote.address == host;
@@ -366,6 +380,11 @@ namespace tether {
                                const std::string& peer_name,
                                const std::string& expected_fingerprint) {
         dialing_.erase(dial_key_for(host, expected_fingerprint));
+        // off while dial in flight
+        if (lan_off()) {
+            close(fd);
+            return;
+        }
 
         int flags = fcntl(fd, F_GETFL, 0);
         fcntl(fd, F_SETFL, flags | O_NONBLOCK);

@@ -161,7 +161,7 @@ namespace tether {
         status["yield_when_inactive"] = config.yield_when_inactive;
         status["contacts_by_last_name"] = config.contacts_by_last_name;
         status["phone_audio"] = to_string(config.phone_audio);
-        status["lan_scope"] = lan_trust_all() ? "all" : "trusted";
+        status["lan_scope"] = to_string(lan_scope());
         status["lan_networks"] = lan_networks_json();
         status["trusted_networks"] = nlohmann::json::array();
         for (const auto& [key, name] : config.trusted_networks)
@@ -366,7 +366,7 @@ namespace tether {
         }
 
         snapshot["mdns_available"] = g_mdns_available.load();
-        snapshot["lan_scope"] = lan_trust_all() ? "all" : "trusted";
+        snapshot["lan_scope"] = to_string(lan_scope());
         snapshot["lan_networks"] = lan_networks_json();
         snapshot["clipboard_available"] = g_wayland && g_wayland->clipboard_available();
         snapshot["firewall_active"] = firewall_active();

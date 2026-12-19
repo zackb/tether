@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: tether 0.3.9\n"
+"Project-Id-Version: tether 0.3.10\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-13 10:17-0800\n"
+"POT-Creation-Date: 2026-12-18 18:29-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -731,6 +731,10 @@ msgstr ""
 msgid "No daemon answered at {}:{}.\n"
 msgstr ""
 
+#: src/cli/network_commands.cpp src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off, Bluetooth only"
+msgstr ""
+
 #: src/cli/network_commands.cpp
 msgid "shown on every network"
 msgstr ""
@@ -876,6 +880,10 @@ msgid "Could not read status from the daemon.\n"
 msgstr ""
 
 #: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Tether uses Bluetooth only."
+msgstr ""
+
+#: src/cli/network_commands.cpp
 msgid "Tether shows on every network."
 msgstr ""
 
@@ -892,7 +900,11 @@ msgid "hidden"
 msgstr ""
 
 #: src/cli/network_commands.cpp
-msgid "Expected trusted or all, e.g. --lan-scope trusted\n"
+msgid "Expected trusted, all or off, e.g. --lan-scope trusted\n"
+msgstr ""
+
+#: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Turn it on first: tether --lan-scope trusted\n"
 msgstr ""
 
 #: src/cli/network_commands.cpp
@@ -972,7 +984,9 @@ msgid "Hide Tether on a network again."
 msgstr ""
 
 #: src/cli/options.cpp
-msgid "Show Tether on trusted networks only, or on every network."
+msgid ""
+"Show Tether on trusted networks only, on every network, or use Bluetooth "
+"only."
 msgstr ""
 
 #: src/cli/options.cpp
@@ -2287,6 +2301,10 @@ msgid "Folders can't be sent — drop files instead."
 msgstr ""
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "Wi-Fi is off. Turn it on under Networks in Settings."
+msgstr ""
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "Clipboard, files, and OTP are connected."
 msgstr ""
 
@@ -2973,13 +2991,21 @@ msgid "Where this computer can be found and reached over Wi-Fi or Ethernet."
 msgstr ""
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Only on trusted networks"
+msgid "Trusted networks"
+msgstr ""
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Every network"
+msgstr ""
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Show Tether on"
 msgstr ""
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid ""
-"Elsewhere Tether is not advertised and refuses connections. Bluetooth keeps "
-"working."
+"Off closes the network port and stops clipboard, file and camera sharing. "
+"Bluetooth keeps working."
 msgstr ""
 
 #: src/gtk/settings_view.cpp

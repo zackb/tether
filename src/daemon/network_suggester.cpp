@@ -13,7 +13,7 @@ namespace tether {
     static constexpr auto SUGGEST_AGAIN_AFTER = std::chrono::minutes(5);
 
     void NetworkSuggester::suggest(int ifindex, const char* trigger) {
-        if (lan_trust_all())
+        if (lan_scope() != bluetooth::LanScope::Trusted)
             return;
         const auto config = bluetooth::load_config();
         const auto now = std::chrono::steady_clock::now();

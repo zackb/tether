@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-13 10:04-0800\n"
+"POT-Creation-Date: 2026-12-18 18:29-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Simplified Chinese\n"
@@ -773,6 +773,10 @@ msgstr ""
 msgid "No daemon answered at {}:{}.\n"
 msgstr "{}:{} 上没有守护进程响应。\n"
 
+#: src/cli/network_commands.cpp src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off, Bluetooth only"
+msgstr "关闭，仅使用 Bluetooth"
+
 #: src/cli/network_commands.cpp
 msgid "shown on every network"
 msgstr "在所有网络上可见"
@@ -921,6 +925,10 @@ msgid "Could not read status from the daemon.\n"
 msgstr "无法从守护进程读取状态。\n"
 
 #: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Tether uses Bluetooth only."
+msgstr "Wi-Fi 已关闭。Tether 仅使用 Bluetooth。"
+
+#: src/cli/network_commands.cpp
 msgid "Tether shows on every network."
 msgstr "Tether 在所有网络上可见。"
 
@@ -937,8 +945,12 @@ msgid "hidden"
 msgstr "隐藏"
 
 #: src/cli/network_commands.cpp
-msgid "Expected trusted or all, e.g. --lan-scope trusted\n"
-msgstr "应为 trusted 或 all，例如 --lan-scope trusted\n"
+msgid "Expected trusted, all or off, e.g. --lan-scope trusted\n"
+msgstr "应为 trusted、all 或 off，例如 --lan-scope trusted\n"
+
+#: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Turn it on first: tether --lan-scope trusted\n"
+msgstr "Wi-Fi 已关闭。请先开启：tether --lan-scope trusted\n"
 
 #: src/cli/network_commands.cpp
 msgid "No network to change.\n"
@@ -1017,8 +1029,10 @@ msgid "Hide Tether on a network again."
 msgstr "在某个网络上重新隐藏 Tether。"
 
 #: src/cli/options.cpp
-msgid "Show Tether on trusted networks only, or on every network."
-msgstr "仅在受信任的网络上显示 Tether，或在所有网络上显示。"
+msgid ""
+"Show Tether on trusted networks only, on every network, or use Bluetooth "
+"only."
+msgstr "仅在受信任的网络上显示 Tether、在所有网络上显示，或仅使用 Bluetooth。"
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -2423,6 +2437,10 @@ msgid "Folders can't be sent — drop files instead."
 msgstr "无法发送文件夹 —— 请改为拖放文件。"
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "Wi-Fi is off. Turn it on under Networks in Settings."
+msgstr "Wi-Fi 已关闭。请在“设置”的“网络”中开启。"
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "Clipboard, files, and OTP are connected."
 msgstr "剪贴板、文件和 OTP 已连接。"
 
@@ -3136,14 +3154,22 @@ msgid "Where this computer can be found and reached over Wi-Fi or Ethernet."
 msgstr "可以通过 Wi-Fi 或以太网找到并连接此计算机的位置。"
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Only on trusted networks"
-msgstr "仅限受信任的网络"
+msgid "Trusted networks"
+msgstr "受信任的网络"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Every network"
+msgstr "所有网络"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Show Tether on"
+msgstr "显示 Tether 的位置"
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid ""
-"Elsewhere Tether is not advertised and refuses connections. Bluetooth keeps "
-"working."
-msgstr "在其他网络上，Tether 不会被公布，并会拒绝连接。蓝牙仍可正常使用。"
+"Off closes the network port and stops clipboard, file and camera sharing. "
+"Bluetooth keeps working."
+msgstr "关闭后会关闭网络端口，并停止共享剪贴板、文件和相机。Bluetooth 仍可正常使用。"
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."
@@ -3530,6 +3556,11 @@ msgstr "iPhone;iOS;SMS;信息;剪贴板;文件;通知;通话;AirPods;"
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "使用 Tether 发送"
+
+#~ msgid ""
+#~ "Elsewhere Tether is not advertised and refuses connections. Bluetooth "
+#~ "keeps working."
+#~ msgstr "在其他网络上，Tether 不会被公布，并会拒绝连接。蓝牙仍可正常使用。"
 
 #~ msgid ""
 #~ "Explicit framework connection locally rejected! Did you target explicitly "

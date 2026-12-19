@@ -293,6 +293,8 @@ namespace tether::tui {
                         pair_note_ = _("That address could not be resolved.");
                     else if (reason == "failed")
                         pair_note_ = _("Could not connect to that device.");
+                    else if (reason == "lan_off")
+                        pair_note_ = _("Wi-Fi is off. Turn it on under Networks in Settings.");
                     else
                         pair_note_ = _("Pair request was rejected.");
                     app::status(pair_note_);
@@ -560,9 +562,13 @@ namespace tether::tui {
                     });
             }
 
+            bool lan_off() const { return bt_status_.value("lan_scope", "trusted") == "off"; }
+
             // A current network Tether is hidden on, when it is shown on none: {key, name}.
             std::pair<std::string, std::string> hidden_network() const {
                 std::pair<std::string, std::string> hidden;
+                if (lan_off())
+                    return hidden;
                 for (const auto& net : bt_status_.value("lan_networks", json::array())) {
                     if (net.value("trusted", false))
                         return {};
@@ -575,7 +581,9 @@ namespace tether::tui {
             void update_wifi_indicator() {
                 const bool connected = !connected_fps_.empty();
                 const auto [hidden_key, hidden] = hidden_network();
-                if (connected)
+                if (lan_off())
+                    wifi_detail_ = _("Wi-Fi is off. Turn it on under Networks in Settings.");
+                else if (connected)
                     wifi_detail_ = clipboard_ok_ ? _("Clipboard, files, and OTP are connected.")
                                                  : _("Files and OTP are connected. This compositor does not give "
                                                      "Tether clipboard access, so clipboard sync is off.");

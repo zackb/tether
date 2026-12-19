@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-13 10:04-0800\n"
+"POT-Creation-Date: 2026-12-18 18:29-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Korean\n"
@@ -786,6 +786,10 @@ msgstr ""
 msgid "No daemon answered at {}:{}.\n"
 msgstr "{}:{}에서 응답한 데몬이 없습니다.\n"
 
+#: src/cli/network_commands.cpp src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off, Bluetooth only"
+msgstr "끔, Bluetooth만 사용"
+
 #: src/cli/network_commands.cpp
 msgid "shown on every network"
 msgstr "모든 네트워크에 표시"
@@ -934,6 +938,10 @@ msgid "Could not read status from the daemon.\n"
 msgstr "데몬에서 상태를 읽을 수 없습니다.\n"
 
 #: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Tether uses Bluetooth only."
+msgstr "Wi-Fi가 꺼져 있습니다. Tether는 Bluetooth만 사용합니다."
+
+#: src/cli/network_commands.cpp
 msgid "Tether shows on every network."
 msgstr "Tether가 모든 네트워크에 표시됩니다."
 
@@ -950,8 +958,12 @@ msgid "hidden"
 msgstr "숨김"
 
 #: src/cli/network_commands.cpp
-msgid "Expected trusted or all, e.g. --lan-scope trusted\n"
-msgstr "trusted 또는 all이 필요합니다. 예: --lan-scope trusted\n"
+msgid "Expected trusted, all or off, e.g. --lan-scope trusted\n"
+msgstr "trusted, all 또는 off가 필요합니다. 예: --lan-scope trusted\n"
+
+#: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Turn it on first: tether --lan-scope trusted\n"
+msgstr "Wi-Fi가 꺼져 있습니다. 먼저 켜세요: tether --lan-scope trusted\n"
 
 #: src/cli/network_commands.cpp
 msgid "No network to change.\n"
@@ -1033,8 +1045,10 @@ msgid "Hide Tether on a network again."
 msgstr "네트워크에서 Tether를 다시 숨깁니다."
 
 #: src/cli/options.cpp
-msgid "Show Tether on trusted networks only, or on every network."
-msgstr "Tether를 신뢰하는 네트워크에만 표시하거나 모든 네트워크에 표시합니다."
+msgid ""
+"Show Tether on trusted networks only, on every network, or use Bluetooth "
+"only."
+msgstr "Tether를 신뢰하는 네트워크에만 표시하거나, 모든 네트워크에 표시하거나, Bluetooth만 사용합니다."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -2486,6 +2500,10 @@ msgid "Folders can't be sent — drop files instead."
 msgstr "폴더는 보낼 수 없습니다. 대신 파일을 놓으십시오."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "Wi-Fi is off. Turn it on under Networks in Settings."
+msgstr "Wi-Fi가 꺼져 있습니다. 설정의 네트워크에서 켜세요."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "Clipboard, files, and OTP are connected."
 msgstr "클립보드, 파일, OTP가 연결되었습니다."
 
@@ -3213,16 +3231,22 @@ msgid "Where this computer can be found and reached over Wi-Fi or Ethernet."
 msgstr "Wi-Fi 또는 이더넷으로 이 컴퓨터를 찾고 연결할 수 있는 곳입니다."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Only on trusted networks"
-msgstr "신뢰하는 네트워크에서만"
+msgid "Trusted networks"
+msgstr "신뢰하는 네트워크"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Every network"
+msgstr "모든 네트워크"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Show Tether on"
+msgstr "Tether를 표시할 곳"
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid ""
-"Elsewhere Tether is not advertised and refuses connections. Bluetooth keeps "
-"working."
-msgstr ""
-"그 외의 곳에서는 Tether가 알려지지 않고 연결을 거부합니다. 블루투스는 계속 작"
-"동합니다."
+"Off closes the network port and stops clipboard, file and camera sharing. "
+"Bluetooth keeps working."
+msgstr "끄면 네트워크 포트를 닫고 클립보드, 파일, 카메라 공유를 중지합니다. Bluetooth는 계속 작동합니다."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."
@@ -3617,6 +3641,13 @@ msgstr "iPhone;iOS;SMS;메시지;클립보드;파일;알림;통화;AirPods;"
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Tether로 보내기"
+
+#~ msgid ""
+#~ "Elsewhere Tether is not advertised and refuses connections. Bluetooth "
+#~ "keeps working."
+#~ msgstr ""
+#~ "그 외의 곳에서는 Tether가 알려지지 않고 연결을 거부합니다. 블루투스는 계"
+#~ "속 작동합니다."
 
 #~ msgid ""
 #~ "Explicit framework connection locally rejected! Did you target explicitly "

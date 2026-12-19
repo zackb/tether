@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-13 10:04-0800\n"
+"POT-Creation-Date: 2026-12-18 18:29-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Ukrainian\n"
@@ -811,6 +811,10 @@ msgstr ""
 msgid "No daemon answered at {}:{}.\n"
 msgstr "На {}:{} не відповів жоден демон.\n"
 
+#: src/cli/network_commands.cpp src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off, Bluetooth only"
+msgstr "Вимкнено, лише Bluetooth"
+
 #: src/cli/network_commands.cpp
 msgid "shown on every network"
 msgstr "видно в усіх мережах"
@@ -961,6 +965,10 @@ msgid "Could not read status from the daemon.\n"
 msgstr "Не вдалося отримати стан від демона.\n"
 
 #: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Tether uses Bluetooth only."
+msgstr "Wi-Fi вимкнено. Tether використовує лише Bluetooth."
+
+#: src/cli/network_commands.cpp
 msgid "Tether shows on every network."
 msgstr "Tether видно в усіх мережах."
 
@@ -977,8 +985,12 @@ msgid "hidden"
 msgstr "прихована"
 
 #: src/cli/network_commands.cpp
-msgid "Expected trusted or all, e.g. --lan-scope trusted\n"
-msgstr "Очікувалося trusted або all, наприклад --lan-scope trusted\n"
+msgid "Expected trusted, all or off, e.g. --lan-scope trusted\n"
+msgstr "Очікувалося trusted, all або off, наприклад --lan-scope trusted\n"
+
+#: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Turn it on first: tether --lan-scope trusted\n"
+msgstr "Wi-Fi вимкнено. Спершу ввімкніть його: tether --lan-scope trusted\n"
 
 #: src/cli/network_commands.cpp
 msgid "No network to change.\n"
@@ -1061,8 +1073,10 @@ msgid "Hide Tether on a network again."
 msgstr "Знову приховати Tether у мережі."
 
 #: src/cli/options.cpp
-msgid "Show Tether on trusted networks only, or on every network."
-msgstr "Показувати Tether лише в довірених мережах або в усіх."
+msgid ""
+"Show Tether on trusted networks only, on every network, or use Bluetooth "
+"only."
+msgstr "Показувати Tether лише в довірених мережах, в усіх або використовувати лише Bluetooth."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -2540,6 +2554,10 @@ msgid "Folders can't be sent — drop files instead."
 msgstr "Теки надіслати не можна — перетягніть замість них файли."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "Wi-Fi is off. Turn it on under Networks in Settings."
+msgstr "Wi-Fi вимкнено. Увімкніть його в налаштуваннях у розділі «Мережі»."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "Clipboard, files, and OTP are connected."
 msgstr "Буфер обміну, файли та OTP під'єднано."
 
@@ -3292,16 +3310,22 @@ msgstr ""
 "Ethernet."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Only on trusted networks"
-msgstr "Лише в довірених мережах"
+msgid "Trusted networks"
+msgstr "Довірені мережі"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Every network"
+msgstr "Усі мережі"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Show Tether on"
+msgstr "Де показувати Tether"
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid ""
-"Elsewhere Tether is not advertised and refuses connections. Bluetooth keeps "
-"working."
-msgstr ""
-"В інших мережах Tether не оголошується й відхиляє під'єднання. Bluetooth "
-"працює далі."
+"Off closes the network port and stops clipboard, file and camera sharing. "
+"Bluetooth keeps working."
+msgstr "Вимкнення закриває мережевий порт і зупиняє обмін буфером, файлами та камерою. Bluetooth працює далі."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."
@@ -3698,6 +3722,13 @@ msgstr ""
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Надіслати через Tether"
+
+#~ msgid ""
+#~ "Elsewhere Tether is not advertised and refuses connections. Bluetooth "
+#~ "keeps working."
+#~ msgstr ""
+#~ "В інших мережах Tether не оголошується й відхиляє під'єднання. Bluetooth "
+#~ "працює далі."
 
 #~ msgid ""
 #~ "Explicit framework connection locally rejected! Did you target explicitly "

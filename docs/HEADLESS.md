@@ -86,7 +86,8 @@ tether --trust-network <key>      # show Tether there
 ```
 
 For a machine that never leaves one network, `tether --lan-scope all`, or
-`TETHER_LAN_SCOPE=all` in the daemon's environment, shows it on every network.
+`TETHER_LAN_SCOPE=all` in the daemon's environment, shows it on every network. `off` instead of `all`
+closes the port and leaves Bluetooth only.
 
 The daemon advertises itself over mDNS and the iOS app finds it. Both ends have
 to accept, and on the desktop that prompt is a GTK window you do not have here,
