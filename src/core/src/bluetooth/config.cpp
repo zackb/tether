@@ -95,7 +95,6 @@ namespace tether::bluetooth {
         nlohmann::json j;
         j["config_version"] = CONFIG_VERSION;
         j["device_address"] = config.device_address;
-        j["auth_strategy"] = to_string(config.auth_strategy);
         j["ancs_enabled"] = config.ancs_enabled;
         j["ancs_content_enabled"] = config.ancs_content_enabled;
         j["app_icons_enabled"] = config.app_icons_enabled;
@@ -133,7 +132,6 @@ namespace tether::bluetooth {
             if (!j.is_object())
                 return config;
             config.device_address = j.value("device_address", "");
-            config.auth_strategy = auth_strategy_from_string(j.value("auth_strategy", ""));
             config.ancs_enabled = j.value("ancs_enabled", true);
             const int version = j.value("config_version", 0);
             config.ancs_content_enabled = version < 1 ? true : j.value("ancs_content_enabled", true);

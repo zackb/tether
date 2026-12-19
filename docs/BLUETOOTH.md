@@ -104,8 +104,7 @@ that can never connect and a bond that never looks dual.
 
 ## Pairing strategies
 
-Two ways to make the bond, recorded in `auth_strategy` in `$XDG_CONFIG_HOME/tether/bluetooth.json`
-(`~/.config/tether` by default).
+Two ways to make the bond. Neither is remembered: every pairing starts with connect-first.
 
 **Connect-first** (`connect-first`, the default) calls `Device1.Connect()` on the unpaired
 device. That is a *profile* connect, not an authentication request: it brings the ACL up, the
@@ -125,15 +124,14 @@ src/profile.c:ext_connect() Hands-Free unit failed connect to <phone>: Connectio
 directly and involves no profile, so neither refusal applies. This is what `bluetoothctl`'s own
 `pair` command does.
 
-**An explicit pair costs the LE half of the bond**, captured 2026-08-25 below. Messages and
-contacts work on it; notifications never can. So it is a last resort, not an equal alternative.
+**An explicit pair usually costs the LE half of the bond**, captured 2026-08-25 below; #415 reports
+one that kept it. Without the LE half, messages and contacts work and notifications cannot. So it is
+a last resort, not an equal alternative.
 
 Tether spends connect-first twice -- the iPhone's refusal of it is sometimes transient -- and
 only then falls back to an explicit pair, and never falls back at all if the numeric comparison
-was declined on this computer. A fallback bond is **not** remembered as the preferred strategy
-while it comes back BR/EDR-only, so the next re-pair tries connect-first again from scratch;
-latching it would put notifications permanently out of reach. The transaction that bonded is
-reported as `auth_strategy_used` by `tether --bt-diagnostics`.
+was declined on this computer. The transaction that bonded is reported as `auth_strategy_used` in the
+`bt_pair_result` event.
 
 `tether --bt-pair <addr> --explicit-pair` forces the fallback for one transaction. Use it when
 connect-first is refused on every attempt and messages and contacts are worth more than
@@ -4186,3 +4184,16 @@ code is not logged, and the smart-routing line no longer names the app.
 
 Raw AirPods frames (`airpods: rx`) moved to `TRACE`. Start tetherd with `TETHER_LOG_TRACE=1` to capture
 them; they can include device names and serial numbers.
+
+### 2026-12-18 - A fallback that bonded dual was remembered (#415)
+
+Since 2026-08-25 the winning strategy was saved only when its bond was dual, on the assumption that an
+explicit pair never gives one. The reporter's did (Intel BE211, BlueZ 5.88, iOS 27.2.1): connect-first
+failed with `br-connection-unknown`, the explicit pair was reported as `BR/EDR + LE`, and
+`explicit-pair` was saved. Every later pair then skipped connect-first.
+
+The strategy is no longer saved, and an `auth_strategy` left in `bluetooth.json` is ignored.
+`--explicit-pair` still forces it for one transaction.
+
+Not settled: that first bond never connected over LE. `bluetoothd` was running without
+`--experimental` at the time. The second explicit pair, with it enabled, did bring LE up.

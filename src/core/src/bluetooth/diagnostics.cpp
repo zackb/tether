@@ -258,7 +258,6 @@ namespace tether::bluetooth {
         report["version"] = TETHER_VERSION;
         report["bluez_version"] = bluez_version();
         report["kernel"] = kernel_release();
-        report["auth_strategy"] = to_string(config.auth_strategy);
         // The address itself is never reported; whether one is selected is what
         // matters for reading the rest.
         report["device_selected"] = !config.device_address.empty();
