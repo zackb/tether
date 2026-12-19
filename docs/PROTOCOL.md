@@ -236,6 +236,8 @@ By default a node shows itself only on networks the user has trusted. On any oth
 
 The node still browses everywhere. When a pinned peer resolves only on an untrusted network, the daemon asks once with a desktop notification whether to trust that network.
 
+With the scope `off`, the node has no TCP listener, does not publish, browse or dial, and unregisters the Bluetooth service below.
+
 ### Bluetooth discovery
 
 When mDNS finds nothing, the iPhone app can read the daemon's addresses over the phone's existing
@@ -351,7 +353,7 @@ Instructs the daemon to perform a synchronous mDNS scan (3 seconds) in a backgro
 ### `pair_request` (Local Client -> Daemon)
 Instructs the daemon to dial a peer and hold the resulting TLS session itself, sending `pair_request` on it as described in §3. `device_name` is the peer's advertised mDNS name, used to label the trust record; it is optional and falls back to the address.
 **Payload**: `{"command": "pair_request", "host": "192.168.1.5", "port": 5134, "device_name": "workstation"}`
-**Response**: The daemon broadcasts `pair_outbound_pending` while the peer's user decides, then either `pair_accepted` (with `connected: true`) or `pair_rejected`. A dial to a peer the daemon already has a session with is a no-op.
+**Response**: The daemon broadcasts `pair_outbound_pending` while the peer's user decides, then either `pair_accepted` (with `connected: true`) or `pair_rejected`, whose `reason` is `lan_off` when the scope is `off`. A dial to a peer the daemon already has a session with is a no-op.
 
 ### `accept_device` (Local Client -> Daemon)
 Trusts a pending pair request by moving the target fingerprint into the daemon's internal secure `known_hosts.json`.
@@ -373,7 +375,7 @@ a peer: a node that still trusts it will keep dialling it (see §3).
 
 ### `set_lan_scope`, `trust_network`, `untrust_network`, `decline_network` (Local Client -> Daemon)
 Change where the node shows itself (see §3, Trusted networks). Each one is followed by a `bt_status` broadcast.
-**Payload**: `{"command": "set_lan_scope", "scope": "trusted"}` (`"all"` shows it on every network), or
+**Payload**: `{"command": "set_lan_scope", "scope": "trusted"}` (`"all"` shows it on every network, `"off"` leaves Bluetooth only), or
 `{"command": "trust_network", "key": "<key>"}`. `decline_network` stops the trust prompt for that key.
 `bt_status` carries `lan_scope`, `lan_networks` (`[{"key", "name", "interface", "trusted"}]`, the networks the node is on now)
 and `trusted_networks` (`[{"key", "name"}]`, the saved ones).

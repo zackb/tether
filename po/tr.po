@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-13 10:04-0800\n"
+"POT-Creation-Date: 2026-12-18 18:29-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Turkish\n"
@@ -799,6 +799,10 @@ msgstr ""
 msgid "No daemon answered at {}:{}.\n"
 msgstr "{}:{} adresinde yanıt veren bir süreç yok.\n"
 
+#: src/cli/network_commands.cpp src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off, Bluetooth only"
+msgstr "Kapalı, yalnızca Bluetooth"
+
 #: src/cli/network_commands.cpp
 msgid "shown on every network"
 msgstr "tüm ağlarda görünür"
@@ -948,6 +952,10 @@ msgid "Could not read status from the daemon.\n"
 msgstr "Arka plan hizmetinden durum okunamadı.\n"
 
 #: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Tether uses Bluetooth only."
+msgstr "Wi-Fi kapalı. Tether yalnızca Bluetooth kullanıyor."
+
+#: src/cli/network_commands.cpp
 msgid "Tether shows on every network."
 msgstr "Tether tüm ağlarda görünür."
 
@@ -964,8 +972,12 @@ msgid "hidden"
 msgstr "gizli"
 
 #: src/cli/network_commands.cpp
-msgid "Expected trusted or all, e.g. --lan-scope trusted\n"
-msgstr "trusted veya all bekleniyordu, örn. --lan-scope trusted\n"
+msgid "Expected trusted, all or off, e.g. --lan-scope trusted\n"
+msgstr "trusted, all veya off bekleniyordu, örn. --lan-scope trusted\n"
+
+#: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Turn it on first: tether --lan-scope trusted\n"
+msgstr "Wi-Fi kapalı. Önce açın: tether --lan-scope trusted\n"
 
 #: src/cli/network_commands.cpp
 msgid "No network to change.\n"
@@ -1046,8 +1058,10 @@ msgid "Hide Tether on a network again."
 msgstr "Tether'i bir ağda yeniden gizle."
 
 #: src/cli/options.cpp
-msgid "Show Tether on trusted networks only, or on every network."
-msgstr "Tether'i yalnızca güvenilen ağlarda ya da tüm ağlarda göster."
+msgid ""
+"Show Tether on trusted networks only, on every network, or use Bluetooth "
+"only."
+msgstr "Tether'i yalnızca güvenilen ağlarda ya da tüm ağlarda göster veya yalnızca Bluetooth kullan."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -2516,6 +2530,10 @@ msgid "Folders can't be sent — drop files instead."
 msgstr "Klasörler gönderilemez — bunun yerine dosya bırakın."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "Wi-Fi is off. Turn it on under Networks in Settings."
+msgstr "Wi-Fi kapalı. Ayarlar'da Ağlar bölümünden açın."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "Clipboard, files, and OTP are connected."
 msgstr "Pano, dosyalar ve OTP bağlı."
 
@@ -3258,16 +3276,22 @@ msgstr ""
 "erişilebileceği yerler."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Only on trusted networks"
-msgstr "Yalnızca güvenilen ağlarda"
+msgid "Trusted networks"
+msgstr "Güvenilen ağlar"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Every network"
+msgstr "Tüm ağlar"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Show Tether on"
+msgstr "Tether'in gösterileceği yer"
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid ""
-"Elsewhere Tether is not advertised and refuses connections. Bluetooth keeps "
-"working."
-msgstr ""
-"Diğer ağlarda Tether duyurulmaz ve bağlantıları reddeder. Bluetooth "
-"çalışmaya devam eder."
+"Off closes the network port and stops clipboard, file and camera sharing. "
+"Bluetooth keeps working."
+msgstr "Kapalı, ağ bağlantı noktasını kapatır ve pano, dosya ve kamera paylaşımını durdurur. Bluetooth çalışmaya devam eder."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."
@@ -3663,6 +3687,13 @@ msgstr "iPhone;iOS;SMS;Mesajlar;Pano;Dosyalar;Bildirimler;Aramalar;AirPods;"
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Tether ile gönder"
+
+#~ msgid ""
+#~ "Elsewhere Tether is not advertised and refuses connections. Bluetooth "
+#~ "keeps working."
+#~ msgstr ""
+#~ "Diğer ağlarda Tether duyurulmaz ve bağlantıları reddeder. Bluetooth "
+#~ "çalışmaya devam eder."
 
 #~ msgid ""
 #~ "Explicit framework connection locally rejected! Did you target explicitly "

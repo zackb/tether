@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-13 10:04-0800\n"
+"POT-Creation-Date: 2026-12-18 18:29-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -806,6 +806,10 @@ msgstr ""
 msgid "No daemon answered at {}:{}.\n"
 msgstr "Nenhum daemon respondeu em {}:{}.\n"
 
+#: src/cli/network_commands.cpp src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off, Bluetooth only"
+msgstr "Desligado, só Bluetooth"
+
 #: src/cli/network_commands.cpp
 msgid "shown on every network"
 msgstr "visível em todas as redes"
@@ -955,6 +959,10 @@ msgid "Could not read status from the daemon.\n"
 msgstr "Não foi possível ler o status do daemon.\n"
 
 #: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Tether uses Bluetooth only."
+msgstr "O Wi-Fi está desligado. O Tether usa só o Bluetooth."
+
+#: src/cli/network_commands.cpp
 msgid "Tether shows on every network."
 msgstr "O Tether aparece em todas as redes."
 
@@ -971,8 +979,12 @@ msgid "hidden"
 msgstr "oculta"
 
 #: src/cli/network_commands.cpp
-msgid "Expected trusted or all, e.g. --lan-scope trusted\n"
-msgstr "Esperado trusted ou all, ex.: --lan-scope trusted\n"
+msgid "Expected trusted, all or off, e.g. --lan-scope trusted\n"
+msgstr "Esperado trusted, all ou off, ex.: --lan-scope trusted\n"
+
+#: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Turn it on first: tether --lan-scope trusted\n"
+msgstr "O Wi-Fi está desligado. Ligue-o primeiro: tether --lan-scope trusted\n"
 
 #: src/cli/network_commands.cpp
 msgid "No network to change.\n"
@@ -1057,8 +1069,10 @@ msgid "Hide Tether on a network again."
 msgstr "Ocultar o Tether em uma rede novamente."
 
 #: src/cli/options.cpp
-msgid "Show Tether on trusted networks only, or on every network."
-msgstr "Mostrar o Tether apenas em redes confiáveis ou em todas."
+msgid ""
+"Show Tether on trusted networks only, on every network, or use Bluetooth "
+"only."
+msgstr "Mostrar o Tether apenas em redes confiáveis, em todas, ou usar só o Bluetooth."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -2543,6 +2557,10 @@ msgid "Folders can't be sent — drop files instead."
 msgstr "Pastas não podem ser enviadas — solte arquivos em vez disso."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "Wi-Fi is off. Turn it on under Networks in Settings."
+msgstr "O Wi-Fi está desligado. Ligue-o em Configurações, em Redes."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "Clipboard, files, and OTP are connected."
 msgstr "Área de transferência, arquivos e OTP estão conectados."
 
@@ -3289,16 +3307,22 @@ msgstr ""
 "Onde este computador pode ser encontrado e acessado por Wi-Fi ou Ethernet."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Only on trusted networks"
-msgstr "Apenas em redes confiáveis"
+msgid "Trusted networks"
+msgstr "Redes confiáveis"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Every network"
+msgstr "Todas as redes"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Show Tether on"
+msgstr "Mostrar o Tether em"
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid ""
-"Elsewhere Tether is not advertised and refuses connections. Bluetooth keeps "
-"working."
-msgstr ""
-"Em outras redes o Tether não é anunciado e recusa conexões. O Bluetooth "
-"continua funcionando."
+"Off closes the network port and stops clipboard, file and camera sharing. "
+"Bluetooth keeps working."
+msgstr "Desligado fecha a porta de rede e interrompe o compartilhamento da área de transferência, de arquivos e da câmera. O Bluetooth continua funcionando."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."
@@ -3694,6 +3718,13 @@ msgstr ""
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Enviar com o Tether"
+
+#~ msgid ""
+#~ "Elsewhere Tether is not advertised and refuses connections. Bluetooth "
+#~ "keeps working."
+#~ msgstr ""
+#~ "Em outras redes o Tether não é anunciado e recusa conexões. O Bluetooth "
+#~ "continua funcionando."
 
 #~ msgid ""
 #~ "Explicit framework connection locally rejected! Did you target explicitly "

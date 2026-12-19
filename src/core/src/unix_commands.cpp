@@ -16,6 +16,7 @@
 #include "tether/discovery.hpp"
 #include "tether/log.hpp"
 #include "tether/net.hpp"
+#include "tether/net_trust.hpp"
 #include "tether/secret_store.hpp"
 #include "tether/wayland.hpp"
 
@@ -572,9 +573,15 @@ namespace tether {
         }
 
         Reply discover(const Request&) {
+            if (lan_off()) {
+                publish_discovered_devices({});
+                return Reply::Ok;
+            }
             std::thread([]() {
                 Discovery discovery;
-                const auto hosts = discovery.discover(3000);
+                auto hosts = discovery.discover(3000);
+                if (lan_off())
+                    hosts.clear();
                 publish_discovered_devices(group_discovered_hosts(hosts, Crypto::instance().get_my_fingerprint()));
             }).detach();
             return Reply::Ok;

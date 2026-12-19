@@ -131,7 +131,9 @@ static void start_camera(TcpServer& tcp_srv) {
 }
 
 static void warn_if_hidden() {
-    if (lan_trust_all())
+    if (lan_off())
+        debug::log(INFO, "Wi-Fi is off; Bluetooth only. Turn it on with tether --lan-scope trusted");
+    if (lan_scope() != bluetooth::LanScope::Trusted)
         return;
     std::string hidden;
     bool any_trusted = false;
@@ -180,22 +182,21 @@ static void start_discovery(Discovery& discovery,
                             NetworkSuggester& suggester,
                             const std::string& hostname,
                             uint16_t port) {
-    discovery.set_state_callback([](bool available) { set_mdns_available(available); });
     discovery.publish(hostname, port, Crypto::instance().get_my_fingerprint());
 
     discovery.start_continuous_browse([&loop, &tcp_srv, &suggester](const std::vector<DiscoveredDevice>& devices) {
         dial_known_peers(loop, tcp_srv, suggester, devices);
         publish_discovered_devices(devices);
     });
+}
 
-    tcp_srv.set_peers_changed_callback([&discovery] { discovery.refresh(); });
-
-    set_lan_trust_changed_handler([&discovery] {
-        discovery.republish();
-        // dials known peers on a network that just became trusted
-        discovery.refresh();
-        publish_bt_status();
-    });
+// Closes the listener and every session, and leaves mDNS.
+static void go_offline(Discovery& discovery, TcpServer& tcp_srv) {
+    discovery.stop_continuous_browse();
+    discovery.unpublish();
+    tcp_srv.stop();
+    publish_discovered_devices({});
+    debug::log(INFO, "Wi-Fi is off; Bluetooth only");
 }
 
 // Sends what is copied here to the paired devices.
@@ -273,7 +274,7 @@ static void warn_if_mdns_missing(EpollEventLoop& loop, DesktopNotifier& notifier
         (void)!read(fd, &ticks, sizeof(ticks));
         loop.removeFd(fd);
         close(fd);
-        if (mdns_available())
+        if (mdns_available() || lan_off())
             return;
         debug::log(ERR, "mDNS: still unavailable after 15s; notifying the user");
         notifier.notify({.app_name = _("Tether"),
@@ -368,10 +369,11 @@ static void apply_config(const bluetooth::Config& config) {
     set_clipboard_auto_share(config.clipboard_auto_share);
 }
 
+// With wifi off dont advertise the gatt, so the doorbell doesnt wake the phone to dial a closed port
 static void follow_adapter(bluetooth::LanInfoService& lan_info, const bluetooth::BluezMonitor& bluez) {
     const auto snapshot = bluez.snapshot();
     const auto* adapter = bluetooth::preferred_adapter(snapshot, bluez.preferred_adapter_id());
-    lan_info.set_adapter(adapter ? adapter->path : std::string{});
+    lan_info.set_adapter(adapter && !lan_off() ? adapter->path : std::string{});
 }
 
 static void wire_lan_info(bluetooth::LanInfoService& lan_info, EpollEventLoop& loop, NetworkSuggester& suggester) {
@@ -431,19 +433,23 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    if (!tcp_srv.start()) {
+    // The scope decides whether the port opens at all.
+    lan_trust_start(loop);
+    bool online = !lan_off();
+    if (online && !tcp_srv.start()) {
         debug::log(ERR, "Failed to start TCP server");
         return 1;
     }
+    warn_if_hidden();
 
     const std::string hostname = local_hostname();
 
-    lan_trust_start(loop);
-    warn_if_hidden();
-
     NetworkSuggester suggester;
     Discovery discovery;
-    start_discovery(discovery, loop, tcp_srv, suggester, hostname, port);
+    discovery.set_state_callback([](bool available) { set_mdns_available(available); });
+    tcp_srv.set_peers_changed_callback([&discovery] { discovery.refresh(); });
+    if (online)
+        start_discovery(discovery, loop, tcp_srv, suggester, hostname, port);
 
     WaylandContext wayland_srv(loop);
     g_wayland = &wayland_srv;
@@ -529,6 +535,25 @@ int main(int argc, char** argv) {
     } else {
         debug::log(INFO, "Bluetooth unavailable; messages and notifications are disabled");
     }
+
+    set_lan_trust_changed_handler([&] {
+        if (lan_off()) {
+            if (online)
+                go_offline(discovery, tcp_srv);
+            online = false;
+        } else if (!online) {
+            online = tcp_srv.start();
+            if (online)
+                start_discovery(discovery, loop, tcp_srv, suggester, hostname, port);
+        } else {
+            discovery.republish();
+            // dials known peers on a network that just became trusted
+            discovery.refresh();
+        }
+        if (lan_info)
+            follow_adapter(*lan_info, bluez);
+        publish_bt_status();
+    });
 
     debug::log(INFO, "tetherd is running. Press Ctrl-C to stop.");
     loop.run();

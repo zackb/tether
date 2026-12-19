@@ -100,6 +100,9 @@ TEST(BluetoothConfig, RoundTrips) {
     config.declined_networks = {"9a2b-uuid"};
 
     EXPECT_EQ(deserialize_config(serialize_config(config)), config);
+
+    config.lan_scope = tether::bluetooth::LanScope::Off;
+    EXPECT_EQ(deserialize_config(serialize_config(config)), config);
 }
 
 TEST(BluetoothConfig, DefaultsToConnectFirstAndAncsEnabled) {

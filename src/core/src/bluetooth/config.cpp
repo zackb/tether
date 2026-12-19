@@ -64,10 +64,24 @@ namespace tether::bluetooth {
         return PhoneAudio::Auto;
     }
 
-    const char* to_string(LanScope scope) { return scope == LanScope::All ? "all" : "trusted"; }
+    const char* to_string(LanScope scope) {
+        switch (scope) {
+        case LanScope::All:
+            return "all";
+        case LanScope::Off:
+            return "off";
+        case LanScope::Trusted:
+            break;
+        }
+        return "trusted";
+    }
 
     LanScope lan_scope_from_string(const std::string& value) {
-        return value == "all" ? LanScope::All : LanScope::Trusted;
+        if (value == "all")
+            return LanScope::All;
+        if (value == "off")
+            return LanScope::Off;
+        return LanScope::Trusted;
     }
 
     std::string config_path() {

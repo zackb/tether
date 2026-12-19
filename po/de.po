@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-13 10:04-0800\n"
+"POT-Creation-Date: 2026-12-18 18:29-0800\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: German\n"
@@ -815,6 +815,10 @@ msgstr ""
 msgid "No daemon answered at {}:{}.\n"
 msgstr "Kein Daemon hat auf {}:{} geantwortet.\n"
 
+#: src/cli/network_commands.cpp src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off, Bluetooth only"
+msgstr "Aus, nur Bluetooth"
+
 #: src/cli/network_commands.cpp
 msgid "shown on every network"
 msgstr "in allen Netzwerken sichtbar"
@@ -964,6 +968,10 @@ msgid "Could not read status from the daemon.\n"
 msgstr "Der Status konnte nicht vom Daemon gelesen werden.\n"
 
 #: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Tether uses Bluetooth only."
+msgstr "Wi-Fi ist aus. Tether nutzt nur Bluetooth."
+
+#: src/cli/network_commands.cpp
 msgid "Tether shows on every network."
 msgstr "Tether ist in allen Netzwerken sichtbar."
 
@@ -980,8 +988,12 @@ msgid "hidden"
 msgstr "verborgen"
 
 #: src/cli/network_commands.cpp
-msgid "Expected trusted or all, e.g. --lan-scope trusted\n"
-msgstr "Erwartet wurde trusted oder all, z. B. --lan-scope trusted\n"
+msgid "Expected trusted, all or off, e.g. --lan-scope trusted\n"
+msgstr "Erwartet wurde trusted, all oder off, z. B. --lan-scope trusted\n"
+
+#: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Turn it on first: tether --lan-scope trusted\n"
+msgstr "Wi-Fi ist aus. Zuerst einschalten: tether --lan-scope trusted\n"
 
 #: src/cli/network_commands.cpp
 msgid "No network to change.\n"
@@ -1066,8 +1078,10 @@ msgid "Hide Tether on a network again."
 msgstr "Tether in einem Netzwerk wieder verbergen."
 
 #: src/cli/options.cpp
-msgid "Show Tether on trusted networks only, or on every network."
-msgstr "Tether nur in vertrauenswürdigen Netzwerken zeigen oder in allen."
+msgid ""
+"Show Tether on trusted networks only, on every network, or use Bluetooth "
+"only."
+msgstr "Tether nur in vertrauenswürdigen Netzwerken zeigen, in allen, oder nur Bluetooth nutzen."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -2579,6 +2593,10 @@ msgstr ""
 "Ordner können nicht gesendet werden — legen Sie stattdessen Dateien ab."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "Wi-Fi is off. Turn it on under Networks in Settings."
+msgstr "Wi-Fi ist aus. Schalten Sie es in den Einstellungen unter Netzwerke ein."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "Clipboard, files, and OTP are connected."
 msgstr "Zwischenablage, Dateien und OTP sind verbunden."
 
@@ -3333,16 +3351,22 @@ msgstr ""
 "Wo dieser Computer über WLAN oder Ethernet gefunden und erreicht werden kann."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Only on trusted networks"
-msgstr "Nur in vertrauenswürdigen Netzwerken"
+msgid "Trusted networks"
+msgstr "Vertrauenswürdige Netzwerke"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Every network"
+msgstr "Alle Netzwerke"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Show Tether on"
+msgstr "Tether zeigen in"
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid ""
-"Elsewhere Tether is not advertised and refuses connections. Bluetooth keeps "
-"working."
-msgstr ""
-"Anderswo wird Tether nicht angekündigt und lehnt Verbindungen ab. Bluetooth "
-"funktioniert weiter."
+"Off closes the network port and stops clipboard, file and camera sharing. "
+"Bluetooth keeps working."
+msgstr "Aus schließt den Netzwerkport und beendet das Teilen von Zwischenablage, Dateien und Kamera. Bluetooth funktioniert weiter."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."
@@ -3743,6 +3767,13 @@ msgid "Send with Tether"
 msgstr "Mit Tether senden"
 
 #~ msgid ""
+#~ "Elsewhere Tether is not advertised and refuses connections. Bluetooth "
+#~ "keeps working."
+#~ msgstr ""
+#~ "Anderswo wird Tether nicht angekündigt und lehnt Verbindungen ab. "
+#~ "Bluetooth funktioniert weiter."
+
+#~ msgid ""
 #~ "Explicit framework connection locally rejected! Did you target explicitly "
 #~ "invalid TLS or is daemon broken?\n"
 #~ msgstr ""
@@ -4000,6 +4031,3 @@ msgstr "Mit Tether senden"
 #~ msgstr ""
 #~ "\n"
 #~ "Mitteilungen:    %s\n"
-
-#~ msgid "Waiting for the Bluetooth link."
-#~ msgstr "Warten auf die Bluetooth-Verbindung."

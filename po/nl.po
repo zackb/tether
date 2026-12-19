@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-13 10:04-0800\n"
+"POT-Creation-Date: 2026-12-18 18:29-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Dutch\n"
@@ -805,6 +805,10 @@ msgstr ""
 msgid "No daemon answered at {}:{}.\n"
 msgstr "Geen daemon antwoordde op {}:{}.\n"
 
+#: src/cli/network_commands.cpp src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Off, Bluetooth only"
+msgstr "Uit, alleen Bluetooth"
+
 #: src/cli/network_commands.cpp
 msgid "shown on every network"
 msgstr "zichtbaar op elk netwerk"
@@ -954,6 +958,10 @@ msgid "Could not read status from the daemon.\n"
 msgstr "Kon de status niet van de daemon lezen.\n"
 
 #: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Tether uses Bluetooth only."
+msgstr "Wi-Fi staat uit. Tether gebruikt alleen Bluetooth."
+
+#: src/cli/network_commands.cpp
 msgid "Tether shows on every network."
 msgstr "Tether is op elk netwerk zichtbaar."
 
@@ -970,8 +978,12 @@ msgid "hidden"
 msgstr "verborgen"
 
 #: src/cli/network_commands.cpp
-msgid "Expected trusted or all, e.g. --lan-scope trusted\n"
-msgstr "Verwacht trusted of all, bijv. --lan-scope trusted\n"
+msgid "Expected trusted, all or off, e.g. --lan-scope trusted\n"
+msgstr "Verwacht trusted, all of off, bijv. --lan-scope trusted\n"
+
+#: src/cli/network_commands.cpp
+msgid "Wi-Fi is off. Turn it on first: tether --lan-scope trusted\n"
+msgstr "Wi-Fi staat uit. Zet het eerst aan: tether --lan-scope trusted\n"
 
 #: src/cli/network_commands.cpp
 msgid "No network to change.\n"
@@ -1054,8 +1066,10 @@ msgid "Hide Tether on a network again."
 msgstr "Tether op een netwerk weer verbergen."
 
 #: src/cli/options.cpp
-msgid "Show Tether on trusted networks only, or on every network."
-msgstr "Tether alleen op vertrouwde netwerken tonen, of op alle netwerken."
+msgid ""
+"Show Tether on trusted networks only, on every network, or use Bluetooth "
+"only."
+msgstr "Tether alleen op vertrouwde netwerken tonen, op alle netwerken, of alleen Bluetooth gebruiken."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -2544,6 +2558,10 @@ msgstr ""
 "Mappen kunnen niet worden verstuurd — sleep in plaats daarvan bestanden."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "Wi-Fi is off. Turn it on under Networks in Settings."
+msgstr "Wi-Fi staat uit. Zet het aan in Instellingen onder Netwerken."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "Clipboard, files, and OTP are connected."
 msgstr "Klembord, bestanden en OTP zijn verbonden."
 
@@ -3292,16 +3310,22 @@ msgstr ""
 "Waar deze computer via wifi of ethernet gevonden en bereikt kan worden."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
-msgid "Only on trusted networks"
-msgstr "Alleen op vertrouwde netwerken"
+msgid "Trusted networks"
+msgstr "Vertrouwde netwerken"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Every network"
+msgstr "Alle netwerken"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Show Tether on"
+msgstr "Tether tonen op"
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid ""
-"Elsewhere Tether is not advertised and refuses connections. Bluetooth keeps "
-"working."
-msgstr ""
-"Elders wordt Tether niet aangekondigd en weigert het verbindingen. Bluetooth "
-"blijft werken."
+"Off closes the network port and stops clipboard, file and camera sharing. "
+"Bluetooth keeps working."
+msgstr "Uit sluit de netwerkpoort en stopt het delen van klembord, bestanden en camera. Bluetooth blijft werken."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."
@@ -3698,6 +3722,13 @@ msgstr "iPhone;iOS;SMS;Berichten;Klembord;Bestanden;Meldingen;Gesprekken;AirPods
 #: src/gtk/tether-nautilus.py
 msgid "Send with Tether"
 msgstr "Versturen met Tether"
+
+#~ msgid ""
+#~ "Elsewhere Tether is not advertised and refuses connections. Bluetooth "
+#~ "keeps working."
+#~ msgstr ""
+#~ "Elders wordt Tether niet aangekondigd en weigert het verbindingen. "
+#~ "Bluetooth blijft werken."
 
 #~ msgid ""
 #~ "Explicit framework connection locally rejected! Did you target explicitly "

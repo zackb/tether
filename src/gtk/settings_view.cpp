@@ -58,7 +58,7 @@ namespace tether::ui {
             GtkWidget* sw_lock_away = nullptr;
             GtkWidget* sw_clipboard_share = nullptr;
 
-            GtkWidget* sw_trusted_only = nullptr;
+            GtkWidget* cmb_lan_scope = nullptr;
             GtkWidget* list_networks = nullptr;
             std::vector<GtkWidget*> network_rows;
             nlohmann::json networks = nlohmann::json::array();
@@ -185,8 +185,9 @@ namespace tether::ui {
             gtk_widget_set_sensitive(GTK_WIDGET(button), FALSE);
         }
 
-        void on_trusted_only_toggled(GtkSwitch* widget, GParamSpec*, gpointer) {
-            daemon_send({{"command", "set_lan_scope"}, {"scope", gtk_switch_get_active(widget) ? "trusted" : "all"}});
+        void on_lan_scope_changed(GtkComboBox* combo, gpointer) {
+            if (const gchar* id = gtk_combo_box_get_active_id(combo))
+                daemon_send({{"command", "set_lan_scope"}, {"scope", id}});
         }
 
         void on_network_clicked(GtkButton* button, gpointer) {
@@ -208,6 +209,8 @@ namespace tether::ui {
                 gtk_widget_destroy(row);
             g_settings.network_rows.clear();
 
+            if (snapshot[0] == "off")
+                return;
             const bool trust_all = snapshot[0] == "all";
             std::set<std::string> current;
             const auto add = [](const std::string& key,
@@ -392,9 +395,9 @@ namespace tether::ui {
                        reinterpret_cast<gpointer>(on_clipboard_share_toggled),
                        status.value("clipboard_auto_share", true));
 
-            set_switch(g_settings.sw_trusted_only,
-                       reinterpret_cast<gpointer>(on_trusted_only_toggled),
-                       status.value("lan_scope", "trusted") != "all");
+            set_combo(g_settings.cmb_lan_scope,
+                      reinterpret_cast<gpointer>(on_lan_scope_changed),
+                      status.value("lan_scope", "trusted"));
             update_network_rows(status);
 
             set_switch(g_settings.sw_hide_unknown,
@@ -577,13 +580,16 @@ namespace tether::ui {
             g_settings.list_networks = add_group(
                 column, _("Networks"), _("Where this computer can be found and reached over Wi-Fi or Ethernet."));
 
-            g_settings.sw_trusted_only = new_switch();
-            g_signal_connect(
-                g_settings.sw_trusted_only, "notify::active", G_CALLBACK(on_trusted_only_toggled), nullptr);
+            g_settings.cmb_lan_scope = gtk_combo_box_text_new();
+            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(g_settings.cmb_lan_scope), "trusted", _("Trusted networks"));
+            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(g_settings.cmb_lan_scope), "all", _("Every network"));
+            gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(g_settings.cmb_lan_scope), "off", _("Off, Bluetooth only"));
+            g_signal_connect(g_settings.cmb_lan_scope, "changed", G_CALLBACK(on_lan_scope_changed), nullptr);
             add_row(g_settings.list_networks,
-                    _("Only on trusted networks"),
-                    _("Elsewhere Tether is not advertised and refuses connections. Bluetooth keeps working."),
-                    g_settings.sw_trusted_only);
+                    _("Show Tether on"),
+                    _("Off closes the network port and stops clipboard, file and camera sharing. Bluetooth keeps "
+                      "working."),
+                    g_settings.cmb_lan_scope);
 
             // Messages
             GtkWidget* messages =

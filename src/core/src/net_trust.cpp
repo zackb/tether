@@ -24,10 +24,11 @@
 namespace tether {
 
     void apply_lan_trust(std::vector<LanNetwork>& networks,
-                         bool trust_all,
+                         bluetooth::LanScope scope,
                          const std::map<std::string, std::string>& trusted) {
         for (auto& net : networks)
-            net.trusted = trust_all || trusted.contains(net.key);
+            net.trusted = scope == bluetooth::LanScope::All ||
+                          (scope == bluetooth::LanScope::Trusted && trusted.contains(net.key));
     }
 
     std::string ifname_for_local_addr(const sockaddr* addr, const ifaddrs* head) {
@@ -94,7 +95,7 @@ namespace tether {
         struct TrustState {
             std::mutex mutex;
             std::vector<LanNetwork> networks;
-            bool trust_all = false;
+            bluetooth::LanScope scope = bluetooth::LanScope::Trusted;
             std::function<void()> changed;
         };
 
@@ -311,6 +312,8 @@ namespace tether {
             return bluetooth::LanScope::All;
         if (value == "trusted")
             return bluetooth::LanScope::Trusted;
+        if (value == "off")
+            return bluetooth::LanScope::Off;
         return saved;
     }
 
@@ -326,18 +329,17 @@ namespace tether {
             networks.begin(), networks.end(), [&uplink](const LanNetwork& net) { return net.ifname == uplink; });
 
         const auto config = bluetooth::load_config();
-        const bool trust_all =
-            effective_lan_scope(config.lan_scope, std::getenv("TETHER_LAN_SCOPE")) == bluetooth::LanScope::All;
-        apply_lan_trust(networks, trust_all, config.trusted_networks);
+        const auto scope = effective_lan_scope(config.lan_scope, std::getenv("TETHER_LAN_SCOPE"));
+        apply_lan_trust(networks, scope, config.trusted_networks);
 
         std::function<void()> changed;
         {
             auto& s = state();
             std::lock_guard<std::mutex> lock(s.mutex);
-            if (s.networks == networks && s.trust_all == trust_all)
+            if (s.networks == networks && s.scope == scope)
                 return;
             s.networks = std::move(networks);
-            s.trust_all = trust_all;
+            s.scope = scope;
             for (const auto& net : s.networks)
                 debug::log(INFO,
                            "Network {} ({}) on {}: {}",
@@ -404,16 +406,20 @@ namespace tether {
         return s.networks;
     }
 
-    bool lan_trust_all() {
+    bluetooth::LanScope lan_scope() {
         auto& s = state();
         std::lock_guard<std::mutex> lock(s.mutex);
-        return s.trust_all;
+        return s.scope;
     }
+
+    bool lan_trust_all() { return lan_scope() == bluetooth::LanScope::All; }
+
+    bool lan_off() { return lan_scope() == bluetooth::LanScope::Off; }
 
     bool lan_ifindex_trusted(int ifindex) {
         auto& s = state();
         std::lock_guard<std::mutex> lock(s.mutex);
-        if (s.trust_all)
+        if (s.scope == bluetooth::LanScope::All)
             return true;
         for (const auto& net : s.networks)
             if (net.ifindex == ifindex && net.trusted)
@@ -424,7 +430,7 @@ namespace tether {
     bool lan_ifname_trusted(const std::string& ifname) {
         auto& s = state();
         std::lock_guard<std::mutex> lock(s.mutex);
-        if (s.trust_all || ifname == "lo")
+        if (s.scope == bluetooth::LanScope::All || ifname == "lo")
             return true;
         for (const auto& net : s.networks)
             if (net.ifname == ifname && net.trusted)

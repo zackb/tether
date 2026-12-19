@@ -28,9 +28,9 @@ namespace tether {
         bool operator==(const LanNetwork&) const = default;
     };
 
-    // Marks each network trusted: all of them, or those whose key is saved.
+    // Marks each network trusted: all of them, those whose key is saved, or none when off.
     void apply_lan_trust(std::vector<LanNetwork>& networks,
-                         bool trust_all,
+                         bluetooth::LanScope scope,
                          const std::map<std::string, std::string>& trusted);
 
     // The Wi-Fi network an interface is joined to, as iwd reports it.
@@ -48,7 +48,7 @@ namespace tether {
     // IPv6 address matches the IPv4 one.
     std::string ifname_for_local_addr(const sockaddr* addr, const ifaddrs* head);
 
-    // TETHER_LAN_SCOPE ("all" or "trusted") wins over the saved scope; anything else is ignored.
+    // TETHER_LAN_SCOPE ("all", "trusted" or "off") wins over the saved scope; anything else is ignored.
     bluetooth::LanScope effective_lan_scope(bluetooth::LanScope saved, const char* env);
 
     // Watches for network changes on the loop and runs the first refresh.
@@ -65,7 +65,9 @@ namespace tether {
 
     // The rest are safe from any thread.
     std::vector<LanNetwork> lan_networks();
+    bluetooth::LanScope lan_scope();
     bool lan_trust_all();
+    bool lan_off();
     bool lan_ifindex_trusted(int ifindex);
     bool lan_ifname_trusted(const std::string& ifname);
     // Whether a connection to this local address may proceed. Loopback always may.

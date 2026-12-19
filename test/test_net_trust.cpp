@@ -6,6 +6,7 @@
 #include <tether/net_trust.hpp>
 
 using tether::LanNetwork;
+using tether::bluetooth::LanScope;
 
 namespace {
 
@@ -27,15 +28,21 @@ namespace {
 
 TEST(NetTrust, TrustsSavedKeysOnly) {
     std::vector<LanNetwork> nets = {{"home", "Home WiFi", "wlan0", 3}, {"cafe", "Cafe", "wlan0", 3}};
-    tether::apply_lan_trust(nets, false, {{"home", "Home WiFi"}});
+    tether::apply_lan_trust(nets, LanScope::Trusted, {{"home", "Home WiFi"}});
     EXPECT_TRUE(nets[0].trusted);
     EXPECT_FALSE(nets[1].trusted);
 }
 
 TEST(NetTrust, AllScopeTrustsEverything) {
     std::vector<LanNetwork> nets = {{"cafe", "Cafe", "wlan0", 3}};
-    tether::apply_lan_trust(nets, true, {});
+    tether::apply_lan_trust(nets, LanScope::All, {});
     EXPECT_TRUE(nets[0].trusted);
+}
+
+TEST(NetTrust, OffTrustsNothingNotEvenSavedNetworks) {
+    std::vector<LanNetwork> nets = {{"home", "Home WiFi", "wlan0", 3}};
+    tether::apply_lan_trust(nets, LanScope::Off, {{"home", "Home WiFi"}});
+    EXPECT_FALSE(nets[0].trusted);
 }
 
 TEST(NetTrust, FindsTheInterfaceForALocalAddress) {
@@ -98,9 +105,11 @@ TEST(NetTrust, IwdKeysWifiBySsidAndSecurity) {
 
 // TETHER_LAN_SCOPE pins the scope for a container or headless box; anything else defers to config.
 TEST(NetTrust, EnvScopeOverridesTheSavedOne) {
-    using tether::bluetooth::LanScope;
     EXPECT_EQ(tether::effective_lan_scope(LanScope::Trusted, "all"), LanScope::All);
     EXPECT_EQ(tether::effective_lan_scope(LanScope::All, "trusted"), LanScope::Trusted);
+    EXPECT_EQ(tether::effective_lan_scope(LanScope::All, "off"), LanScope::Off);
+    EXPECT_EQ(tether::effective_lan_scope(LanScope::Off, "trusted"), LanScope::Trusted);
+    EXPECT_EQ(tether::effective_lan_scope(LanScope::Off, nullptr), LanScope::Off);
     EXPECT_EQ(tether::effective_lan_scope(LanScope::All, nullptr), LanScope::All);
     EXPECT_EQ(tether::effective_lan_scope(LanScope::Trusted, ""), LanScope::Trusted);
     EXPECT_EQ(tether::effective_lan_scope(LanScope::Trusted, "everywhere"), LanScope::Trusted);

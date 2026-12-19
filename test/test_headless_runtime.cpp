@@ -260,6 +260,16 @@ namespace {
             }
             throw std::runtime_error("daemon did not start: " + contents(root / "daemon.log"));
         }
+        bool port_open() const {
+            const int fd = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
+            sockaddr_in address{};
+            address.sin_family = AF_INET;
+            address.sin_port = htons(port);
+            address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+            const bool open = connect(fd, reinterpret_cast<sockaddr*>(&address), sizeof(address)) == 0;
+            close(fd);
+            return open;
+        }
         void connect_phone(Peer& phone) {
             // The peer has its own identity; never reuse the daemon's certificate.
             const auto peer_home = (root / "peer").string();
@@ -749,6 +759,43 @@ namespace {
         local.send({{"command", "forget_device"}, {"fingerprint", clients[0]["fingerprint"]}});
         EXPECT_TRUE(local.until("forget_device_result").value("forgotten", false));
         EXPECT_FALSE(phone.line().has_value());
+    }
+
+    TEST_F(HeadlessRuntime, LanScopeOffNeverOpensThePort) {
+        env["TETHER_LAN_SCOPE"] = "off";
+        Peer local;
+        start(local);
+        EXPECT_FALSE(port_open());
+        local.send({{"command", "bt_status"}});
+        EXPECT_EQ(local.until("bt_status")["lan_scope"], "off");
+        EXPECT_EQ(contents(root / "daemon.log").find("TcpServer listening"), std::string::npos);
+
+        local.send({{"command", "subscribe"}});
+        local.send({{"command", "pair_request"}, {"host", "127.0.0.1"}, {"port", 1}});
+        EXPECT_EQ(local.until("pair_rejected").value("reason", ""), "lan_off");
+    }
+
+    TEST_F(HeadlessRuntime, LanScopeSwitchesTheListenerLive) {
+        Peer local, phone;
+        start(local);
+        connect_phone(phone);
+        local.send({{"command", "accept_device"}, {"fingerprint", tether::Crypto::instance().get_my_fingerprint()}});
+        ASSERT_TRUE(local.until("accept_device_result").value("connected", false));
+        local.send({{"command", "subscribe"}});
+
+        local.send({{"command", "set_lan_scope"}, {"scope", "off"}});
+        EXPECT_EQ(local.until("client_disconnected").value("command", ""), "client_disconnected");
+        EXPECT_EQ(local.until("bt_status")["lan_scope"], "off");
+        EXPECT_FALSE(port_open());
+
+        local.send({{"command", "set_lan_scope"}, {"scope", "trusted"}});
+        // A change can broadcast bt_status more than once, so skip any left over from "off".
+        json status;
+        do
+            status = local.until("bt_status");
+        while (status.value("lan_scope", "") == "off");
+        EXPECT_EQ(status.value("lan_scope", ""), "trusted");
+        EXPECT_TRUE(port_open());
     }
 
 } // namespace

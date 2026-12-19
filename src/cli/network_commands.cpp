@@ -17,7 +17,10 @@ namespace tether::cli {
 
         // Where Tether shows itself, from the state snapshot.
         std::string lan_summary(const nlohmann::json& snap) {
-            if (snap.value("lan_scope", "trusted") == "all")
+            const std::string scope = snap.value("lan_scope", "trusted");
+            if (scope == "off")
+                return _("Off, Bluetooth only");
+            if (scope == "all")
                 return _("shown on every network");
             std::string shown;
             std::string hidden;
@@ -45,18 +48,24 @@ namespace tether::cli {
         const auto pending = snap->value("pending_pairs", nlohmann::json::array());
         const auto clients = snap->value("connected_clients", nlohmann::json::array());
 
+        const bool lan_off = snap->value("lan_scope", "trusted") == "off";
         std::vector<Field> fields;
         fields.emplace_back(_("Version"), get_version());
         fields.emplace_back(_("Daemon"), _("running"));
         fields.emplace_back(_("Clipboard"),
-                            snap->value("clipboard_available", false)
+                            lan_off ? _("Off, Bluetooth only")
+                            : snap->value("clipboard_available", false)
                                 ? _("syncing")
                                 : _("off, no Wayland data-control or X11 session"));
-        fields.emplace_back(_("mDNS"), snap->value("mdns_available", false) ? _("advertising") : _("unavailable"));
+        fields.emplace_back(_("mDNS"),
+                            lan_off                                ? _("Off, Bluetooth only")
+                            : snap->value("mdns_available", false) ? _("advertising")
+                                                                   : _("unavailable"));
         fields.emplace_back(_("Networks"), lan_summary(*snap));
-        fields.emplace_back(_("Firewall"),
-                            snap->value("firewall_active", false) ? _("active, inbound 5134/tcp must be allowed")
-                                                                  : _("none detected"));
+        if (!lan_off)
+            fields.emplace_back(_("Firewall"),
+                                snap->value("firewall_active", false) ? _("active, inbound 5134/tcp must be allowed")
+                                                                      : _("none detected"));
         fields.emplace_back(_("Paired devices"), std::to_string(paired.size()));
         fields.emplace_back(_("Pending requests"), std::to_string(pending.size()));
         fields.emplace_back(_("Connected now"), std::to_string(clients.size()));
@@ -182,11 +191,14 @@ namespace tether::cli {
             return 1;
         const auto networks = status->value("lan_networks", nlohmann::json::array());
 
+        const std::string scope = status->value("lan_scope", "trusted");
+
         if (args.flag == "--networks") {
-            const bool all = status->value("lan_scope", "trusted") == "all";
             fprintf(stdout,
                     "%s\n",
-                    all ? _("Tether shows on every network.") : _("Tether shows on trusted networks only."));
+                    scope == "off"   ? _("Wi-Fi is off. Tether uses Bluetooth only.")
+                    : scope == "all" ? _("Tether shows on every network.")
+                                     : _("Tether shows on trusted networks only."));
             for (const auto& net : networks)
                 fprintf(stdout,
                         "  %s  %s (%s)  %s\n",
@@ -200,13 +212,17 @@ namespace tether::cli {
         std::string key = args.value;
         nlohmann::json command;
         if (args.flag == "--lan-scope") {
-            if (key != "trusted" && key != "all") {
-                debug::log(ERR, _("Expected trusted or all, e.g. --lan-scope trusted\n"));
+            if (key != "trusted" && key != "all" && key != "off") {
+                debug::log(ERR, _("Expected trusted, all or off, e.g. --lan-scope trusted\n"));
                 return 1;
             }
             command = {{"command", "set_lan_scope"}, {"scope", key}};
         } else {
             const bool trust = args.flag == "--trust-network";
+            if (trust && scope == "off") {
+                debug::log(ERR, _("Wi-Fi is off. Turn it on first: tether --lan-scope trusted\n"));
+                return 1;
+            }
             if (key.empty()) {
                 // The one current network in the other state, if there is exactly one.
                 std::vector<std::string> candidates;

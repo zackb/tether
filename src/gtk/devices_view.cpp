@@ -985,9 +985,13 @@ namespace tether::ui {
             queue_files(std::move(files), g_devices.selected_device_fp, skipped);
         }
 
+        bool lan_off() { return g_devices.bt_status.value("lan_scope", "trusted") == "off"; }
+
         // A current network Tether is hidden on, when it is shown on none: {key, name}.
         std::pair<std::string, std::string> hidden_network() {
             std::pair<std::string, std::string> hidden;
+            if (lan_off())
+                return hidden;
             for (const auto& net : g_devices.bt_status.value("lan_networks", nlohmann::json::array())) {
                 if (net.value("trusted", false))
                     return {};
@@ -1001,7 +1005,9 @@ namespace tether::ui {
             const bool connected = !g_devices.connected_fps.empty();
             const auto [hidden_key, hidden] = hidden_network();
             set_hidden_network(hidden_key, hidden);
-            if (connected)
+            if (lan_off())
+                g_devices.wifi_detail = _("Wi-Fi is off. Turn it on under Networks in Settings.");
+            else if (connected)
                 g_devices.wifi_detail = g_devices.clipboard_ok
                                             ? _("Clipboard, files, and OTP are connected.")
                                             : _("Files and OTP are connected. This compositor does not give Tether "
@@ -1434,6 +1440,8 @@ namespace tether::ui {
                 message = _("That address could not be resolved.");
             else if (reason == "failed")
                 message = _("Could not connect to that device.");
+            else if (reason == "lan_off")
+                message = _("Wi-Fi is off. Turn it on under Networks in Settings.");
             else
                 message = _("Pair request was rejected.");
             set_text(g_devices.lbl_unpaired_ip, message);

@@ -36,8 +36,8 @@ namespace tether::bluetooth {
     const char* to_string(PhoneAudio choice);
     PhoneAudio phone_audio_from_string(const std::string& value);
 
-    // Which networks tetherd advertises on and accepts connections from.
-    enum class LanScope { Trusted, All };
+    // Which networks tetherd advertises on and accepts connections from. Off keeps it on Bluetooth only.
+    enum class LanScope { Trusted, All, Off };
 
     const char* to_string(LanScope scope);
     LanScope lan_scope_from_string(const std::string& value);
