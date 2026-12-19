@@ -140,7 +140,7 @@ namespace tether {
         auto result = bluetooth::pair_device(
             *bluetooth::g_bluez,
             address,
-            strategy.value_or(config.auth_strategy),
+            strategy.value_or(bluetooth::AuthStrategy::ConnectFirst),
             [operation_id](const std::string& step, const std::string& detail) {
                 nlohmann::json event;
                 event["command"] = "bt_pair_progress";
@@ -158,9 +158,6 @@ namespace tether {
             // A BR/EDR-only bond must not turn it off.
             if (result.dual_bond)
                 config.ancs_enabled = true;
-            // Remember the transaction that bonded only when it produced a bond worth repeating.
-            if (result.status == "paired" && result.dual_bond)
-                config.auth_strategy = result.auth_strategy_used;
             config.enabled = true;
             bluetooth::save_config(config);
             // Point supervision at the device we just bonded with.

@@ -82,7 +82,6 @@ TEST(Passkey, FormatsSixDigitsWithLeadingZeros) {
 TEST(BluetoothConfig, RoundTrips) {
     Config config;
     config.device_address = "02:00:00:00:00:01";
-    config.auth_strategy = AuthStrategy::ExplicitPair;
     config.ancs_enabled = false;
     config.enabled = false;
     config.adapter = "hci1";
@@ -105,9 +104,8 @@ TEST(BluetoothConfig, RoundTrips) {
     EXPECT_EQ(deserialize_config(serialize_config(config)), config);
 }
 
-TEST(BluetoothConfig, DefaultsToConnectFirstAndAncsEnabled) {
+TEST(BluetoothConfig, DefaultsToAncsEnabled) {
     Config config = deserialize_config("{}");
-    EXPECT_EQ(config.auth_strategy, AuthStrategy::ConnectFirst);
     EXPECT_TRUE(config.ancs_enabled);
     EXPECT_TRUE(config.device_address.empty());
     // A config written before the toggle existed keeps connecting.
@@ -131,6 +129,13 @@ TEST(BluetoothConfig, DefaultsToConnectFirstAndAncsEnabled) {
     // Upgraders too: no network is trusted until the user says so.
     EXPECT_EQ(config.lan_scope, tether::bluetooth::LanScope::Trusted);
     EXPECT_TRUE(config.trusted_networks.empty());
+}
+
+// A remembered explicit pair would skip connect-first on every later pairing.
+TEST(BluetoothConfig, IgnoresASavedAuthStrategy) {
+    const Config config = deserialize_config(R"({"auth_strategy": "explicit-pair"})");
+    EXPECT_EQ(config, Config{});
+    EXPECT_EQ(serialize_config(config).find("auth_strategy"), std::string::npos);
 }
 
 // A zero or negative grace would lock on the first flap.

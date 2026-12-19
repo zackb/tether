@@ -46,7 +46,6 @@ namespace tether::bluetooth {
     struct Config {
         // Address of the selected iPhone, e.g. "02:00:00:00:00:04".
         std::string device_address;
-        AuthStrategy auth_strategy = AuthStrategy::ConnectFirst;
         // Whether to mirror notifications. Dual bond turns it on; nothing else writes it but the user
         bool ancs_enabled = true;
         // Whether to request notification contents rather than only the app
