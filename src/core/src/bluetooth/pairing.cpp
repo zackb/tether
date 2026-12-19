@@ -33,7 +33,8 @@ namespace tether::bluetooth {
         constexpr int SOLICIT_RETRY_SECONDS = 30;
 
         void notify(const ProgressFn& progress, const std::string& step, const std::string& detail) {
-            debug::log(INFO, "bluetooth: {} {}", step, detail);
+            // detail step is the pairing code
+            debug::log(INFO, "bluetooth: {} {}", step, step == "confirm" ? "(code not logged)" : detail);
             if (progress)
                 progress(step, detail);
         }

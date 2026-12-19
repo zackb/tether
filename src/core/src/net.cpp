@@ -424,6 +424,9 @@ namespace tether {
         if (tether_dir.empty())
             tether_dir = "/tmp/tether";
         std::filesystem::create_directories(tether_dir);
+        std::error_code ec;
+        std::filesystem::permissions(
+            tether_dir, std::filesystem::perms::owner_all, std::filesystem::perm_options::replace, ec);
         return tether_dir.string();
     }
 

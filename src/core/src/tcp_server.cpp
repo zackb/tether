@@ -431,7 +431,10 @@ namespace tether {
         g_uri_unref(uri);
         GError* error = nullptr;
         if (!g_app_info_launch_default_for_uri(normalized, nullptr, &error)) {
-            debug::log(ERR, "open_url: failed to open '{}': {}", normalized, error ? error->message : "unknown");
+            debug::log(ERR,
+                       "open_url: failed to open the link ({} {})",
+                       error ? g_quark_to_string(error->domain) : "unknown",
+                       error ? error->code : 0);
             g_clear_error(&error);
         }
         g_free(normalized);

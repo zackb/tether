@@ -259,12 +259,11 @@ namespace tether {
             GError* error = nullptr;
             gboolean ok = g_app_info_launch_default_for_uri(uri.c_str(), nullptr, &error);
             if (!ok) {
-                debug::log(ERR, "Failed to open URI '{}'", uri);
-                if (error) {
-                    debug::log(ERR, ": {}", error->message);
-                    g_error_free(error);
-                }
-                debug::log(ERR, "");
+                debug::log(ERR,
+                           "Failed to open a URI ({} {})",
+                           error ? g_quark_to_string(error->domain) : "unknown",
+                           error ? error->code : 0);
+                g_clear_error(&error);
                 return false;
             }
 
@@ -468,7 +467,7 @@ namespace tether {
                     g_free(file_uri);
                 if (folder_uri)
                     g_free(folder_uri);
-                debug::log(ERR, "Failed to create notification URI for {}", file);
+                debug::log(ERR, "Failed to create a notification URI for the received file");
                 return G_SOURCE_REMOVE;
             }
 

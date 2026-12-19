@@ -54,7 +54,7 @@ bt_paths=(
 paths=()
 [[ $scope == wifi || $scope == all ]] && paths+=("${wifi_paths[@]}")
 [[ $scope == bt   || $scope == all ]] && paths+=("${bt_paths[@]}")
-[[ $scope == all ]] && paths+=("$state/tetherd.log")
+[[ $scope == all ]] && paths+=("$state/tetherd.log" "$state/tetherd.log.1")
 
 # The bond lives in BlueZ, not in any of the files above. Read the address before
 # bluetooth.json is deleted.

@@ -261,9 +261,9 @@ Troubleshooting:
 - **Port already in use:** stop the competing Tether instance intentionally.
   The container will not kill or replace it.
 
-Compose rotates Docker logs (10 MB × 3 files). Existing Tether logs can contain
-device identifiers, recipient addresses and file paths: treat them as sensitive,
-not as an automatically redacted support bundle.
+Compose rotates Docker logs (10 MB × 3 files). Tether logs contain device
+names, Bluetooth and network addresses: treat them as sensitive, not as an
+automatically redacted support bundle.
 
 ## Automated tests
 

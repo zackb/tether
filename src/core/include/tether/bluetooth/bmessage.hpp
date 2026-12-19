@@ -52,6 +52,9 @@ namespace tether::bluetooth {
     // Lowercases and trims an email/AppleID address.
     std::string normalize_email(const std::string& raw);
 
+    // Redacted address that can be logged. Last two characters, or none if.
+    std::string redact_address(const std::string& address);
+
     // The stable key for one conversation.
     std::string thread_key_for(const VCardParty& party);
 

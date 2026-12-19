@@ -688,11 +688,10 @@ namespace tether::bluetooth {
                 if (message.thread_key.empty()) {
                     debug::log(WARN,
                                "bluetooth: dropping message {} from folder '{}': no usable address "
-                               "(sender='{}' address='{}')",
+                               "(address='{}')",
                                listing.handle,
                                listing.folder,
-                               listing.sender_name,
-                               listing.sender_address);
+                               redact_address(listing.sender_address));
                     continue;
                 }
                 if (!g_messages.find(message.handle)) {
@@ -737,13 +736,13 @@ namespace tether::bluetooth {
         for (auto& [message, source] : unseen) {
             const MapListing& listing = *source;
 
-            // raw, before anything here can correct or discard it
+            // as listed, before anything here can correct or discard it
             if (listing.sent || is_outgoing_folder(listing.folder))
                 debug::log(DEBUG,
                            "bluetooth: phone lists sent msg folder='{}' recipient=[{}] sender=[{}] handle={}",
                            listing.folder,
-                           listing.recipient_address,
-                           listing.sender_address,
+                           redact_address(listing.recipient_address),
+                           redact_address(listing.sender_address),
                            listing.handle);
 
             assign_group_thread(message, listed_at);

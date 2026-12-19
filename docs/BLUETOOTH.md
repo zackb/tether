@@ -4177,3 +4177,12 @@ That is one case, so the status says "may". A missing antenna and a firmware fau
 
 The AX211 is not bad as such: BlueFerry #167 and #346 report ANCS working on it. Tether #404 has the
 same controller id and no LE either, but its log has not been seen.
+
+### 2026-12-18 - The log no longer says who was texted (#418)
+
+`sending to` and `phone lists sent msg` logged full addresses. They now keep the kind and the last two
+characters (`TEL:…42`), enough to tell whether a send and its sent-folder listing agree. The pairing
+code is not logged, and the smart-routing line no longer names the app.
+
+Raw AirPods frames (`airpods: rx`) moved to `TRACE`. Start tetherd with `TETHER_LOG_TRACE=1` to capture
+them; they can include device names and serial numbers.

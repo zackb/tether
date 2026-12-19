@@ -213,6 +213,14 @@ namespace tether::bluetooth {
 
     std::string normalize_email(const std::string& raw) { return lower(trim(raw)); }
 
+    std::string redact_address(const std::string& address) {
+        if (address.empty())
+            return {};
+        const std::string tail = address.size() > 4 ? address.substr(address.size() - 2) : std::string{};
+        const bool ascii = std::all_of(tail.begin(), tail.end(), [](unsigned char c) { return c < 0x80; });
+        return "…" + (ascii ? tail : std::string{});
+    }
+
     namespace {
         bool has_letter(const std::string& text) {
             return std::any_of(text.begin(), text.end(), [](unsigned char c) { return std::isalpha(c) != 0; });
