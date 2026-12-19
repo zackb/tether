@@ -1214,7 +1214,7 @@ namespace tether::bluetooth {
                 // Ownership runs on these two; the raw bytes settle any doubt about the layout.
                 if (starts_with(buffer.data(), size, CONNECTED_DEVICES_PREFIX, sizeof(CONNECTED_DEVICES_PREFIX)) ||
                     starts_with(buffer.data(), size, AUDIO_SOURCE_PREFIX, sizeof(AUDIO_SOURCE_PREFIX)))
-                    debug::log(DEBUG, "airpods: rx {}", hex(buffer.data(), size));
+                    debug::log(TRACE, "airpods: rx {}", hex(buffer.data(), size));
 
                 if (auto peers = parse_connected_devices(buffer.data(), size)) {
                     delivered = true;
@@ -1264,9 +1264,8 @@ namespace tether::bluetooth {
                 if (auto message = parse_smart_routing(buffer.data(), size)) {
                     delivered = true;
                     debug::log(DEBUG,
-                               "airpods: smart routing from {}: app {}, streaming {}, category {}{}",
+                               "airpods: smart routing from {}: streaming {}, category {}{}",
                                message->sender,
-                               message->app.empty() ? "-" : message->app,
                                message->streaming ? (*message->streaming ? "yes" : "no") : "-",
                                message->category ? std::to_string(*message->category) : "-",
                                message->set_ownership_to_false ? ", set ownership to false" : "");
@@ -1351,8 +1350,8 @@ namespace tether::bluetooth {
                     // A smart-routing message that did not decode is shown as text: its keys are ASCII.
                     if (starts_with(
                             buffer.data(), size, SMART_ROUTING_RESPONSE_PREFIX, sizeof(SMART_ROUTING_RESPONSE_PREFIX)))
-                        debug::log(DEBUG, "airpods: smart routing not decoded: {}", printable(buffer.data(), size));
-                    debug::log(DEBUG, "airpods: rx unhandled {}", hex(buffer.data(), size));
+                        debug::log(TRACE, "airpods: smart routing not decoded: {}", printable(buffer.data(), size));
+                    debug::log(TRACE, "airpods: rx unhandled {}", hex(buffer.data(), size));
                     continue;
                 }
 

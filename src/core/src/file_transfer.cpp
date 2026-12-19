@@ -72,12 +72,12 @@ namespace tether {
 
         t->stream = std::make_unique<std::ofstream>(t->filepath, std::ios::binary);
         if (!t->stream->is_open()) {
-            debug::log(ERR, "FileReceiveManager: Failed to open output file: {}", t->filepath.string());
+            debug::log(ERR, "FileReceiveManager: Failed to open the output file for transfer {}", transfer_id);
             return false;
         }
 
         transfers_[transfer_id] = t;
-        debug::log(INFO, "FileReceiveManager: Started transfer {} saving to {}", transfer_id, t->filepath.string());
+        debug::log(INFO, "FileReceiveManager: Started transfer {} ({} bytes)", transfer_id, size);
         return true;
     }
 
@@ -109,7 +109,7 @@ namespace tether {
 
         t->stream->write(reinterpret_cast<const char*>(raw_data.data()), raw_data.size());
         if (!*t->stream) {
-            debug::log(ERR, "FileReceiveManager: write failed for {} (disk full?)", t->filepath.string());
+            debug::log(ERR, "FileReceiveManager: write failed for transfer {} (disk full?)", transfer_id);
             t->stream->close();
             std::error_code ec;
             std::filesystem::remove(t->filepath, ec);
@@ -154,11 +154,7 @@ namespace tether {
             bytes_written = t->bytes_written;
             on_complete = on_complete_;
 
-            debug::log(INFO,
-                       "FileReceiveManager: Finished transfer {}. Wrote {} bytes to {}",
-                       transfer_id,
-                       t->bytes_written,
-                       t->filepath.string());
+            debug::log(INFO, "FileReceiveManager: Finished transfer {}. Wrote {} bytes", transfer_id, t->bytes_written);
 
             transfers_.erase(it);
         }

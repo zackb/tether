@@ -1,5 +1,6 @@
 #include "tether/bluetooth/map_session.hpp"
 #include "dbus_util.hpp"
+#include "tether/bluetooth/bmessage.hpp"
 #include "tether/bluetooth/obex_transfer.hpp"
 #include "tether/log.hpp"
 
@@ -269,13 +270,18 @@ namespace tether::bluetooth {
         }
         // The recipient the phone acts on lives in these bytes and nowhere else,
         // so a send that arrives addressed wrongly can be traced to a side. Only
-        // the address lines are logged; the body is the user's message.
+        // the address lines are logged, redacted; the body is the user's message.
         for (size_t at = 0; at < bmessage.size();) {
             const size_t end = bmessage.find('\r', at);
             const std::string line = bmessage.substr(at, end == std::string::npos ? end : end - at);
             const bool addressed = line.size() > 4 && (line.rfind("TEL:", 0) == 0 || line.rfind("EMAIL:", 0) == 0);
-            if (addressed && line.find(':') + 1 < line.size())
-                debug::log(DEBUG, "bluetooth: sending to {} ({})", line, folder);
+            const size_t value = line.find(':') + 1;
+            if (addressed && value < line.size())
+                debug::log(DEBUG,
+                           "bluetooth: sending to {}{} ({})",
+                           line.substr(0, value),
+                           redact_address(line.substr(value)),
+                           folder);
             if (end == std::string::npos)
                 break;
             at = end + 2;

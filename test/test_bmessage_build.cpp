@@ -17,6 +17,14 @@ namespace {
 
 } // namespace
 
+TEST(BMessageBuild, RedactedAddressKeepsOnlyItsTail) {
+    EXPECT_EQ(redact_address("+15551234542"), "…42");
+    EXPECT_EQ(redact_address("someone@example.com"), "…om");
+    EXPECT_EQ(redact_address("7726"), "…");
+    EXPECT_EQ(redact_address("someoné"), "…");
+    EXPECT_EQ(redact_address(""), "");
+}
+
 TEST(BMessageBuild, ProducesTheShapeThePhoneAccepts) {
     const std::string out = build_bmessage({tel("+15551234567")}, "on my way");
 

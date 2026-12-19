@@ -69,5 +69,5 @@ body:
     id: logs
     attributes:
       label: Logs
-      description: Relevant lines from `tetherd.log`, or the terminal output. Trim to what matters.
+      description: Relevant lines from `tetherd.log`, or the terminal output. Trim to what matters. They include device names, Bluetooth and network addresses.
       render: shell

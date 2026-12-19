@@ -371,6 +371,56 @@ namespace {
         }
     }
 
+    TEST_F(HeadlessRuntime, LogIsPrivateAndDropsOneOthersCouldRead) {
+        const auto log = root / "home/.local/state/tether/tetherd.log";
+        fs::create_directories(log.parent_path());
+        fs::permissions(log.parent_path(), fs::perms(0755));
+        std::ofstream(log) << "old entry\n";
+        fs::permissions(log, fs::perms(0644));
+        env["TETHER_LOG_STDERR"] = "";
+        Peer local;
+        start(local);
+        EXPECT_EQ(contents(log).find("old entry"), std::string::npos);
+        EXPECT_NE(contents(log).find("tetherd version"), std::string::npos);
+        EXPECT_EQ(fs::status(log).permissions(), fs::perms(0600));
+        EXPECT_EQ(fs::status(log.parent_path()).permissions(), fs::perms(0700));
+    }
+
+    TEST_F(HeadlessRuntime, SmallPrivateLogIsAppendedTo) {
+        const auto log = root / "home/.local/state/tether/tetherd.log";
+        fs::create_directories(log.parent_path());
+        std::ofstream(log) << "old entry\n";
+        fs::permissions(log, fs::perms(0600));
+        env["TETHER_LOG_STDERR"] = "";
+        Peer local;
+        start(local);
+        EXPECT_EQ(contents(log).find("old entry"), 0u);
+        EXPECT_NE(contents(log).find("tetherd version"), std::string::npos);
+        EXPECT_FALSE(fs::exists(log.string() + ".1"));
+    }
+
+    TEST_F(HeadlessRuntime, OversizedLogRotatesOnlyForTheRunningInstance) {
+        const auto log = root / "home/.local/state/tether/tetherd.log";
+        const fs::path previous = log.string() + ".1";
+        constexpr uintmax_t oversized = 6 * 1024 * 1024;
+        fs::create_directories(log.parent_path());
+        std::ofstream(log) << "old entry\n";
+        fs::permissions(log, fs::perms(0600));
+        fs::resize_file(log, oversized);
+        env["TETHER_LOG_STDERR"] = "";
+        Peer local;
+        start(local);
+        EXPECT_EQ(fs::file_size(previous), oversized);
+        EXPECT_EQ(fs::status(previous).permissions(), fs::perms(0600));
+        EXPECT_LT(fs::file_size(log), oversized);
+
+        // A second launch must leave the running daemon's log where it is.
+        fs::resize_file(log, oversized + 1);
+        EXPECT_NE(finish(spawn({(root / "bin/tetherd").string()}, "second.log")), 0);
+        EXPECT_EQ(fs::file_size(previous), oversized);
+        EXPECT_GT(fs::file_size(log), oversized);
+    }
+
     TEST_F(HeadlessRuntime, CliAutostartCanBeDisabledWithoutChangingTheDefault) {
         fs::remove(root / "bin/tetherd");
         std::ofstream(root / "bin/tetherd") << "#!/bin/sh\nprintf invoked > '" << (root / "spawned").string() << "'\n";

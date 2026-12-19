@@ -12,10 +12,12 @@
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
+#include <fcntl.h>
 #include <nlohmann/json.hpp>
 #include <optional>
 #include <string_view>
 #include <sys/eventfd.h>
+#include <sys/stat.h>
 #include <sys/timerfd.h>
 #include <tether/bluetooth/airpods.hpp>
 #include <tether/bluetooth/config.hpp>
@@ -56,21 +58,71 @@ void signal_handler(int) {
     }
 }
 
-// Append stderr/stdout to the state-dir log unless attached to a terminal.
+// The state dir log that stdout and stderr go to
+static std::string g_log_path;
+constexpr off_t LOG_MAX_BYTES = 5 * 1024 * 1024;
+constexpr time_t LOG_CHECK_SECONDS = 3600;
+
+static bool env_enabled(const char* name) {
+    const char* value = std::getenv(name);
+    return value && std::string_view(value) == "1";
+}
+
+// Points stdout and stderr at the log via dup2
+static bool open_log() {
+    const int fd = open(g_log_path.c_str(), O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC, 0600);
+    if (fd < 0)
+        return false;
+    dup2(fd, STDERR_FILENO);
+    dup2(fd, STDOUT_FILENO);
+    close(fd);
+    return true;
+}
+
+// Append stderr/stdout to the log unless attached to a terminal
 static void redirect_output_to_log() {
-    if (const char* value = std::getenv("TETHER_LOG_STDERR"); value && std::string_view(value) == "1")
-        return;
-    if (isatty(STDERR_FILENO))
+    if (env_enabled("TETHER_LOG_STDERR") || isatty(STDERR_FILENO))
         return;
     try {
-        const std::string log_path = get_state_dir() + "/tetherd.log";
-        if (freopen(log_path.c_str(), "a", stderr) == nullptr)
-            return;
-        if (freopen(log_path.c_str(), "a", stdout) == nullptr) {
-        }
+        g_log_path = get_state_dir() + "/tetherd.log";
+        if (!open_log())
+            g_log_path.clear();
     } catch (const std::exception&) {
         // Losing the log is survivable; failing to start is not.
+        g_log_path.clear();
     }
+}
+
+// Keeps one previous log once the current one is over the limit
+static void rotate_log() {
+    struct stat st{};
+    if (g_log_path.empty() || stat(g_log_path.c_str(), &st) != 0 || st.st_size <= LOG_MAX_BYTES)
+        return;
+    if (std::rename(g_log_path.c_str(), (g_log_path + ".1").c_str()) == 0)
+        open_log();
+}
+
+// Only the instance holding the lock may call this, it replaces the log file
+static void maintain_log(EpollEventLoop& loop) {
+    if (g_log_path.empty())
+        return;
+    struct stat st{};
+    if (stat(g_log_path.c_str(), &st) == 0 && (st.st_mode & 077) && unlink(g_log_path.c_str()) == 0)
+        open_log();
+    rotate_log();
+
+    const int timer = timerfd_create(CLOCK_MONOTONIC, TFD_CLOEXEC | TFD_NONBLOCK);
+    if (timer < 0)
+        return;
+    itimerspec spec{};
+    spec.it_value.tv_sec = LOG_CHECK_SECONDS;
+    spec.it_interval.tv_sec = LOG_CHECK_SECONDS;
+    timerfd_settime(timer, 0, &spec, nullptr);
+    loop.addFd(timer, [](int fd) {
+        uint64_t ticks = 0;
+        (void)!read(fd, &ticks, sizeof(ticks));
+        rotate_log();
+    });
 }
 
 // TCP port from TETHER_PORT, else 5134. Zero on an invalid value.
@@ -394,8 +446,8 @@ static void log_capability(const bluetooth::Capability& capability) {
 
 int main(int argc, char** argv) {
     redirect_output_to_log();
+    debug::verbose = env_enabled("TETHER_LOG_TRACE");
     init_locale();
-    debug::log(INFO, "tetherd version {}", get_version());
 
     try {
         ensure_single_instance();
@@ -403,6 +455,10 @@ int main(int argc, char** argv) {
         debug::log(ERR, "Initialization error: {}", e.what());
         return 1;
     }
+
+    EpollEventLoop loop;
+    maintain_log(loop);
+    debug::log(INFO, "tetherd version {}", get_version());
 
     if (!Crypto::instance().init()) {
         debug::log(ERR, "Fatal: Failed to initialize OpenSSL mTLS engine.");
@@ -413,8 +469,6 @@ int main(int argc, char** argv) {
     std::signal(SIGINT, signal_handler);
     std::signal(SIGTERM, signal_handler);
     std::signal(SIGPIPE, SIG_IGN); // Ignore SIGPIPE to prevent crash on closed connections
-
-    EpollEventLoop loop;
 
     SessionBusGuard session_bus(loop);
     g_loop = &loop;
