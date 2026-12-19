@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 18:29-0800\n"
+"POT-Creation-Date: 2026-12-18 22:14-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Swedish\n"
@@ -1061,7 +1061,8 @@ msgstr "Dölj Tether på ett nätverk igen."
 msgid ""
 "Show Tether on trusted networks only, on every network, or use Bluetooth "
 "only."
-msgstr "Visa Tether bara på betrodda nätverk, på alla, eller använd bara Bluetooth."
+msgstr ""
+"Visa Tether bara på betrodda nätverk, på alla, eller använd bara Bluetooth."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -1407,6 +1408,12 @@ msgstr ""
 "ansluta till — vanligt på en maskin utan ljudstack, eller där rollerna "
 "a2dp_sink och hfp_hf är avstängda. Inget saknas och inget behöver ändras på "
 "iPhonen."
+
+#: src/core/src/bluetooth/bearer_supervisor.cpp
+msgid ""
+"Notifications work, but the iPhone is not answering for messages and "
+"contacts. Turn Bluetooth off and back on on the iPhone."
+msgstr "Aviseringar fungerar, men iPhonen svarar inte för meddelanden och kontakter. Stäng av och slå på Bluetooth på iPhonen."
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
@@ -2126,6 +2133,10 @@ msgid ""
 msgstr ""
 "avahi-daemon körs inte, så Tether kan inte annonsera sig på nätverket. "
 "Starta den med: sudo systemctl enable --now avahi-daemon"
+
+#: src/daemon/main.cpp
+msgid "iPhone messages are not arriving"
+msgstr "Meddelanden från iPhonen kommer inte fram"
 
 #: src/daemon/message_popups.cpp
 #, c++-format
@@ -3290,7 +3301,9 @@ msgstr "Visa Tether på"
 msgid ""
 "Off closes the network port and stops clipboard, file and camera sharing. "
 "Bluetooth keeps working."
-msgstr "Av stänger nätverksporten och stoppar delning av urklipp, filer och kamera. Bluetooth fortsätter att fungera."
+msgstr ""
+"Av stänger nätverksporten och stoppar delning av urklipp, filer och kamera. "
+"Bluetooth fortsätter att fungera."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."

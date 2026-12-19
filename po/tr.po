@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 18:29-0800\n"
+"POT-Creation-Date: 2026-12-18 22:14-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Turkish\n"
@@ -1061,7 +1061,9 @@ msgstr "Tether'i bir ağda yeniden gizle."
 msgid ""
 "Show Tether on trusted networks only, on every network, or use Bluetooth "
 "only."
-msgstr "Tether'i yalnızca güvenilen ağlarda ya da tüm ağlarda göster veya yalnızca Bluetooth kullan."
+msgstr ""
+"Tether'i yalnızca güvenilen ağlarda ya da tüm ağlarda göster veya yalnızca "
+"Bluetooth kullan."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -1409,6 +1411,12 @@ msgstr ""
 "— ses yığını olmayan ya da a2dp_sink ve hfp_hf rolleri kapalı olan bir "
 "makinede bu olağandır. Eksik bir şey yok ve iPhone'da değiştirilmesi gereken "
 "bir şey yok."
+
+#: src/core/src/bluetooth/bearer_supervisor.cpp
+msgid ""
+"Notifications work, but the iPhone is not answering for messages and "
+"contacts. Turn Bluetooth off and back on on the iPhone."
+msgstr "Bildirimler çalışıyor, ancak iPhone mesajlar ve kişiler için yanıt vermiyor. iPhone'da Bluetooth'u kapatıp yeniden açın."
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
@@ -2127,6 +2135,10 @@ msgid ""
 msgstr ""
 "avahi-daemon çalışmıyor, bu yüzden Tether kendini ağda duyuramıyor. Şu "
 "komutla başlatın: sudo systemctl enable --now avahi-daemon"
+
+#: src/daemon/main.cpp
+msgid "iPhone messages are not arriving"
+msgstr "iPhone mesajları gelmiyor"
 
 #: src/daemon/message_popups.cpp
 #, c++-format
@@ -3291,7 +3303,9 @@ msgstr "Tether'in gösterileceği yer"
 msgid ""
 "Off closes the network port and stops clipboard, file and camera sharing. "
 "Bluetooth keeps working."
-msgstr "Kapalı, ağ bağlantı noktasını kapatır ve pano, dosya ve kamera paylaşımını durdurur. Bluetooth çalışmaya devam eder."
+msgstr ""
+"Kapalı, ağ bağlantı noktasını kapatır ve pano, dosya ve kamera paylaşımını "
+"durdurur. Bluetooth çalışmaya devam eder."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 18:29-0800\n"
+"POT-Creation-Date: 2026-12-18 22:14-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Ukrainian\n"
@@ -1076,7 +1076,9 @@ msgstr "Знову приховати Tether у мережі."
 msgid ""
 "Show Tether on trusted networks only, on every network, or use Bluetooth "
 "only."
-msgstr "Показувати Tether лише в довірених мережах, в усіх або використовувати лише Bluetooth."
+msgstr ""
+"Показувати Tether лише в довірених мережах, в усіх або використовувати лише "
+"Bluetooth."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -1422,6 +1424,12 @@ msgstr ""
 "профілю для під'єднання — звична річ на машині без звукового стека або там, "
 "де ролі a2dp_sink і hfp_hf вимкнено. Нічого не бракує і нічого не треба "
 "змінювати на iPhone."
+
+#: src/core/src/bluetooth/bearer_supervisor.cpp
+msgid ""
+"Notifications work, but the iPhone is not answering for messages and "
+"contacts. Turn Bluetooth off and back on on the iPhone."
+msgstr "Сповіщення працюють, але iPhone не відповідає на запити повідомлень і контактів. Вимкніть і знову ввімкніть Bluetooth на iPhone."
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
@@ -2143,6 +2151,10 @@ msgid ""
 msgstr ""
 "avahi-daemon не запущено, тому Tether не може оголосити себе в мережі. "
 "Запустіть його командою: sudo systemctl enable --now avahi-daemon"
+
+#: src/daemon/main.cpp
+msgid "iPhone messages are not arriving"
+msgstr "Повідомлення з iPhone не надходять"
 
 #: src/daemon/message_popups.cpp
 #, c++-format
@@ -3325,7 +3337,9 @@ msgstr "Де показувати Tether"
 msgid ""
 "Off closes the network port and stops clipboard, file and camera sharing. "
 "Bluetooth keeps working."
-msgstr "Вимкнення закриває мережевий порт і зупиняє обмін буфером, файлами та камерою. Bluetooth працює далі."
+msgstr ""
+"Вимкнення закриває мережевий порт і зупиняє обмін буфером, файлами та "
+"камерою. Bluetooth працює далі."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 18:29-0800\n"
+"POT-Creation-Date: 2026-12-18 22:14-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Italian\n"
@@ -1067,7 +1067,8 @@ msgstr "Nascondi di nuovo Tether su una rete."
 msgid ""
 "Show Tether on trusted networks only, on every network, or use Bluetooth "
 "only."
-msgstr "Mostra Tether solo sulle reti attendibili, su tutte, o usa solo il Bluetooth."
+msgstr ""
+"Mostra Tether solo sulle reti attendibili, su tutte, o usa solo il Bluetooth."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -1421,6 +1422,12 @@ msgstr ""
 "connettersi — normale su una macchina senza stack audio, o su cui i ruoli "
 "a2dp_sink e hfp_hf sono disattivati. Non manca nulla e non serve cambiare "
 "nulla sull'iPhone."
+
+#: src/core/src/bluetooth/bearer_supervisor.cpp
+msgid ""
+"Notifications work, but the iPhone is not answering for messages and "
+"contacts. Turn Bluetooth off and back on on the iPhone."
+msgstr "Le notifiche funzionano, ma l'iPhone non risponde per messaggi e contatti. Disattiva e riattiva il Bluetooth sull'iPhone."
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
@@ -2154,6 +2161,10 @@ msgid ""
 msgstr ""
 "avahi-daemon non è in esecuzione, quindi Tether non può annunciarsi sulla "
 "rete. Avvialo con: sudo systemctl enable --now avahi-daemon"
+
+#: src/daemon/main.cpp
+msgid "iPhone messages are not arriving"
+msgstr "I messaggi dell'iPhone non arrivano"
 
 #: src/daemon/message_popups.cpp
 #, c++-format
@@ -3331,7 +3342,9 @@ msgstr "Mostra Tether su"
 msgid ""
 "Off closes the network port and stops clipboard, file and camera sharing. "
 "Bluetooth keeps working."
-msgstr "Disattivato chiude la porta di rete e interrompe la condivisione di appunti, file e fotocamera. Il Bluetooth continua a funzionare."
+msgstr ""
+"Disattivato chiude la porta di rete e interrompe la condivisione di appunti, "
+"file e fotocamera. Il Bluetooth continua a funzionare."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."

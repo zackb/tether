@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include <tether/bluetooth/bearer_supervisor.hpp>
+#include <tether/bluetooth/connection.hpp>
 #include <tether/bluetooth/contact_pull.hpp>
 #include <tether/bluetooth/objects.hpp>
 #include <tether/bluetooth/profile_supervisor.hpp>
@@ -42,6 +43,8 @@ namespace {
             bearer_writes.push_back(bearer);
         }
 
+        // Cleared, BlueZ accepts the connect and no link follows.
+        bool classic_links = true;
         std::string classic_error = "br/edr refused";
         std::string le_error = "le refused";
 
@@ -51,7 +54,7 @@ namespace {
                 err = classic_error;
                 return ConnectResult::Failed;
             }
-            classic = true;
+            classic = classic_links;
             return ConnectResult::Requested;
         }
 
@@ -1160,6 +1163,111 @@ TEST(BearerSupervisor, DoesNotBlameThePhoneWhileItAnswersOnLe) {
     }
     EXPECT_EQ(sup.status().reason.find("keeps refusing"), std::string::npos)
         << "told the user to cycle Bluetooth while notifications were mirroring over LE";
+}
+
+// The phone can hold LE up for hours while ignoring BR/EDR, however BlueZ words it.
+TEST(BearerSupervisor, NamesTheRemedyWhenClassicStaysUnansweredUnderLe) {
+    struct Case {
+        bool accepted;
+        const char* error;
+    };
+    for (const Case& c : {Case{false, "br-connection-unknown"}, Case{false, "InProgress"}, Case{true, ""}}) {
+        SCOPED_TRACE(c.error);
+        FakeBearer ops;
+        ops.le = true;
+        ops.classic_succeeds = c.accepted;
+        ops.classic_links = false;
+        ops.classic_error = c.error;
+        BearerSupervisor sup(ops, true);
+
+        for (int64_t now = 0; now < CLASSIC_STUCK_SECONDS; now += BEARER_POLL_SECONDS) {
+            sup.tick(now, false, true);
+            ASSERT_FALSE(sup.status().classic_stuck) << "gave up on a decline that may still clear";
+        }
+        sup.tick(CLASSIC_STUCK_SECONDS, false, true);
+        EXPECT_TRUE(sup.status().classic_stuck);
+        EXPECT_NE(sup.status().reason.find("Turn Bluetooth off"), std::string::npos);
+    }
+}
+
+TEST(BearerSupervisor, ClassicStuckClearsOnAnyAnswer) {
+    const auto stuck = [](FakeBearer& ops, BearerSupervisor& sup) {
+        ops.le = true;
+        ops.classic_succeeds = false;
+        sup.tick(0, false, true);
+        sup.tick(CLASSIC_STUCK_SECONDS, false, true);
+        ASSERT_TRUE(sup.status().classic_stuck);
+    };
+    const int64_t later = CLASSIC_STUCK_SECONDS + BEARER_POLL_SECONDS;
+    {
+        FakeBearer ops;
+        BearerSupervisor sup(ops, true);
+        stuck(ops, sup);
+        ops.classic = true;
+        sup.tick(later, false, true);
+        EXPECT_FALSE(sup.status().classic_stuck);
+    }
+    {
+        FakeBearer ops;
+        BearerSupervisor sup(ops, true);
+        stuck(ops, sup);
+        sup.tick(later, true, false);
+        EXPECT_FALSE(sup.status().classic_stuck);
+    }
+    {
+        FakeBearer ops;
+        BearerSupervisor sup(ops, true);
+        stuck(ops, sup);
+        ops.le = false;
+        sup.tick(later, false, true);
+        EXPECT_FALSE(sup.status().classic_stuck);
+    }
+    {
+        FakeBearer ops;
+        BearerSupervisor sup(ops, true);
+        stuck(ops, sup);
+        sup.reset();
+        EXPECT_FALSE(sup.status().classic_stuck);
+        sup.tick(later, false, true);
+        EXPECT_FALSE(sup.status().classic_stuck) << "reset() must restart the clock";
+    }
+}
+
+TEST(ProfileSupervisor, OnlySilenceCountsAsUnanswered) {
+    ProfileStatus status;
+    EXPECT_FALSE(obex_unanswered(status)) << "nothing has been tried yet";
+
+    status.map_error = ObexError::Other;
+    status.pbap_error = ObexError::Unavailable;
+    EXPECT_TRUE(obex_unanswered(status));
+
+    for (ObexError answered : {ObexError::Forbidden, ObexError::Busy, ObexError::NoRecord, ObexError::NoDaemon}) {
+        ProfileStatus other = status;
+        other.map_error = answered;
+        EXPECT_FALSE(obex_unanswered(other)) << to_string(answered);
+    }
+
+    ProfileStatus open = status;
+    open.pbap_open = true;
+    EXPECT_FALSE(obex_unanswered(open));
+
+    ProfileStatus held = status;
+    held.map_held = true;
+    EXPECT_FALSE(obex_unanswered(held));
+}
+
+// The UIs show profile_reason first, which would hide the advice.
+TEST(BearerSupervisor, StuckStatusLeavesOnlyTheLinkReason) {
+    BearerStatus bearer;
+    bearer.reason = "link";
+    ProfileStatus profiles;
+    profiles.reason = "profile";
+    EXPECT_EQ(to_json(bearer, profiles)["profile_reason"], "profile");
+
+    bearer.classic_stuck = true;
+    const auto status = to_json(bearer, profiles);
+    EXPECT_EQ(status["profile_reason"], "");
+    EXPECT_EQ(status["link_reason"], "link");
 }
 
 // BlueZ reports a Classic link up only while some local profile is connected, so a

@@ -555,6 +555,7 @@ namespace tether::bluetooth {
             {"device_present", bearer.device_present},
             {"device_paired", bearer.device_paired},
             {"classic_connected", bearer.classic_connected},
+            {"classic_stuck", bearer.classic_stuck},
             {"le_available", bearer.le_available},
             {"le_connected", bearer.le_connected},
             {"le_drops", bearer.le_drops},
@@ -567,7 +568,8 @@ namespace tether::bluetooth {
             // Two independent halves, so both reasons are reported; the UI shows
             // whichever is actionable.
             {"link_reason", bearer.reason},
-            {"profile_reason", profiles.reason},
+            // empty while br/edr is stuck
+            {"profile_reason", bearer.classic_stuck ? std::string() : profiles.reason},
         };
     }
 
@@ -1091,7 +1093,7 @@ namespace tether::bluetooth {
 
             const bool obex_up = profiles->status().map_open || profiles->status().pbap_open;
 
-            bearers->tick(now, obex_up);
+            bearers->tick(now, obex_up, obex_unanswered(profiles->status()));
             const bool present = bearers->status().device_present;
             const bool link_ready = bearers->status().classic_connected;
 

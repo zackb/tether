@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 18:29-0800\n"
+"POT-Creation-Date: 2026-12-18 22:14-0800\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: German\n"
@@ -1081,7 +1081,9 @@ msgstr "Tether in einem Netzwerk wieder verbergen."
 msgid ""
 "Show Tether on trusted networks only, on every network, or use Bluetooth "
 "only."
-msgstr "Tether nur in vertrauenswürdigen Netzwerken zeigen, in allen, oder nur Bluetooth nutzen."
+msgstr ""
+"Tether nur in vertrauenswürdigen Netzwerken zeigen, in allen, oder nur "
+"Bluetooth nutzen."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -1435,6 +1437,12 @@ msgstr ""
 "Verbinden anbietet — üblich auf einem Rechner ohne Audio-Stack oder auf "
 "einem, bei dem die Rollen a2dp_sink und hfp_hf abgeschaltet sind. Es fehlt "
 "nichts, und am iPhone muss nichts geändert werden."
+
+#: src/core/src/bluetooth/bearer_supervisor.cpp
+msgid ""
+"Notifications work, but the iPhone is not answering for messages and "
+"contacts. Turn Bluetooth off and back on on the iPhone."
+msgstr "Mitteilungen funktionieren, aber das iPhone antwortet nicht für Nachrichten und Kontakte. Schalten Sie Bluetooth am iPhone aus und wieder ein."
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
@@ -2181,6 +2189,10 @@ msgstr ""
 "avahi-daemon läuft nicht, daher kann sich Tether im Netzwerk nicht "
 "ankündigen. Starten Sie ihn mit: sudo systemctl enable --now avahi-daemon"
 
+#: src/daemon/main.cpp
+msgid "iPhone messages are not arriving"
+msgstr "iPhone-Nachrichten kommen nicht an"
+
 #: src/daemon/message_popups.cpp
 #, c++-format
 msgid "{0} and {1} other"
@@ -2594,7 +2606,8 @@ msgstr ""
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "Wi-Fi is off. Turn it on under Networks in Settings."
-msgstr "Wi-Fi ist aus. Schalten Sie es in den Einstellungen unter Netzwerke ein."
+msgstr ""
+"Wi-Fi ist aus. Schalten Sie es in den Einstellungen unter Netzwerke ein."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "Clipboard, files, and OTP are connected."
@@ -3366,7 +3379,9 @@ msgstr "Tether zeigen in"
 msgid ""
 "Off closes the network port and stops clipboard, file and camera sharing. "
 "Bluetooth keeps working."
-msgstr "Aus schließt den Netzwerkport und beendet das Teilen von Zwischenablage, Dateien und Kamera. Bluetooth funktioniert weiter."
+msgstr ""
+"Aus schließt den Netzwerkport und beendet das Teilen von Zwischenablage, "
+"Dateien und Kamera. Bluetooth funktioniert weiter."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."

@@ -384,6 +384,25 @@ static void on_notification_removed(DesktopNotifier& notifier, uint32_t uid) {
     broadcast_local_event(nlohmann::json{{"command", "bt_notification_removed"}, {"uid", uid}});
 }
 
+// Tells the user once per outage that texts have stopped while notifications work.
+// supervisor / GLib threads
+static void announce_stuck_messages(DesktopNotifier& notifier, const nlohmann::json& status) {
+    static std::atomic<bool> announced{false};
+    if (status.value("classic_connected", false) || status.value("map_open", false) ||
+        status.value("pbap_open", false)) {
+        announced = false;
+        return;
+    }
+    if (!status.value("classic_stuck", false) || announced.exchange(true))
+        return;
+    NotificationSpec spec;
+    spec.app_name = "Tether";
+    spec.summary = _("iPhone messages are not arriving");
+    spec.body = status.value("link_reason", "");
+    spec.icons = {"bluetooth-disabled-symbolic"};
+    notifier.notify(spec);
+}
+
 // Sends what the phone reports to local clients, the desktop and the AirPods handoff.
 static void
     wire_connections(bluetooth::ConnectionManager& connections, DesktopNotifier& notifier, AirPodsHandoff& handoff) {
@@ -535,7 +554,10 @@ int main(int argc, char** argv) {
     bluetooth::PhoneAudioFollower phone_audio;
     bluetooth::ConnectionManager connections(
         bluez,
-        [](const nlohmann::json& status) { broadcast_local_event(status); },
+        [&notifier](const nlohmann::json& status) {
+            broadcast_local_event(status);
+            announce_stuck_messages(notifier, status);
+        },
         [&notifier](const bluetooth::Message& message, bool backfill) { on_message(notifier, message, backfill); });
 
     const auto bt_config = bluetooth::load_config();

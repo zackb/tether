@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 18:29-0800\n"
+"POT-Creation-Date: 2026-12-18 22:14-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Simplified Chinese\n"
@@ -1359,6 +1359,12 @@ msgstr ""
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
+"Notifications work, but the iPhone is not answering for messages and "
+"contacts. Turn Bluetooth off and back on on the iPhone."
+msgstr "通知可正常使用，但 iPhone 没有响应信息和通讯录请求。请在 iPhone 上关闭蓝牙再重新打开。"
+
+#: src/core/src/bluetooth/bearer_supervisor.cpp
+msgid ""
 "This computer is not putting the notification request on air, so the iPhone "
 "is never asked for the service. Nothing on the iPhone changes this and re-"
 "pairing will not either. Check the controller with tether --bt-status; "
@@ -2040,6 +2046,10 @@ msgid ""
 msgstr ""
 "avahi-daemon 未运行，因此 Tether 无法在网络上广播自身。请使用以下命令启动："
 "sudo systemctl enable --now avahi-daemon"
+
+#: src/daemon/main.cpp
+msgid "iPhone messages are not arriving"
+msgstr "收不到 iPhone 信息"
 
 #: src/daemon/message_popups.cpp
 #, c++-format
@@ -3169,7 +3179,8 @@ msgstr "显示 Tether 的位置"
 msgid ""
 "Off closes the network port and stops clipboard, file and camera sharing. "
 "Bluetooth keeps working."
-msgstr "关闭后会关闭网络端口，并停止共享剪贴板、文件和相机。Bluetooth 仍可正常使用。"
+msgstr ""
+"关闭后会关闭网络端口，并停止共享剪贴板、文件和相机。Bluetooth 仍可正常使用。"
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."

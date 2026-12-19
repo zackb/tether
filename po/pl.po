@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 18:29-0800\n"
+"POT-Creation-Date: 2026-12-18 22:14-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Polish\n"
@@ -1074,7 +1074,9 @@ msgstr "Ponownie ukryj Tether w sieci."
 msgid ""
 "Show Tether on trusted networks only, on every network, or use Bluetooth "
 "only."
-msgstr "Pokazuj Tether tylko w zaufanych sieciach, we wszystkich albo używaj tylko Bluetooth."
+msgstr ""
+"Pokazuj Tether tylko w zaufanych sieciach, we wszystkich albo używaj tylko "
+"Bluetooth."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -1424,6 +1426,12 @@ msgstr ""
 "połączenia — typowe na maszynie bez stosu audio albo takiej, gdzie role "
 "a2dp_sink i hfp_hf są wyłączone. Niczego nie brakuje i niczego nie trzeba "
 "zmieniać na iPhonie."
+
+#: src/core/src/bluetooth/bearer_supervisor.cpp
+msgid ""
+"Notifications work, but the iPhone is not answering for messages and "
+"contacts. Turn Bluetooth off and back on on the iPhone."
+msgstr "Powiadomienia działają, ale iPhone nie odpowiada w sprawie wiadomości i kontaktów. Wyłącz i włącz Bluetooth na iPhonie."
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
@@ -2151,6 +2159,10 @@ msgid ""
 msgstr ""
 "avahi-daemon nie działa, więc Tether nie może ogłaszać się w sieci. Uruchom "
 "go poleceniem: sudo systemctl enable --now avahi-daemon"
+
+#: src/daemon/main.cpp
+msgid "iPhone messages are not arriving"
+msgstr "Wiadomości z iPhone'a nie docierają"
 
 #: src/daemon/message_popups.cpp
 #, c++-format
@@ -3325,7 +3337,9 @@ msgstr "Gdzie pokazywać Tether"
 msgid ""
 "Off closes the network port and stops clipboard, file and camera sharing. "
 "Bluetooth keeps working."
-msgstr "Wyłączenie zamyka port sieciowy i zatrzymuje udostępnianie schowka, plików i kamery. Bluetooth działa nadal."
+msgstr ""
+"Wyłączenie zamyka port sieciowy i zatrzymuje udostępnianie schowka, plików i "
+"kamery. Bluetooth działa nadal."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."

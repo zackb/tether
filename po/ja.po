@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 18:29-0800\n"
+"POT-Creation-Date: 2026-12-18 22:14-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Japanese\n"
@@ -968,7 +968,8 @@ msgstr "非表示"
 
 #: src/cli/network_commands.cpp
 msgid "Expected trusted, all or off, e.g. --lan-scope trusted\n"
-msgstr "trusted、all、off のいずれかを指定してください（例: --lan-scope trusted）\n"
+msgstr ""
+"trusted、all、off のいずれかを指定してください（例: --lan-scope trusted）\n"
 
 #: src/cli/network_commands.cpp
 msgid "Wi-Fi is off. Turn it on first: tether --lan-scope trusted\n"
@@ -1061,7 +1062,9 @@ msgstr "ネットワークで Tether を再び非表示にします。"
 msgid ""
 "Show Tether on trusted networks only, on every network, or use Bluetooth "
 "only."
-msgstr "Tether を信頼済みネットワークだけで表示するか、すべてのネットワークで表示するか、Bluetooth のみを使用します。"
+msgstr ""
+"Tether を信頼済みネットワークだけで表示するか、すべてのネットワークで表示する"
+"か、Bluetooth のみを使用します。"
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -1412,6 +1415,12 @@ msgstr ""
 "告します。オーディオスタックのないマシンや、a2dp_sink と hfp_hf のロールが無"
 "効なマシンでは普通のことです。不足しているものはなく、iPhone 側で変更すべき点"
 "もありません。"
+
+#: src/core/src/bluetooth/bearer_supervisor.cpp
+msgid ""
+"Notifications work, but the iPhone is not answering for messages and "
+"contacts. Turn Bluetooth off and back on on the iPhone."
+msgstr "通知は機能していますが、メッセージと連絡先について iPhone が応答していません。iPhone の Bluetooth をオフにしてからオンに戻してください。"
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
@@ -2133,6 +2142,10 @@ msgstr ""
 "avahi-daemon が実行されていないため、Tether はネットワーク上で自身を通知でき"
 "ません。次のコマンドで起動してください: sudo systemctl enable --now avahi-"
 "daemon"
+
+#: src/daemon/main.cpp
+msgid "iPhone messages are not arriving"
+msgstr "iPhone のメッセージが届いていません"
 
 #: src/daemon/message_popups.cpp
 #, c++-format
@@ -3294,7 +3307,9 @@ msgstr "Tether を表示する場所"
 msgid ""
 "Off closes the network port and stops clipboard, file and camera sharing. "
 "Bluetooth keeps working."
-msgstr "オフにするとネットワークポートを閉じ、クリップボード、ファイル、カメラの共有を停止します。Bluetooth は引き続き動作します。"
+msgstr ""
+"オフにするとネットワークポートを閉じ、クリップボード、ファイル、カメラの共有"
+"を停止します。Bluetooth は引き続き動作します。"
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."

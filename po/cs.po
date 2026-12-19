@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 18:29-0800\n"
+"POT-Creation-Date: 2026-12-18 22:14-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Czech\n"
@@ -1065,7 +1065,9 @@ msgstr "Znovu skrýt Tether v síti."
 msgid ""
 "Show Tether on trusted networks only, on every network, or use Bluetooth "
 "only."
-msgstr "Zobrazovat Tether jen v důvěryhodných sítích, ve všech, nebo používat jen Bluetooth."
+msgstr ""
+"Zobrazovat Tether jen v důvěryhodných sítích, ve všech, nebo používat jen "
+"Bluetooth."
 
 #: src/cli/options.cpp
 msgid "Show the one-time system setup Bluetooth still needs."
@@ -1410,6 +1412,12 @@ msgstr ""
 "se připojil — obvyklé na stroji bez zvukového subsystému nebo tam, kde jsou "
 "role a2dp_sink a hfp_hf vypnuté. Nic nechybí a na iPhonu není třeba nic "
 "měnit."
+
+#: src/core/src/bluetooth/bearer_supervisor.cpp
+msgid ""
+"Notifications work, but the iPhone is not answering for messages and "
+"contacts. Turn Bluetooth off and back on on the iPhone."
+msgstr "Oznámení fungují, ale iPhone neodpovídá kvůli zprávám a kontaktům. Vypněte a znovu zapněte Bluetooth na iPhonu."
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
@@ -2126,6 +2134,10 @@ msgid ""
 msgstr ""
 "avahi-daemon neběží, takže se Tether nemůže v síti oznamovat. Spusťte jej "
 "příkazem: sudo systemctl enable --now avahi-daemon"
+
+#: src/daemon/main.cpp
+msgid "iPhone messages are not arriving"
+msgstr "Zprávy z iPhonu nepřicházejí"
 
 #: src/daemon/message_popups.cpp
 #, c++-format
@@ -3293,7 +3305,9 @@ msgstr "Kde zobrazovat Tether"
 msgid ""
 "Off closes the network port and stops clipboard, file and camera sharing. "
 "Bluetooth keeps working."
-msgstr "Vypnutí zavře síťový port a zastaví sdílení schránky, souborů a kamery. Bluetooth funguje dál."
+msgstr ""
+"Vypnutí zavře síťový port a zastaví sdílení schránky, souborů a kamery. "
+"Bluetooth funguje dál."
 
 #: src/gtk/settings_view.cpp
 msgid "SMS and iMessage conversations synced over Bluetooth."

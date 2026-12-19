@@ -990,6 +990,7 @@ checks the daemon does not make.
 | `tether --bt-status` reports `Bond: BR/EDR only` | The bond was made without cross-transport key derivation, so it has no LE half. ANCS can still run over BR/EDR if the iPhone opens ATT there (2026-11-05), but it did not for #255 or #301 | Forget this computer on the iPhone and pair again -- it can take more than one attempt, the derivation is flaky on identical inputs (2026-08-25). Check `secure-connections` in the same output first: re-pairing cannot help while it is off. `on` does not prove BR/EDR Secure Connections, though: a `LinkKey` `Type` of 4 or 5 in the bond's info file under `/var/lib/bluetooth` means the controller paired without it, and re-pairing on that controller cannot help -- use another with `tether --bt-adapter <hciN>`, see 2026-10-17 |
 | `tether --bt-status` reports `Bond: BR/EDR, notifications live` | The bond has no visible LE half (no bearer API on 5.72 in #226, or none at all in #303), but ANCS is subscribed and delivering, over BR/EDR ATT in #303 | Nothing. The BR/EDR-only warning is held back while ANCS is live, and comes back while the phone is away |
 | Walked back into range and nothing reconnected for minutes | Fixed. The ANCS advert was gated on the Classic link, and the Classic backoff had no event that ended the absence | Nothing. The advert stays on air whenever LE is down, and an LE link coming up clears the Classic backoff -- see 2026-08-22 |
+| LE and notifications are up, but messages and contacts stay down with `br-connection-unknown` or `Timeout was reached` | The iPhone is ignoring BR/EDR while it holds LE up | Turn Bluetooth off and back on on the iPhone. The status and one desktop popup say so after five minutes -- see 2026-12-18 (#425) |
 | Startup logs `StartNotify not ready yet (InProgress)` for up to a minute | GATT discovery is still running on the new LE link | Nothing. It subscribes on its own. Only treat it as the 2026-08-19 hang if the LE link never comes up |
 | `tether --bt-connection` reports LE and messages up but `Notifications: no`, for hours | Fixed. The LE link was opened by the dial and carries no ANCS. A connected link used to take the solicitation off air, so the phone was never asked for the service | Nothing. The advert goes back on air over a link that has stayed up without an ANCS subscription -- see 2026-08-23, and 2026-12-18 (#424) for a link that stopped carrying one. To clear it by hand on an older build, `tether --bt-solicit`; do not re-pair, and do not cycle the phone's Bluetooth |
 | LE never comes up on a `BR/EDR + LE` bond, the advert is on air, and cycling the phone's Bluetooth changes nothing | The bond is pinned to `PreferredBearer=bredr`, so the inbound LE link the iPhone opens is never accepted | Fixed. The supervisor hands the preference back to `le` once the Classic link has settled, on every bond including older ones. **Re-pairing was never the fix** -- the Classic fallback re-pinned it on the next drop -- see 2026-09-07 below. `tether --bt-diagnostics` reports `preferred_bearer`; by hand it is `busctl set-property org.bluez /org/bluez/hci0/dev_<ADDR> org.bluez.Device1 PreferredBearer s le` |
@@ -4211,3 +4212,23 @@ waiting for the phone's permission does not count as absent.
 
 `subscribe()` also gave up silently when the GATT probe answered `Not connected`. It logs that once per outage.
 
+### 2026-12-18 - BR/EDR ignored for hours under a live LE link (#425)
+
+Intel BE211, BlueZ 5.88, iPhone 17 Pro on iOS 27.2.1, Tether 0.3.10. After two hours out of range, LE and
+ANCS came back at once. BR/EDR, MAP and PBAP stayed down for 3 h 40 min, until Bluetooth was cycled on the
+iPhone. The status said "Still reaching the iPhone for messages and contacts..." throughout.
+
+2026-08-22 suppressed the cycle advice while LE is up, because iOS declines BR/EDR for seconds at a time.
+That still holds for short declines. After `CLASSIC_STUCK_SECONDS` with neither MAP nor PBAP answered, the
+status now names the cycle and one popup per outage says messages have stopped. `Forbidden`, `Busy` and
+`NoRecord` do not count as silence, and neither does a released session.
+
+The limit is elapsed time, not failed attempts: an accepted connect that brings no link resets the failure
+count, and a busy one is not counted or logged.
+
+Not settled:
+
+- Why `BR/EDR connect failed` lines were up to 97 minutes apart. The new warning logs the last connect
+  result, which tells accepted from busy.
+- Whether anything on this side clears the refusal. LE dropped for about nine minutes and came back
+  without clearing it, so no automatic reset was added.
