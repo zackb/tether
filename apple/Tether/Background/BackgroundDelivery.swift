@@ -112,6 +112,11 @@ final class BackgroundDelivery: NSObject {
             }
         }
         certificates.initialize()
+        // A locked keychain can still refuse the identity; try again on the next ring or unlock.
+        guard !certificates.myFingerprint.isEmpty else {
+            logger.log("doorbell: identity unavailable (\(self.certificates.lastIdentityError ?? "unknown", privacy: .public)); waiting")
+            return false
+        }
         certificatesLoaded = true
         return true
     }

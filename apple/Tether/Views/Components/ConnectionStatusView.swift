@@ -20,14 +20,16 @@ struct ConnectionStatusView: View {
                 .fill(dotColor)
                 .frame(width: 10, height: 10)
                 .accessibilityHidden(true)
-                .scaleEffect(isPulsing ? 1.3 : 1.0)
-                .opacity(isPulsing ? 0.6 : 1.0)
+                // Scoped to the pulse: a value-based repeatForever would also catch any
+                // layout change in the same transaction and send the dot orbiting.
                 .animation(
                     isAnimating
                         ? .easeInOut(duration: 0.8).repeatForever(autoreverses: true)
-                        : .default,
-                    value: isPulsing
-                )
+                        : .default
+                ) {
+                    $0.scaleEffect(isPulsing ? 1.3 : 1.0)
+                        .opacity(isPulsing ? 0.6 : 1.0)
+                }
 
             Text(statusText)
                 .font(.subheadline)
