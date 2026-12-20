@@ -557,9 +557,13 @@ namespace tether {
             const std::string line = session.buffer.substr(start, pos - start);
             start = pos + 1;
 
+            // dont answer a line that is not json
+            nlohmann::json message = nlohmann::json::parse(line, nullptr, false);
+            if (message.is_discarded())
+                continue;
+
             Reply reply = Reply::Ok;
             try {
-                nlohmann::json message = nlohmann::json::parse(line);
                 reply = handle_message(client_fd, session, message, start);
             } catch (...) {
             }
