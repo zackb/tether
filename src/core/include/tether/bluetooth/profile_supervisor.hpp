@@ -46,7 +46,7 @@ namespace tether::bluetooth {
 
         // Returns the new session's object path, or an empty string with err set.
         virtual std::string create_session(const std::string& target, std::string& err) = 0;
-        virtual void remove_session(const std::string& path) = 0;
+        virtual void remove_session(const std::string& target, const std::string& path) = 0;
     };
 
     struct ProfileStatus {

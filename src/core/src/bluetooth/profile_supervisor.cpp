@@ -117,9 +117,9 @@ namespace tether::bluetooth {
 
     void ProfileSupervisor::reset() {
         if (!map_path_.empty())
-            ops_.remove_session(map_path_);
+            ops_.remove_session("map", map_path_);
         if (!pbap_path_.empty())
-            ops_.remove_session(pbap_path_);
+            ops_.remove_session("pbap", pbap_path_);
         map_path_.clear();
         pbap_path_.clear();
         map_retried_ = false;
@@ -131,7 +131,7 @@ namespace tether::bluetooth {
 
     void ProfileSupervisor::drop_map() {
         if (!map_path_.empty())
-            ops_.remove_session(map_path_);
+            ops_.remove_session("map", map_path_);
         map_path_.clear();
         map_retried_ = false;
         status_.map_open = false;
@@ -145,7 +145,7 @@ namespace tether::bluetooth {
             status_.map_held = map;
             if (map) {
                 if (!map_path_.empty())
-                    ops_.remove_session(map_path_);
+                    ops_.remove_session("map", map_path_);
                 map_path_.clear();
                 map_retried_ = false;
                 status_.map_open = false;
@@ -157,7 +157,7 @@ namespace tether::bluetooth {
             status_.pbap_held = pbap;
             if (pbap) {
                 if (!pbap_path_.empty())
-                    ops_.remove_session(pbap_path_);
+                    ops_.remove_session("pbap", pbap_path_);
                 pbap_path_.clear();
                 pbap_retried_ = false;
                 status_.pbap_open = false;
@@ -187,7 +187,7 @@ namespace tether::bluetooth {
         // this profile's session and try once more, rather than restarting obexd.
         if (error == ObexError::Forbidden && !retried) {
             retried = true;
-            ops_.remove_session(previous);
+            ops_.remove_session(target, previous);
             path = ops_.create_session(target, err);
             if (!path.empty()) {
                 error = ObexError::None;

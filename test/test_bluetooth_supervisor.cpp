@@ -113,7 +113,7 @@ namespace {
             return "/session" + std::to_string(++session_counter);
         }
 
-        void remove_session(const std::string& path) override { removed.push_back(path); }
+        void remove_session(const std::string&, const std::string& path) override { removed.push_back(path); }
     };
 
 } // namespace
