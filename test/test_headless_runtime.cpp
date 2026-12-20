@@ -317,6 +317,22 @@ namespace {
         EXPECT_FALSE(fs::exists(root / "dialog-invoked"));
     }
 
+    // Two daemons acknowledging each other's acknowledgements would never stop.
+    TEST_F(HeadlessRuntime, AcknowledgementFromAPeerIsNotAnswered) {
+        Peer local, phone;
+        start(local);
+        connect_phone(phone);
+        phone.send({{"command", "pair_request"}, {"device_name", "test phone"}});
+        ASSERT_EQ(phone.until("pair_pending").value("command", ""), "pair_pending");
+        local.send({{"command", "accept_device"}, {"fingerprint", tether::Crypto::instance().get_my_fingerprint()}});
+        ASSERT_EQ(phone.until("pair_accepted").value("command", ""), "pair_accepted");
+
+        ASSERT_EQ(SSL_write(phone.ssl, "OK\n", 3), 3);
+        EXPECT_EQ(phone.line(400ms), std::nullopt);
+        phone.send({{"command", "clipboard_set"}, {"content", "text"}});
+        EXPECT_EQ(phone.line(), "OK");
+    }
+
     TEST_F(HeadlessRuntime, MissingDialogLeavesPairingPendingForExplicitApproval) {
         env["WAYLAND_DISPLAY"] = "missing-wayland";
         check_pending_pair();
