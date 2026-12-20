@@ -602,7 +602,7 @@ namespace tether::bluetooth {
 
         if (open_map_path != profiles->map_session()) {
             open_map_path = profiles->map_session();
-            auto session = std::make_shared<MapSession>(profile_ops->bus(), open_map_path);
+            auto session = std::make_shared<MapSession>(profile_ops->bus("map"), open_map_path);
             {
                 std::lock_guard<std::mutex> lock(g_map_mutex);
                 g_map_session = session;
@@ -803,7 +803,7 @@ namespace tether::bluetooth {
         if (!contact_pull.due(ContactPull::Clock::now()))
             return;
 
-        PbapSession session(profile_ops->bus(), contact_pull.session());
+        PbapSession session(profile_ops->bus("pbap"), contact_pull.session());
         std::string err;
         if (!session.select_phonebook(err)) {
             debug::log(WARN, "bluetooth: PBAP Select failed: {}", err);
@@ -843,7 +843,7 @@ namespace tether::bluetooth {
         if (!call_history_stale.exchange(false))
             return;
 
-        PbapSession session(profile_ops->bus(), contact_pull.session());
+        PbapSession session(profile_ops->bus("pbap"), contact_pull.session());
         std::string err;
         std::vector<VCard> history;
         if (session.select_phonebook(err, "int", "cch"))

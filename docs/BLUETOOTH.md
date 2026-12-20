@@ -4231,4 +4231,20 @@ Not settled:
 - Why `BR/EDR connect failed` lines were up to 97 minutes apart. The new warning logs the last connect
   result, which tells accepted from busy.
 - Whether anything on this side clears the refusal. LE dropped for about nine minutes and came back
-  without clearing it, so no automatic reset was added.
+  without clearing it, so no automatic reset was added. A `tetherd` restart did clear a second one -- see
+  2026-12-19.
+
+### 2026-12-19 - obexd keeps abandoned session attempts open (#425)
+
+The #425 reporter hit it again. Two iPhone Bluetooth cycles did not bring BR/EDR back; restarting `tetherd` did,
+within seconds.
+
+Measured with the real obexd 5.88 against a fake phone on a private bus: when the link drops or the phone goes
+silent during the SDP query, obexd never answers `CreateSession`. It keeps the attempt and its socket until the
+caller leaves the bus, so each retry leaks one more. Later calls from the same caller are not blocked by it.
+
+MAP and PBAP now each use a private session-bus connection, closed after a failed attempt. obexd then drops what
+that attempt left behind. The other profile is untouched. `RemoveSession` must come from the owning connection.
+
+Not settled: whether the leaked sockets are what kept BR/EDR down in #425. The fake phone does not involve the
+kernel's Bluetooth stack.

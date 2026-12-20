@@ -37,6 +37,7 @@ add_executable(tether_test
     test_app_icons.cpp
     test_paths.cpp
     test_session_bus_watcher.cpp
+    test_obex_profile_ops.cpp
     test_message_format.cpp
     test_tui_util.cpp
     test_service.cpp
