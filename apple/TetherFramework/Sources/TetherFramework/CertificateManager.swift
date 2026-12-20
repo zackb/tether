@@ -12,6 +12,7 @@
 import Foundation
 import Security
 import CryptoKit
+import os
 
 #if canImport(UIKit)
 import UIKit
@@ -34,35 +35,77 @@ public final class CertificateManager {
     // the OS expands to your Team ID at runtime (e.g. "ABCDE12345.net.jeedup.Tether").
     // We resolve it dynamically so the correct string is used in both development
     // and TestFlight/App Store builds. Hardcoding would break distribution builds.
-    private static let keychainAccessGroup: String = {
-        let query: [String: Any] = [
+    //
+    // Only a resolved group is cached. While the phone is locked the probe may be
+    // unreadable (older installs stored it WhenUnlocked), and a guessed group would
+    // leave the identity unloadable for the rest of the process.
+    private static func resolveAccessGroup() -> (group: String?, status: OSStatus) {
+        accessGroupLock.lock()
+        defer { accessGroupLock.unlock() }
+        if let cachedAccessGroup { return (cachedAccessGroup, errSecSuccess) }
+
+        let probeQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecUseDataProtectionKeychain as String: true,
-            kSecAttrService as String: "net.jeedup.Tether.__groupProbe",
-            kSecReturnAttributes as String: true,
+            kSecAttrService as String: probeService,
         ]
         var item: CFTypeRef?
-        if SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
-           let attrs = item as? [String: Any],
-           let group = attrs[kSecAttrAccessGroup as String] as? String {
-            return group
+        var lookup = probeQuery
+        lookup[kSecReturnAttributes as String] = true
+        let status = SecItemCopyMatching(lookup as CFDictionary, &item)
+        switch status {
+        case errSecSuccess:
+            guard let attrs = item as? [String: Any],
+                  let group = attrs[kSecAttrAccessGroup as String] as? String
+            else { return (nil, errSecInternalError) }
+            // Let a probe from an older install be read while locked from now on.
+            if (attrs[kSecAttrAccessible as String] as? String) != (kSecAttrAccessibleAfterFirstUnlock as String) {
+                let update = [kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock]
+                SecItemUpdate(probeQuery as CFDictionary, update as CFDictionary)
+            }
+            cachedAccessGroup = group
+            return (group, status)
+        case errSecItemNotFound:
+            var addQuery = probeQuery
+            addQuery[kSecAttrAccount as String] = "probe"
+            addQuery[kSecValueData as String] = Data([0])
+            addQuery[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+            addQuery[kSecReturnAttributes as String] = true
+            var addResult: CFTypeRef?
+            let addStatus = SecItemAdd(addQuery as CFDictionary, &addResult)
+            guard addStatus == errSecSuccess,
+                  let attrs = addResult as? [String: Any],
+                  let group = attrs[kSecAttrAccessGroup as String] as? String
+            else { return (nil, addStatus) }
+            cachedAccessGroup = group
+            return (group, addStatus)
+        default:
+            return (nil, status)
         }
-        let addQuery: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecUseDataProtectionKeychain as String: true,
-            kSecAttrService as String: "net.jeedup.Tether.__groupProbe",
-            kSecAttrAccount as String: "probe",
-            kSecValueData as String: Data([0]),
-            kSecReturnAttributes as String: true,
-        ]
-        var addResult: CFTypeRef?
-        SecItemAdd(addQuery as CFDictionary, &addResult)
-        if let attrs = addResult as? [String: Any],
-           let group = attrs[kSecAttrAccessGroup as String] as? String {
-            return group
+    }
+
+    private static let probeService = "net.jeedup.Tether.__groupProbe"
+    private static var cachedAccessGroup: String?
+    private static let accessGroupLock = NSLock()
+
+    // What to do with the result of looking up our identity.
+    enum BootstrapAction: Equatable {
+        case use
+        case generate
+        case fail
+    }
+
+    // Only a keychain that answered "no such item" means first launch. Any other failure,
+    // such as a locked device, must not mint a new identity: that would change our
+    // fingerprint and break every pairing.
+    static func bootstrapAction(lookupStatus: OSStatus, accessGroupResolved: Bool, found: Bool) -> BootstrapAction {
+        guard accessGroupResolved else { return .fail }
+        switch lookupStatus {
+        case errSecSuccess: return found ? .use : .generate
+        case errSecItemNotFound: return .generate
+        default: return .fail
         }
-        return "net.jeedup.Tether"
-    }()
+    }
 
     private static let keyTag = "net.jeedup.Tether.key"
     private static let certLabel = "net.jeedup.Tether.cert"
@@ -102,29 +145,50 @@ public final class CertificateManager {
     // The `SecIdentity` used for mTLS client authentication.
     private var identity: SecIdentity?
 
+    @ObservationIgnored private let logger = Logger(subsystem: "net.jeedup.Tether", category: "identity")
+
     public init() {}
 
     // MARK: - Initialization
 
     // Load or create the TLS identity and populate known hosts.
+    // An identity already loaded is kept; calling again only refreshes the stored settings.
     public func initialize() {
-        lastIdentityError = nil
         loadKnownHosts()
         loadLocalDeviceName()
         lastConnectedFingerprint = Self.sharedDefaults.string(forKey: Self.lastConnectedFingerprintKey)
+        reloadIdentityIfNeeded()
+    }
 
-        if let existing = loadIdentityFromKeychain() {
+    // Load the identity if it is not loaded yet, such as after a launch while the
+    // keychain was locked. Returns whether an identity is now available.
+    @discardableResult
+    public func reloadIdentityIfNeeded() -> Bool {
+        if identity != nil { return true }
+        lastIdentityError = nil
+
+        let (group, groupStatus) = Self.resolveAccessGroup()
+        guard let group else {
+            identityFailure("keychain unavailable: access group lookup OSStatus \(groupStatus)")
+            return false
+        }
+
+        let (existing, status) = loadIdentityFromKeychain(group: group)
+        switch Self.bootstrapAction(lookupStatus: status, accessGroupResolved: true, found: existing != nil) {
+        case .use:
             identity = existing
-            myFingerprint = fingerprintFromIdentity(existing) ?? ""
-            return
+        case .generate:
+            // First launch — generate a new self-signed identity.
+            identity = generateAndStoreIdentity(group: group)
+        case .fail:
+            identityFailure("keychain unavailable: identity lookup OSStatus \(status)")
         }
 
-        // First launch — generate a new self-signed identity.
-        guard let newIdentity = generateAndStoreIdentity() else {
-            return
+        if let identity {
+            myFingerprint = fingerprintFromIdentity(identity) ?? ""
+            logger.log("identity loaded")
         }
-        identity = newIdentity
-        myFingerprint = fingerprintFromIdentity(newIdentity) ?? ""
+        return identity != nil
     }
 
     // Returns the `SecIdentity` for use with `Network.framework` TLS options.
@@ -167,51 +231,50 @@ public final class CertificateManager {
         if lastIdentityError == nil {
             lastIdentityError = step
         }
-        print("CertificateManager: \(step)")
+        logger.error("\(step, privacy: .public)")
         return nil
     }
 
     // Identity searches do not reliably filter on key attributes, so enumerate the
     // identities in our access group and match on our certificate's common name.
-    private func loadIdentityFromKeychain() -> SecIdentity? {
+    private func loadIdentityFromKeychain(group: String) -> (SecIdentity?, OSStatus) {
         let identityQuery: [String: Any] = [
             kSecClass as String: kSecClassIdentity,
             kSecUseDataProtectionKeychain as String: true,
-            kSecAttrAccessGroup as String: Self.keychainAccessGroup,
+            kSecAttrAccessGroup as String: group,
             kSecMatchLimit as String: kSecMatchLimitAll,
             kSecReturnRef as String: true,
         ]
         var identityResult: CFTypeRef?
-        guard SecItemCopyMatching(identityQuery as CFDictionary, &identityResult) == errSecSuccess,
-              let identities = identityResult as? [SecIdentity]
-        else {
-            return nil
+        let status = SecItemCopyMatching(identityQuery as CFDictionary, &identityResult)
+        guard status == errSecSuccess, let identities = identityResult as? [SecIdentity] else {
+            return (nil, status)
         }
 
-        return identities.first { identity in
+        let match = identities.first { identity in
             var cert: SecCertificate?
             guard SecIdentityCopyCertificate(identity, &cert) == errSecSuccess, let cert else {
                 return false
             }
             return (SecCertificateCopySubjectSummary(cert) as String?) == Self.certCommonName
         }
+        return (match, status)
     }
 
     // The permanent private key from a previous launch, if one was stored.
-    private func loadPrivateKeyFromKeychain() -> SecKey? {
+    private func loadPrivateKeyFromKeychain(group: String) -> (SecKey?, OSStatus) {
         let keyQuery: [String: Any] = [
             kSecClass as String: kSecClassKey,
             kSecUseDataProtectionKeychain as String: true,
             kSecAttrApplicationTag as String: Self.keyTag.data(using: .utf8)!,
             kSecAttrKeyType as String: kSecAttrKeyTypeRSA,
-            kSecAttrAccessGroup as String: Self.keychainAccessGroup,
+            kSecAttrAccessGroup as String: group,
             kSecReturnRef as String: true,
         ]
         var keyResult: CFTypeRef?
-        guard SecItemCopyMatching(keyQuery as CFDictionary, &keyResult) == errSecSuccess else {
-            return nil
-        }
-        return (keyResult as! SecKey)
+        let status = SecItemCopyMatching(keyQuery as CFDictionary, &keyResult)
+        guard status == errSecSuccess else { return (nil, status) }
+        return ((keyResult as! SecKey), status)
     }
 
     private func fingerprintFromIdentity(_ identity: SecIdentity) -> String? {
@@ -257,7 +320,7 @@ public final class CertificateManager {
 
     // Generate a 2048-bit RSA keypair + self-signed X.509v3 certificate and
     // store both in the Keychain in the shared access group as a `SecIdentity`.
-    private func generateAndStoreIdentity() -> SecIdentity? {
+    private func generateAndStoreIdentity(group: String) -> SecIdentity? {
         // 1. Generate RSA 2048 keypair in Keychain (shared access group)
         let keyAttrs: [String: Any] = [
             kSecAttrKeyType as String: kSecAttrKeyTypeRSA,
@@ -266,7 +329,7 @@ public final class CertificateManager {
             kSecPrivateKeyAttrs as String: [
                 kSecAttrIsPermanent as String: true,
                 kSecAttrApplicationTag as String: Self.keyTag.data(using: .utf8)!,
-                kSecAttrAccessGroup as String: Self.keychainAccessGroup,
+                kSecAttrAccessGroup as String: group,
                 kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock,
             ] as [String: Any],
         ]
@@ -274,8 +337,12 @@ public final class CertificateManager {
         // Reuse the key left behind by a partial bootstrap: regenerating it would fail
         // with errSecDuplicateItem and leave the identity permanently unavailable.
         let privateKey: SecKey
-        if let existingKey = loadPrivateKeyFromKeychain() {
+        let (existingKey, keyStatus) = loadPrivateKeyFromKeychain(group: group)
+        if let existingKey {
             privateKey = existingKey
+        } else if keyStatus != errSecItemNotFound {
+            // The key may exist but be unreadable right now; never replace it.
+            return identityFailure("private key lookup failed: OSStatus \(keyStatus)")
         } else {
             var error: Unmanaged<CFError>?
             guard let newKey = SecKeyCreateRandomKey(keyAttrs as CFDictionary, &error) else {
@@ -315,7 +382,7 @@ public final class CertificateManager {
             kSecClass as String: kSecClassCertificate,
             kSecUseDataProtectionKeychain as String: true,
             kSecAttrLabel as String: Self.certLabel,
-            kSecAttrAccessGroup as String: Self.keychainAccessGroup,
+            kSecAttrAccessGroup as String: group,
         ]
         SecItemDelete(staleCertQuery as CFDictionary)
 
@@ -324,7 +391,7 @@ public final class CertificateManager {
             kSecUseDataProtectionKeychain as String: true,
             kSecValueRef as String: certificate,
             kSecAttrLabel as String: Self.certLabel,
-            kSecAttrAccessGroup as String: Self.keychainAccessGroup,
+            kSecAttrAccessGroup as String: group,
         ]
         let addStatus = SecItemAdd(addCertQuery as CFDictionary, nil)
         guard addStatus == errSecSuccess || addStatus == errSecDuplicateItem else {
@@ -332,7 +399,7 @@ public final class CertificateManager {
         }
 
         // 5. Retrieve the paired identity
-        guard let identity = loadIdentityFromKeychain() else {
+        guard let identity = loadIdentityFromKeychain(group: group).0 else {
             return identityFailure("certificate stored but identity lookup failed")
         }
         return identity
