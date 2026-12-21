@@ -10,6 +10,8 @@ namespace tether::bluetooth {
         std::string adapter_path;
         guint registration_id = 0;
         bool registered_with_bluez = false;
+        guint32 interval_ms = 0;
+        guint16 timeout_seconds = 0;
     };
 
     namespace {
@@ -23,8 +25,6 @@ namespace tether::bluetooth {
         constexpr guint16 INERT_MANUFACTURER_ID = 0xffff;
         constexpr const char* INERT_SERVICE_UUID = "00009999-0000-1000-8000-00805f9b34fb";
 
-        constexpr guint16 ADVERT_TIMEOUT_SECONDS = ANCS_ADVERT_TIMEOUT_SECONDS;
-
         constexpr const char* ADVERT_XML = R"XML(
 <node>
   <interface name='org.bluez.LEAdvertisement1'>
@@ -36,6 +36,8 @@ namespace tether::bluetooth {
     <property name='Discoverable' type='b' access='read'/>
     <property name='Timeout' type='q' access='read'/>
     <property name='LocalName' type='s' access='read'/>
+    <property name='MinInterval' type='u' access='read'/>
+    <property name='MaxInterval' type='u' access='read'/>
   </interface>
 </node>)XML";
 
@@ -63,8 +65,13 @@ namespace tether::bluetooth {
             g_dbus_method_invocation_return_value(invocation, nullptr);
         }
 
-        GVariant* handle_get_property(
-            GDBusConnection*, const gchar*, const gchar*, const gchar*, const gchar* name, GError**, gpointer) {
+        GVariant* handle_get_property(GDBusConnection*,
+                                      const gchar*,
+                                      const gchar*,
+                                      const gchar*,
+                                      const gchar* name,
+                                      GError**,
+                                      gpointer user_data) {
             const std::string prop = name ? name : "";
 
             if (prop == "Type")
@@ -94,8 +101,12 @@ namespace tether::bluetooth {
             if (prop == "Discoverable")
                 return g_variant_new_boolean(TRUE);
 
+            const auto* state = static_cast<const AdvertState*>(user_data);
             if (prop == "Timeout")
-                return g_variant_new_uint16(ADVERT_TIMEOUT_SECONDS);
+                return g_variant_new_uint16(state->timeout_seconds);
+
+            if (prop == "MinInterval" || prop == "MaxInterval")
+                return g_variant_new_uint32(state->interval_ms);
 
             if (prop == "LocalName")
                 return g_variant_new_string("Tether");
@@ -107,10 +118,15 @@ namespace tether::bluetooth {
 
     } // namespace
 
-    AncsAdvertisement::AncsAdvertisement(GDBusConnection* connection, std::string adapter_path)
+    AncsAdvertisement::AncsAdvertisement(GDBusConnection* connection,
+                                         std::string adapter_path,
+                                         guint32 interval_ms,
+                                         guint16 timeout_seconds)
         : state_(std::make_unique<AdvertState>()) {
         state_->conn = connection;
         state_->adapter_path = std::move(adapter_path);
+        state_->interval_ms = interval_ms;
+        state_->timeout_seconds = timeout_seconds;
     }
 
     AncsAdvertisement::~AncsAdvertisement() {
@@ -119,6 +135,8 @@ namespace tether::bluetooth {
     }
 
     bool AncsAdvertisement::active() const { return state_->registered_with_bluez; }
+
+    guint32 AncsAdvertisement::interval_ms() const { return state_->interval_ms; }
 
     bool AncsAdvertisement::export_object() {
         if (state_->registration_id != 0)
@@ -190,7 +208,8 @@ namespace tether::bluetooth {
         g_variant_unref(reply);
 
         state_->registered_with_bluez = true;
-        debug::log(INFO, "bluetooth: soliciting ANCS for {}s", ADVERT_TIMEOUT_SECONDS);
+        debug::log(
+            INFO, "bluetooth: soliciting ANCS for {}s every {} ms", state_->timeout_seconds, state_->interval_ms);
         return true;
     }
 

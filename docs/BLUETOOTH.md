@@ -4268,3 +4268,14 @@ counts as alive.
 
 After a `tetherd` restart the status read "No paired iPhone selected." for over a minute: the first tick
 blocks on connects before anything is published. It now says the connection is being checked.
+
+### 2026-12-21 - The ANCS solicitation now follows Apple's advertising intervals
+
+Apple's [QA1931](https://developer.apple.com/library/archive/qa/qa1931/_index.html) asks an accessory to advertise every 20 ms for at least 30 s, then at one of its listed
+intervals. The solicitation set no interval, so it ran at the controller default (1.28 s on Linux) for the
+whole window. It now goes on air at 20 ms, and after `ANCS_ADVERT_FAST_SECONDS` the supervisor re-registers
+it at 760 ms for the rest of the original window. BlueZ reads `MinInterval`/`MaxInterval` only at
+registration, and takes whole milliseconds, so 760 ms is the fastest listed interval it can express exactly.
+
+The aim is a quicker LE reconnect when the phone comes back into range. Not settled: whether it changes
+how fast iOS answers. `btmon` shows the interval in `LE Set Extended Advertising Parameters`.
