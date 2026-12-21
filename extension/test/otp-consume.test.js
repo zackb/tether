@@ -199,6 +199,16 @@ describe('handleFillOtp', () => {
     expect(inputs.slice(0, 6).map((i) => i.value).join('')).toBe('123456');
   });
 
+  it('fills wrapped split boxes one digit each', () => {
+    const doc = loadFixture('wrapped-split-otp.html');
+    const result = handleFillOtp(doc, { otp: '123456', otp_id: 1 });
+
+    expect(result).toEqual({ filled: true });
+    const boxes = [...doc.querySelectorAll('input[inputmode="numeric"]')];
+    expect(boxes.map((i) => i.value)).toEqual(['1', '2', '3', '4', '5', '6']);
+    expect(doc.querySelector('input[type="search"]').value).toBe('');
+  });
+
   it('focuses the filled field so screen readers announce it', () => {
     const doc = loadFixture('std-autocomplete.html');
     handleFillOtp(doc, { otp: '123456', otp_id: 1 });
