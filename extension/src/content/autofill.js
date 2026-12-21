@@ -79,19 +79,31 @@ export function detectSplitOtp(doc) {
 
   for (const group of parentMap.values()) {
     if (group.length >= 4 && group.length <= 8) {
-      const otpScore = group.reduce((acc, input) => {
-        const attrs = [input.id, input.name, input.className, input.getAttribute('aria-label')]
-          .join(' ').toLowerCase();
-        if (/\botp\b|\bcode\b|verif|digit/.test(attrs)) return acc + 1;
-        return acc;
-      }, 0);
+      const otpScore = group.filter(looksOtp).length;
 
       // If at least half the inputs in the group look like OTP inputs
       if (otpScore >= group.length / 2) return group;
     }
   }
 
+  // Strategy 3: boxes in separate wrappers, anchored on a one-time-code input.
+  for (const anchor of inputs.filter(i => i.autocomplete === 'one-time-code')) {
+    for (let a = anchor.parentElement; a; a = a.parentElement) {
+      const group = inputs.filter(i => a.contains(i));
+      if (group.length < 4) continue;
+      if (group.length <= 8 && group.every(looksOtp)) return group;
+      break;
+    }
+  }
+
   return null;
+}
+
+function looksOtp(input) {
+  if (input.autocomplete === 'one-time-code') return true;
+  const attrs = [input.id, input.name, input.className, input.getAttribute('aria-label')]
+    .join(' ').toLowerCase();
+  return /\botp\b|\bcode\b|verif|digit/.test(attrs);
 }
 
 function setNativeValue(el, value) {

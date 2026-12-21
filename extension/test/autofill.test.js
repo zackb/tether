@@ -59,6 +59,22 @@ describe('OTP input detection', () => {
       expect(inputs).toHaveLength(6);
     });
 
+    it('detects split inputs wrapped in separate containers', () => {
+      const doc = loadFixture('wrapped-split-otp.html');
+      const inputs = detectSplitOtp(doc);
+      expect(inputs.map(i => i.id)).toEqual([
+        'one-time-code', 'code-input-1', 'code-input-2', 'code-input-3', 'code-input-4', 'code-input-5',
+      ]);
+    });
+
+    it('does not group a one-time-code input with unrelated fields', () => {
+      const doc = new JSDOM(`<form>
+        <div><input autocomplete="one-time-code" name="otp"></div>
+        <div><input name="zip"></div><div><input name="promo"></div><div><input name="city"></div>
+      </form>`).window.document;
+      expect(detectSplitOtp(doc)).toBeNull();
+    });
+
     it('detects roku generic input based on nearby label score', () => {
       const doc = loadFixture('roku.html');
       const inputs = findOtpInputs(doc);
