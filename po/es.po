@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 22:14-0800\n"
+"POT-Creation-Date: 2026-12-20 20:19-0800\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Spanish\n"
@@ -274,18 +274,27 @@ msgstr "duplicación desactivada (tether --bt-ancs on)"
 msgid "Muted"
 msgstr "Silenciadas"
 
-#: src/cli/bt_commands.cpp src/daemon/main.cpp src/gtk/main.cpp
-#: src/gtk/tether-gtk.desktop.in
-msgid "Tether"
-msgstr "Tether"
+#: src/cli/bt_commands.cpp
+msgid "off (--bt-enable on)"
+msgstr "desactivado (--bt-enable on)"
+
+#: src/cli/bt_commands.cpp
+msgid "Could not read Bluetooth connection state from the daemon.\n"
+msgstr "No se pudo leer el estado de la conexión Bluetooth del daemon.\n"
+
+#: src/cli/bt_commands.cpp src/gtk/tray.cpp src/gtk/ui_util.cpp
+#: src/tui/main.cpp
+msgid "connected"
+msgstr "conectado"
 
 #: src/cli/bt_commands.cpp
 msgid "connecting"
 msgstr "conectando"
 
-#: src/cli/bt_commands.cpp
-msgid "off (--bt-enable on)"
-msgstr "desactivado (--bt-enable on)"
+#: src/cli/bt_commands.cpp src/daemon/main.cpp src/gtk/main.cpp
+#: src/gtk/tether-gtk.desktop.in
+msgid "Tether"
+msgstr "Tether"
 
 #: src/cli/bt_commands.cpp
 msgid "History"
@@ -331,10 +340,6 @@ msgstr "No se pudieron leer los dispositivos Bluetooth del daemon.\n"
 #, c-format
 msgid "No Bluetooth devices known to BlueZ.\n"
 msgstr "BlueZ no conoce ningún dispositivo Bluetooth.\n"
-
-#: src/cli/bt_commands.cpp
-msgid "Could not read Bluetooth connection state from the daemon.\n"
-msgstr "No se pudo leer el estado de la conexión Bluetooth del daemon.\n"
 
 #: src/cli/bt_commands.cpp
 msgid "Device present"
@@ -1432,7 +1437,9 @@ msgstr ""
 msgid ""
 "Notifications work, but the iPhone is not answering for messages and "
 "contacts. Turn Bluetooth off and back on on the iPhone."
-msgstr "Las notificaciones funcionan, pero el iPhone no responde para mensajes y contactos. Apague y vuelva a encender el Bluetooth en el iPhone."
+msgstr ""
+"Las notificaciones funcionan, pero el iPhone no responde para mensajes y "
+"contactos. Apague y vuelva a encender el Bluetooth en el iPhone."
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
@@ -1565,6 +1572,10 @@ msgstr ""
 #: src/core/src/bluetooth/connection.cpp
 msgid "Call control is off."
 msgstr "El control de llamadas está desactivado."
+
+#: src/core/src/bluetooth/connection.cpp
+msgid "Checking the iPhone's Bluetooth connection..."
+msgstr "Comprobando la conexión Bluetooth del iPhone..."
 
 #: src/core/src/bluetooth/connection.cpp
 msgid "No paired iPhone selected."
@@ -3460,10 +3471,6 @@ msgstr "Mostrar Tether"
 #, c++-format
 msgid "Show Tether on {}"
 msgstr "Mostrar Tether en {}"
-
-#: src/gtk/tray.cpp src/gtk/ui_util.cpp src/tui/main.cpp
-msgid "connected"
-msgstr "conectado"
 
 #: src/gtk/tray.cpp src/gtk/ui_util.cpp src/tui/main.cpp
 msgid "not connected"

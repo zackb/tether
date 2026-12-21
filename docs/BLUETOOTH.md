@@ -4248,3 +4248,23 @@ that attempt left behind. The other profile is untouched. `RemoveSession` must c
 
 Not settled: whether the leaked sockets are what kept BR/EDR down in #425. The fake phone does not involve the
 kernel's Bluetooth stack.
+
+### 2026-12-20 - A PBAP session outlived its link (#425)
+
+Third #425 incident, same reporter. Restarting obexd, then `tetherd`, then bluetoothd changed nothing; one
+iPhone Bluetooth cycle brought everything back. On 2026-12-19 it went the other way: two cycles did not, a
+`tetherd` restart did. Read together, both sides may need clearing: the phone by a cycle, this side by
+releasing obexd's abandoned attempts, which 2026-12-19 now does after each failure. Not settled.
+
+On 2026-12-19 at 14:25, MAP and PBAP went from quick `no_record` failures to 30 s `Timeout was reached`
+while obexd still logged `Unable to find service record` for each attempt. The SDP query itself got slow, in
+the same minute bluetoothd started refusing the ANCS advert (#433). That points below obexd.
+
+`tether --bt-connection` showed Contacts open with BR/EDR down, and still open after obexd restarted. PBAP had
+no liveness check: it is pulled once, and its open flag was cleared only when the supervisor saw BR/EDR go
+from up to down. A stale flag counts as proof BR/EDR works, which hid the stuck advice. The supervisor now
+asks obexd each tick whether each open session still exists, and reopens one it has dropped. A slow answer
+counts as alive.
+
+After a `tetherd` restart the status read "No paired iPhone selected." for over a minute: the first tick
+blocks on connects before anything is published. It now says the connection is being checked.

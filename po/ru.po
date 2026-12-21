@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 22:14-0800\n"
+"POT-Creation-Date: 2026-12-20 20:19-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Russian\n"
@@ -275,18 +275,27 @@ msgstr "дублирование выключено (tether --bt-ancs on)"
 msgid "Muted"
 msgstr "Приглушено"
 
-#: src/cli/bt_commands.cpp src/daemon/main.cpp src/gtk/main.cpp
-#: src/gtk/tether-gtk.desktop.in
-msgid "Tether"
-msgstr "Tether"
+#: src/cli/bt_commands.cpp
+msgid "off (--bt-enable on)"
+msgstr "выключено (--bt-enable on)"
+
+#: src/cli/bt_commands.cpp
+msgid "Could not read Bluetooth connection state from the daemon.\n"
+msgstr "Не удалось прочитать состояние соединения Bluetooth у демона.\n"
+
+#: src/cli/bt_commands.cpp src/gtk/tray.cpp src/gtk/ui_util.cpp
+#: src/tui/main.cpp
+msgid "connected"
+msgstr "подключено"
 
 #: src/cli/bt_commands.cpp
 msgid "connecting"
 msgstr "подключение"
 
-#: src/cli/bt_commands.cpp
-msgid "off (--bt-enable on)"
-msgstr "выключено (--bt-enable on)"
+#: src/cli/bt_commands.cpp src/daemon/main.cpp src/gtk/main.cpp
+#: src/gtk/tether-gtk.desktop.in
+msgid "Tether"
+msgstr "Tether"
 
 #: src/cli/bt_commands.cpp
 msgid "History"
@@ -335,10 +344,6 @@ msgstr "Не удалось прочитать устройства Bluetooth у
 #, c-format
 msgid "No Bluetooth devices known to BlueZ.\n"
 msgstr "BlueZ не знает ни одного устройства Bluetooth.\n"
-
-#: src/cli/bt_commands.cpp
-msgid "Could not read Bluetooth connection state from the daemon.\n"
-msgstr "Не удалось прочитать состояние соединения Bluetooth у демона.\n"
 
 #: src/cli/bt_commands.cpp
 msgid "Device present"
@@ -1430,7 +1435,9 @@ msgstr ""
 msgid ""
 "Notifications work, but the iPhone is not answering for messages and "
 "contacts. Turn Bluetooth off and back on on the iPhone."
-msgstr "Уведомления работают, но iPhone не отвечает на запросы сообщений и контактов. Выключите и снова включите Bluetooth на iPhone."
+msgstr ""
+"Уведомления работают, но iPhone не отвечает на запросы сообщений и "
+"контактов. Выключите и снова включите Bluetooth на iPhone."
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
@@ -1560,6 +1567,10 @@ msgstr ""
 #: src/core/src/bluetooth/connection.cpp
 msgid "Call control is off."
 msgstr "Управление вызовами выключено."
+
+#: src/core/src/bluetooth/connection.cpp
+msgid "Checking the iPhone's Bluetooth connection..."
+msgstr "Проверка Bluetooth-подключения к iPhone..."
 
 #: src/core/src/bluetooth/connection.cpp
 msgid "No paired iPhone selected."
@@ -3448,10 +3459,6 @@ msgstr "Показать Tether"
 #, c++-format
 msgid "Show Tether on {}"
 msgstr "Показывать Tether в сети {}"
-
-#: src/gtk/tray.cpp src/gtk/ui_util.cpp src/tui/main.cpp
-msgid "connected"
-msgstr "подключено"
 
 #: src/gtk/tray.cpp src/gtk/ui_util.cpp src/tui/main.cpp
 msgid "not connected"

@@ -198,6 +198,16 @@ namespace tether::bluetooth {
         return false;
     }
 
+    void ProfileSupervisor::forget_if_gone(const std::string& target, std::string& path, bool& open, bool& retried) {
+        if (!open || ops_.session_exists(target, path))
+            return;
+        debug::log(INFO, "bluetooth: {} session gone; reopening", target);
+        path.clear();
+        open = false;
+        retried = false;
+        next_attempt_ = 0;
+    }
+
     bool ProfileSupervisor::tick(int64_t now, bool device_ready) {
         ProfileStatus previous = status_;
 
@@ -205,6 +215,9 @@ namespace tether::bluetooth {
             status_.reason = _("Waiting for the iPhone.");
             return !(status_ == previous);
         }
+
+        forget_if_gone("map", map_path_, status_.map_open, map_retried_);
+        forget_if_gone("pbap", pbap_path_, status_.pbap_open, pbap_retried_);
 
         const bool map_done = status_.map_open || status_.map_held;
         const bool pbap_done = status_.pbap_open || status_.pbap_held;

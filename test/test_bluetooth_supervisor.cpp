@@ -5,6 +5,7 @@
 #include <tether/bluetooth/objects.hpp>
 #include <tether/bluetooth/profile_supervisor.hpp>
 
+#include <set>
 #include <string>
 #include <vector>
 
@@ -114,6 +115,9 @@ namespace {
         }
 
         void remove_session(const std::string&, const std::string& path) override { removed.push_back(path); }
+
+        std::set<std::string> gone;
+        bool session_exists(const std::string&, const std::string& path) override { return !gone.count(path); }
     };
 
 } // namespace
@@ -735,6 +739,24 @@ TEST(ProfileSupervisor, OpensBothSessionsWhenTheDeviceIsReady) {
     EXPECT_TRUE(sup.status().pbap_open);
     EXPECT_FALSE(sup.map_session().empty());
     EXPECT_FALSE(sup.pbap_session().empty());
+}
+
+// obexd drops a session when its link goes; PBAP must not read open after that.
+TEST(ProfileSupervisor, ReopensOnlyTheSessionObexdDropped) {
+    FakeProfiles ops;
+    ProfileSupervisor sup(ops);
+
+    sup.tick(0, true);
+    const std::string map = sup.map_session();
+    ops.gone.insert(sup.pbap_session());
+    ops.pbap_error = "Timeout was reached";
+
+    sup.tick(1, true);
+    EXPECT_FALSE(sup.status().pbap_open);
+    EXPECT_EQ(ops.pbap_attempts, 2) << "the dropped session is reopened at once";
+    EXPECT_TRUE(sup.status().map_open);
+    EXPECT_EQ(sup.map_session(), map);
+    EXPECT_EQ(ops.map_attempts, 1);
 }
 
 TEST(ProfileSupervisor, DoesNothingUntilTheDeviceIsReady) {

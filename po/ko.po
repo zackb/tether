@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 22:14-0800\n"
+"POT-Creation-Date: 2026-12-20 20:19-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Korean\n"
@@ -263,18 +263,27 @@ msgstr "미러링 끔 (tether --bt-ancs on)"
 msgid "Muted"
 msgstr "음소거됨"
 
-#: src/cli/bt_commands.cpp src/daemon/main.cpp src/gtk/main.cpp
-#: src/gtk/tether-gtk.desktop.in
-msgid "Tether"
-msgstr "Tether"
+#: src/cli/bt_commands.cpp
+msgid "off (--bt-enable on)"
+msgstr "꺼짐 (--bt-enable on)"
+
+#: src/cli/bt_commands.cpp
+msgid "Could not read Bluetooth connection state from the daemon.\n"
+msgstr "데몬에서 Bluetooth 연결 상태를 읽지 못했습니다.\n"
+
+#: src/cli/bt_commands.cpp src/gtk/tray.cpp src/gtk/ui_util.cpp
+#: src/tui/main.cpp
+msgid "connected"
+msgstr "연결됨"
 
 #: src/cli/bt_commands.cpp
 msgid "connecting"
 msgstr "연결 중"
 
-#: src/cli/bt_commands.cpp
-msgid "off (--bt-enable on)"
-msgstr "꺼짐 (--bt-enable on)"
+#: src/cli/bt_commands.cpp src/daemon/main.cpp src/gtk/main.cpp
+#: src/gtk/tether-gtk.desktop.in
+msgid "Tether"
+msgstr "Tether"
 
 #: src/cli/bt_commands.cpp
 msgid "History"
@@ -317,10 +326,6 @@ msgstr "데몬에서 Bluetooth 기기를 읽지 못했습니다.\n"
 #, c-format
 msgid "No Bluetooth devices known to BlueZ.\n"
 msgstr "BlueZ가 알고 있는 Bluetooth 기기가 없습니다.\n"
-
-#: src/cli/bt_commands.cpp
-msgid "Could not read Bluetooth connection state from the daemon.\n"
-msgstr "데몬에서 Bluetooth 연결 상태를 읽지 못했습니다.\n"
 
 #: src/cli/bt_commands.cpp
 msgid "Device present"
@@ -1395,7 +1400,9 @@ msgstr ""
 msgid ""
 "Notifications work, but the iPhone is not answering for messages and "
 "contacts. Turn Bluetooth off and back on on the iPhone."
-msgstr "알림은 작동하지만 iPhone이 메시지와 연락처 요청에 응답하지 않습니다. iPhone에서 Bluetooth를 껐다가 다시 켜십시오."
+msgstr ""
+"알림은 작동하지만 iPhone이 메시지와 연락처 요청에 응답하지 않습니다. iPhone에"
+"서 Bluetooth를 껐다가 다시 켜십시오."
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
@@ -1522,6 +1529,10 @@ msgstr "iPhone이 이 링크에서 알림을 제공하지 않습니다. 다시 �
 #: src/core/src/bluetooth/connection.cpp
 msgid "Call control is off."
 msgstr "통화 제어가 꺼져 있습니다."
+
+#: src/core/src/bluetooth/connection.cpp
+msgid "Checking the iPhone's Bluetooth connection..."
+msgstr "iPhone의 Bluetooth 연결을 확인하는 중..."
 
 #: src/core/src/bluetooth/connection.cpp
 msgid "No paired iPhone selected."
@@ -3367,10 +3378,6 @@ msgstr "Tether 표시"
 #, c++-format
 msgid "Show Tether on {}"
 msgstr "{}에 Tether 표시"
-
-#: src/gtk/tray.cpp src/gtk/ui_util.cpp src/tui/main.cpp
-msgid "connected"
-msgstr "연결됨"
 
 #: src/gtk/tray.cpp src/gtk/ui_util.cpp src/tui/main.cpp
 msgid "not connected"
