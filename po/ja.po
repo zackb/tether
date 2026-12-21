@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 22:14-0800\n"
+"POT-Creation-Date: 2026-12-20 20:19-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Japanese\n"
@@ -264,18 +264,27 @@ msgstr "ミラーリング無効 (tether --bt-ancs on)"
 msgid "Muted"
 msgstr "ミュート中"
 
-#: src/cli/bt_commands.cpp src/daemon/main.cpp src/gtk/main.cpp
-#: src/gtk/tether-gtk.desktop.in
-msgid "Tether"
-msgstr "Tether"
+#: src/cli/bt_commands.cpp
+msgid "off (--bt-enable on)"
+msgstr "オフ (--bt-enable on)"
+
+#: src/cli/bt_commands.cpp
+msgid "Could not read Bluetooth connection state from the daemon.\n"
+msgstr "デーモンから Bluetooth の接続状態を読み取れませんでした。\n"
+
+#: src/cli/bt_commands.cpp src/gtk/tray.cpp src/gtk/ui_util.cpp
+#: src/tui/main.cpp
+msgid "connected"
+msgstr "接続済み"
 
 #: src/cli/bt_commands.cpp
 msgid "connecting"
 msgstr "接続中"
 
-#: src/cli/bt_commands.cpp
-msgid "off (--bt-enable on)"
-msgstr "オフ (--bt-enable on)"
+#: src/cli/bt_commands.cpp src/daemon/main.cpp src/gtk/main.cpp
+#: src/gtk/tether-gtk.desktop.in
+msgid "Tether"
+msgstr "Tether"
 
 #: src/cli/bt_commands.cpp
 msgid "History"
@@ -318,10 +327,6 @@ msgstr "デーモンから Bluetooth デバイスを読み取れませんでし�
 #, c-format
 msgid "No Bluetooth devices known to BlueZ.\n"
 msgstr "BlueZ が認識している Bluetooth デバイスはありません。\n"
-
-#: src/cli/bt_commands.cpp
-msgid "Could not read Bluetooth connection state from the daemon.\n"
-msgstr "デーモンから Bluetooth の接続状態を読み取れませんでした。\n"
 
 #: src/cli/bt_commands.cpp
 msgid "Device present"
@@ -1420,7 +1425,9 @@ msgstr ""
 msgid ""
 "Notifications work, but the iPhone is not answering for messages and "
 "contacts. Turn Bluetooth off and back on on the iPhone."
-msgstr "通知は機能していますが、メッセージと連絡先について iPhone が応答していません。iPhone の Bluetooth をオフにしてからオンに戻してください。"
+msgstr ""
+"通知は機能していますが、メッセージと連絡先について iPhone が応答していませ"
+"ん。iPhone の Bluetooth をオフにしてからオンに戻してください。"
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
@@ -1549,6 +1556,10 @@ msgstr "iPhone はこのリンクで通知を提供していません。再度�
 #: src/core/src/bluetooth/connection.cpp
 msgid "Call control is off."
 msgstr "通話操作はオフです。"
+
+#: src/core/src/bluetooth/connection.cpp
+msgid "Checking the iPhone's Bluetooth connection..."
+msgstr "iPhone の Bluetooth 接続を確認しています..."
 
 #: src/core/src/bluetooth/connection.cpp
 msgid "No paired iPhone selected."
@@ -3416,10 +3427,6 @@ msgstr "Tether を表示"
 #, c++-format
 msgid "Show Tether on {}"
 msgstr "{} で Tether を表示"
-
-#: src/gtk/tray.cpp src/gtk/ui_util.cpp src/tui/main.cpp
-msgid "connected"
-msgstr "接続済み"
 
 #: src/gtk/tray.cpp src/gtk/ui_util.cpp src/tui/main.cpp
 msgid "not connected"

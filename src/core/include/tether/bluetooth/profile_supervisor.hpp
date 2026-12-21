@@ -47,6 +47,8 @@ namespace tether::bluetooth {
         // Returns the new session's object path, or an empty string with err set.
         virtual std::string create_session(const std::string& target, std::string& err) = 0;
         virtual void remove_session(const std::string& target, const std::string& path) = 0;
+        // False when obexd has dropped the session
+        virtual bool session_exists(const std::string& target, const std::string& path) = 0;
     };
 
     struct ProfileStatus {
@@ -102,6 +104,7 @@ namespace tether::bluetooth {
 
     private:
         bool open_profile(const std::string& target, std::string& path, ObexError& error, bool& retried);
+        void forget_if_gone(const std::string& target, std::string& path, bool& open, bool& retried);
 
         ProfileOps& ops_;
         ProfileStatus status_;

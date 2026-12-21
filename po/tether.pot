@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether 0.3.10\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 22:14-0800\n"
+"POT-Creation-Date: 2026-12-20 20:19-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -245,17 +245,26 @@ msgstr ""
 msgid "Muted"
 msgstr ""
 
-#: src/cli/bt_commands.cpp src/daemon/main.cpp src/gtk/main.cpp
-#: src/gtk/tether-gtk.desktop.in
-msgid "Tether"
+#: src/cli/bt_commands.cpp
+msgid "off (--bt-enable on)"
+msgstr ""
+
+#: src/cli/bt_commands.cpp
+msgid "Could not read Bluetooth connection state from the daemon.\n"
+msgstr ""
+
+#: src/cli/bt_commands.cpp src/gtk/tray.cpp src/gtk/ui_util.cpp
+#: src/tui/main.cpp
+msgid "connected"
 msgstr ""
 
 #: src/cli/bt_commands.cpp
 msgid "connecting"
 msgstr ""
 
-#: src/cli/bt_commands.cpp
-msgid "off (--bt-enable on)"
+#: src/cli/bt_commands.cpp src/daemon/main.cpp src/gtk/main.cpp
+#: src/gtk/tether-gtk.desktop.in
+msgid "Tether"
 msgstr ""
 
 #: src/cli/bt_commands.cpp
@@ -295,10 +304,6 @@ msgstr ""
 #: src/cli/bt_commands.cpp
 #, c-format
 msgid "No Bluetooth devices known to BlueZ.\n"
-msgstr ""
-
-#: src/cli/bt_commands.cpp
-msgid "Could not read Bluetooth connection state from the daemon.\n"
 msgstr ""
 
 #: src/cli/bt_commands.cpp
@@ -1397,6 +1402,10 @@ msgstr ""
 
 #: src/core/src/bluetooth/connection.cpp
 msgid "Call control is off."
+msgstr ""
+
+#: src/core/src/bluetooth/connection.cpp
+msgid "Checking the iPhone's Bluetooth connection..."
 msgstr ""
 
 #: src/core/src/bluetooth/connection.cpp
@@ -3114,10 +3123,6 @@ msgstr ""
 #: src/gtk/tray.cpp src/gtk/ui_util.cpp src/tui/devices.cpp
 #, c++-format
 msgid "Show Tether on {}"
-msgstr ""
-
-#: src/gtk/tray.cpp src/gtk/ui_util.cpp src/tui/main.cpp
-msgid "connected"
 msgstr ""
 
 #: src/gtk/tray.cpp src/gtk/ui_util.cpp src/tui/main.cpp

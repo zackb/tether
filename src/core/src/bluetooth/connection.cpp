@@ -1412,7 +1412,8 @@ namespace tether::bluetooth {
             idle["command"] = "bt_connection_changed";
             idle["device_present"] = false;
             idle["device_paired"] = false;
-            idle["link_reason"] = _("No paired iPhone selected.");
+            idle["link_reason"] =
+                state_->running ? _("Checking the iPhone's Bluetooth connection...") : _("No paired iPhone selected.");
             idle["profile_reason"] = "";
             return idle;
         }

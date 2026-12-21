@@ -30,6 +30,7 @@ namespace tether::bluetooth {
 
         std::string create_session(const std::string& target, std::string& err) override;
         void remove_session(const std::string& target, const std::string& path) override;
+        bool session_exists(const std::string& target, const std::string& path) override;
 
     private:
         GDBusConnection* ensure_connection(const std::string& target, std::string& err);

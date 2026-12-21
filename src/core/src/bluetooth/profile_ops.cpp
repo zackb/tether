@@ -46,6 +46,38 @@ namespace tether::bluetooth {
         call_void(conn, OBEX_NAME, OBEX_ROOT, OBEX_CLIENT, "RemoveSession", g_variant_new("(o)", path.c_str()), 5000);
     }
 
+    // polled every tick. InterfacesRemoved watcher if the call ever costs too much.
+    bool ObexProfileOps::session_exists(const std::string& target, const std::string& path) {
+        GDBusConnection* conn = bus(target);
+        if (path.empty() || !conn || g_dbus_connection_is_closed(conn))
+            return false;
+
+        GError* error = nullptr;
+        GVariant* reply = g_dbus_connection_call_sync(conn,
+                                                      OBEX_NAME,
+                                                      path.c_str(),
+                                                      "org.freedesktop.DBus.Properties",
+                                                      "Get",
+                                                      g_variant_new("(ss)", "org.bluez.obex.Session1", "Destination"),
+                                                      G_VARIANT_TYPE("(v)"),
+                                                      G_DBUS_CALL_FLAGS_NONE,
+                                                      2000,
+                                                      nullptr,
+                                                      &error);
+        if (reply) {
+            g_variant_unref(reply);
+            return true;
+        }
+        const bool gone = g_error_matches(error, G_DBUS_ERROR, G_DBUS_ERROR_UNKNOWN_OBJECT) ||
+                          g_error_matches(error, G_DBUS_ERROR, G_DBUS_ERROR_UNKNOWN_METHOD) ||
+                          g_error_matches(error, G_DBUS_ERROR, G_DBUS_ERROR_UNKNOWN_INTERFACE) ||
+                          g_error_matches(error, G_DBUS_ERROR, G_DBUS_ERROR_SERVICE_UNKNOWN) ||
+                          g_error_matches(error, G_DBUS_ERROR, G_DBUS_ERROR_NAME_HAS_NO_OWNER) ||
+                          g_error_matches(error, G_IO_ERROR, G_IO_ERROR_CLOSED);
+        g_clear_error(&error);
+        return !gone;
+    }
+
     ObexProfileOps::~ObexProfileOps() {
         for (auto& [target, conn] : connections_)
             g_object_unref(conn);

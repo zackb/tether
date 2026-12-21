@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-18 22:14-0800\n"
+"POT-Creation-Date: 2026-12-20 20:19-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Turkish\n"
@@ -267,18 +267,27 @@ msgstr "yansıtma kapalı (tether --bt-ancs on)"
 msgid "Muted"
 msgstr "Sessizde"
 
-#: src/cli/bt_commands.cpp src/daemon/main.cpp src/gtk/main.cpp
-#: src/gtk/tether-gtk.desktop.in
-msgid "Tether"
-msgstr "Tether"
+#: src/cli/bt_commands.cpp
+msgid "off (--bt-enable on)"
+msgstr "kapalı (--bt-enable on)"
+
+#: src/cli/bt_commands.cpp
+msgid "Could not read Bluetooth connection state from the daemon.\n"
+msgstr "Bluetooth bağlantı durumu arka plan hizmetinden okunamadı.\n"
+
+#: src/cli/bt_commands.cpp src/gtk/tray.cpp src/gtk/ui_util.cpp
+#: src/tui/main.cpp
+msgid "connected"
+msgstr "bağlı"
 
 #: src/cli/bt_commands.cpp
 msgid "connecting"
 msgstr "bağlanıyor"
 
-#: src/cli/bt_commands.cpp
-msgid "off (--bt-enable on)"
-msgstr "kapalı (--bt-enable on)"
+#: src/cli/bt_commands.cpp src/daemon/main.cpp src/gtk/main.cpp
+#: src/gtk/tether-gtk.desktop.in
+msgid "Tether"
+msgstr "Tether"
 
 #: src/cli/bt_commands.cpp
 msgid "History"
@@ -325,10 +334,6 @@ msgstr "Bluetooth aygıtları arka plan hizmetinden okunamadı.\n"
 #, c-format
 msgid "No Bluetooth devices known to BlueZ.\n"
 msgstr "BlueZ'in bildiği hiçbir Bluetooth aygıtı yok.\n"
-
-#: src/cli/bt_commands.cpp
-msgid "Could not read Bluetooth connection state from the daemon.\n"
-msgstr "Bluetooth bağlantı durumu arka plan hizmetinden okunamadı.\n"
 
 #: src/cli/bt_commands.cpp
 msgid "Device present"
@@ -1416,7 +1421,9 @@ msgstr ""
 msgid ""
 "Notifications work, but the iPhone is not answering for messages and "
 "contacts. Turn Bluetooth off and back on on the iPhone."
-msgstr "Bildirimler çalışıyor, ancak iPhone mesajlar ve kişiler için yanıt vermiyor. iPhone'da Bluetooth'u kapatıp yeniden açın."
+msgstr ""
+"Bildirimler çalışıyor, ancak iPhone mesajlar ve kişiler için yanıt vermiyor. "
+"iPhone'da Bluetooth'u kapatıp yeniden açın."
 
 #: src/core/src/bluetooth/bearer_supervisor.cpp
 msgid ""
@@ -1547,6 +1554,10 @@ msgstr "iPhone bu bağlantıda bildirim sunmuyor. Yeniden isteniyor..."
 #: src/core/src/bluetooth/connection.cpp
 msgid "Call control is off."
 msgstr "Çağrı denetimi kapalı."
+
+#: src/core/src/bluetooth/connection.cpp
+msgid "Checking the iPhone's Bluetooth connection..."
+msgstr "iPhone'un Bluetooth bağlantısı denetleniyor..."
 
 #: src/core/src/bluetooth/connection.cpp
 msgid "No paired iPhone selected."
@@ -3412,10 +3423,6 @@ msgstr "Tether'i göster"
 #, c++-format
 msgid "Show Tether on {}"
 msgstr "Tether'i {} ağında göster"
-
-#: src/gtk/tray.cpp src/gtk/ui_util.cpp src/tui/main.cpp
-msgid "connected"
-msgstr "bağlı"
 
 #: src/gtk/tray.cpp src/gtk/ui_util.cpp src/tui/main.cpp
 msgid "not connected"
