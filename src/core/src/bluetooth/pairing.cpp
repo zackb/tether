@@ -296,15 +296,23 @@ namespace tether::bluetooth {
             stop_advert_locked(monitor);
         }
 
+        // When the current advert went on air at the fast interval; 0 once slowed.
+        int64_t g_advert_fast_since_ms = 0;
+        std::string g_advert_adapter;
+
         // Puts the solicitation advert on air, replacing whatever was there.
-        bool start_advert(BluezMonitor& monitor, const std::string& adapter_path, std::string& err) {
+        bool start_advert_locked(BluezMonitor& monitor,
+                                 const std::string& adapter_path,
+                                 std::string& err,
+                                 guint32 interval_ms = ANCS_ADVERT_FAST_INTERVAL_MS,
+                                 guint16 timeout_seconds = ANCS_ADVERT_TIMEOUT_SECONDS) {
             if (adapter_path.empty()) {
                 err = _("No Bluetooth adapter is available.");
                 return false;
             }
-            std::lock_guard<std::mutex> lock(g_advert_mutex);
             stop_advert_locked(monitor);
-            auto* advert = new AncsAdvertisement(monitor.connection(), adapter_path);
+            g_advert_fast_since_ms = 0;
+            auto* advert = new AncsAdvertisement(monitor.connection(), adapter_path, interval_ms, timeout_seconds);
 
             bool exported = false;
             monitor.invoke_sync([&] { exported = advert->export_object(); });
@@ -313,6 +321,9 @@ namespace tether::bluetooth {
             std::string registration_error;
             if (exported && advert->register_with_bluez(&registration_error)) {
                 g_advert = advert;
+                g_advert_adapter = adapter_path;
+                if (interval_ms == ANCS_ADVERT_FAST_INTERVAL_MS)
+                    g_advert_fast_since_ms = steady_ms();
                 return true;
             }
 
@@ -321,6 +332,34 @@ namespace tether::bluetooth {
             err = registration_error.empty() ? _("Could not prepare the ANCS advertisement.")
                                              : tr_format(_("Could not advertise for ANCS: {}"), registration_error);
             return false;
+        }
+
+        bool start_advert(BluezMonitor& monitor, const std::string& adapter_path, std::string& err) {
+            std::lock_guard<std::mutex> lock(g_advert_mutex);
+            return start_advert_locked(monitor, adapter_path, err);
+        }
+
+        // Re-registers a fast advert at the slow interval once its fast phase is
+        // over, keeping the window's original end.
+        void slow_advert_if_due(BluezMonitor& monitor) {
+            std::lock_guard<std::mutex> lock(g_advert_mutex);
+            if (!g_advert || !g_advert->active() || g_advert_fast_since_ms == 0)
+                return;
+            const int64_t elapsed_s = (steady_ms() - g_advert_fast_since_ms) / 1000;
+            if (elapsed_s < ANCS_ADVERT_FAST_SECONDS)
+                return;
+            if (elapsed_s >= ANCS_ADVERT_TIMEOUT_SECONDS) {
+                g_advert_fast_since_ms = 0;
+                return;
+            }
+            const std::string adapter = g_advert_adapter;
+            std::string err;
+            if (!start_advert_locked(monitor,
+                                     adapter,
+                                     err,
+                                     ANCS_ADVERT_SLOW_INTERVAL_MS,
+                                     static_cast<guint16>(ANCS_ADVERT_TIMEOUT_SECONDS - elapsed_s)))
+                debug::log(WARN, "bluetooth: could not slow the ANCS solicitation ({})", err);
         }
 
         // Reads Device1.Paired straight from BlueZ rather than from the monitor's
@@ -395,6 +434,7 @@ namespace tether::bluetooth {
     }
 
     void supervise_ancs_solicitation(BluezMonitor& monitor, bool want) {
+        slow_advert_if_due(monitor);
         if (g_pairing_owns_advert || advert_held())
             return;
         if (!want) {

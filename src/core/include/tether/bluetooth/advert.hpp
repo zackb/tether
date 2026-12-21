@@ -10,12 +10,21 @@ namespace tether::bluetooth {
     // Release. iOS needs it running long enough to notice.
     inline constexpr int ANCS_ADVERT_TIMEOUT_SECONDS = 180;
 
+    // Apple QA1931: 20 ms for at least the first 30 s, then one of its listed
+    // intervals. 760 ms is the fastest of whole milliseconds.
+    inline constexpr guint32 ANCS_ADVERT_FAST_INTERVAL_MS = 20;
+    inline constexpr guint32 ANCS_ADVERT_SLOW_INTERVAL_MS = 760;
+    inline constexpr int ANCS_ADVERT_FAST_SECONDS = 30;
+
     struct AdvertState;
 
     // Broadcasts an LE advertisement soliciting the ANCS service.
     class AncsAdvertisement {
     public:
-        AncsAdvertisement(GDBusConnection* connection, std::string adapter_path);
+        AncsAdvertisement(GDBusConnection* connection,
+                          std::string adapter_path,
+                          guint32 interval_ms = ANCS_ADVERT_FAST_INTERVAL_MS,
+                          guint16 timeout_seconds = ANCS_ADVERT_TIMEOUT_SECONDS);
         ~AncsAdvertisement();
 
         AncsAdvertisement(const AncsAdvertisement&) = delete;
@@ -28,6 +37,7 @@ namespace tether::bluetooth {
         void unexport_object();
 
         bool active() const;
+        guint32 interval_ms() const;
 
     private:
         std::unique_ptr<AdvertState> state_;
