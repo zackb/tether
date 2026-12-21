@@ -4279,3 +4279,16 @@ registration, and takes whole milliseconds, so 760 ms is the fastest listed inte
 
 The aim is a quicker LE reconnect when the phone comes back into range. Not settled: whether it changes
 how fast iOS answers. `btmon` shows the interval in `LE Set Extended Advertising Parameters`.
+
+### 2026-12-21 - BlueZ truncated ANCS answers after a reconnect
+
+After an LE drop or resume, mirroring sometimes never came back. The readiness probe timed out every 15 s
+for hours. `btmon` showed the phone answering in full, one 32-byte Data Source notification after an
+`Exchange MTU` of 517 both ways. BlueZ still reported `MTU` 23 on the characteristics and delivered only
+the first 20 bytes. The capture also logged `Device is already marked as connected`: BR/EDR stayed up while LE
+reconnected.
+
+Dropping LE alone brings the link back at 23. Only a `Device1.Disconnect` clears it, after which MTU is 517
+and mirroring returns within seconds. The sequencer counts timeouts whose answer started but never
+finished. After two in a row the client disconnects the phone, at most once per 10 minutes, and the
+supervisor reconnects it.

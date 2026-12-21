@@ -41,6 +41,7 @@ namespace tether::bluetooth::ancs {
             if (expects_response) {
                 assembler_.expect(current_.command, current_.attribute_ids);
                 in_flight_ = true;
+                partial_ = false;
                 deadline_ = now + REQUEST_TIMEOUT_SECONDS;
             }
 
@@ -69,8 +70,11 @@ namespace tether::bluetooth::ancs {
             Request timed_out = current_;
             in_flight_ = false;
             assembler_.reset();
+            cut_short_ = partial_ ? cut_short_ + 1 : 0;
             if (on_fail_)
-                on_fail_(timed_out, "The phone did not answer within the timeout.");
+                on_fail_(timed_out,
+                         partial_ ? "The phone's answer stopped partway."
+                                  : "The phone did not answer within the timeout.");
         }
         start_next(now);
     }
@@ -83,6 +87,7 @@ namespace tether::bluetooth::ancs {
         std::string err;
         switch (assembler_.append(data, length, response, err)) {
         case DataSourceAssembler::Result::NeedMore:
+            partial_ = true;
             return;
         case DataSourceAssembler::Result::Complete: {
             // A late answer to a request that already timed out echoes its old uid;
@@ -94,6 +99,7 @@ namespace tether::bluetooth::ancs {
             }
             Request done = current_;
             in_flight_ = false;
+            cut_short_ = 0;
             if (on_complete_)
                 on_complete_(done, response);
             break;
@@ -112,6 +118,7 @@ namespace tether::bluetooth::ancs {
     void ControlPointSequencer::reset() {
         queue_.clear();
         in_flight_ = false;
+        cut_short_ = 0;
         assembler_.reset();
     }
 

@@ -46,6 +46,7 @@ namespace tether::bluetooth::ancs {
         int64_t next_subscribe = 0;
         int64_t next_probe = 0;
         int64_t next_verify = 0;
+        int64_t next_reconnect = 0;
 
         // Guards everything that crosses a thread boundary: the two GATT buffers
         // filled on the GLib thread, the characteristic paths that thread compares
@@ -780,6 +781,14 @@ namespace tether::bluetooth::ancs {
         }
 
         sequencer->tick(now);
+
+        // only a full disconnect clears bluez stale MTU
+        if (sequencer->cut_short() >= 2 && now >= next_reconnect) {
+            next_reconnect = now + 600;
+            debug::log(WARN, "ancs: BlueZ is truncating the iPhone's answers (ATT MTU out of step); reconnecting it");
+            sequencer->reset();
+            call_void(monitor->connection(), BLUEZ_NAME, device_path, IFACE_DEVICE, "Disconnect", nullptr, 5000);
+        }
     }
 
     void AncsClient::tick(int64_t now) {
