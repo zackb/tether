@@ -12,6 +12,10 @@ namespace tether::bluetooth {
             return haystack.find(needle) != std::string::npos;
         }
 
+        // obexd reports a failed SDP fetch as a missing record even when the page
+        // itself failed with "Host is down", so both mean the phone did not answer.
+        bool unreachable(ObexError error) { return error == ObexError::Unavailable || error == ObexError::NoRecord; }
+
     } // namespace
 
     const char* to_string(ObexError error) {
@@ -125,8 +129,14 @@ namespace tether::bluetooth {
         map_retried_ = false;
         pbap_retried_ = false;
         next_attempt_ = 0;
+        absent_backoff_ = 0;
         status_.map_open = false;
         status_.pbap_open = false;
+    }
+
+    void ProfileSupervisor::retry_now() {
+        absent_backoff_ = 0;
+        next_attempt_ = 0;
     }
 
     void ProfileSupervisor::drop_map() {
@@ -229,7 +239,17 @@ namespace tether::bluetooth {
                 status_.pbap_open = open_profile("pbap", pbap_path_, status_.pbap_error, pbap_retried_);
             if (status_.map_open || status_.pbap_open)
                 opened_once_ = true;
-            next_attempt_ = now + (opened_once_ ? PROFILE_STEADY_POLL_SECONDS : PROFILE_INITIAL_POLL_SECONDS);
+            const bool none_open = !status_.map_open && !status_.pbap_open;
+            if (none_open &&
+                ((!map_done && unreachable(status_.map_error)) || (!pbap_done && unreachable(status_.pbap_error)))) {
+                absent_backoff_ = absent_backoff_ <= 0
+                                      ? PROFILE_STEADY_POLL_SECONDS
+                                      : std::min(absent_backoff_ * 2, PROFILE_ABSENT_BACKOFF_MAX_SECONDS);
+                next_attempt_ = now + absent_backoff_;
+            } else {
+                absent_backoff_ = 0;
+                next_attempt_ = now + (opened_once_ ? PROFILE_STEADY_POLL_SECONDS : PROFILE_INITIAL_POLL_SECONDS);
+            }
         }
 
         if (status_.map_held || status_.pbap_held) {

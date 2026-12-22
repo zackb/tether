@@ -8,6 +8,9 @@ namespace tether::bluetooth {
     // Poll fast until the first session opens, then slowly.
     inline constexpr int PROFILE_INITIAL_POLL_SECONDS = 5;
     inline constexpr int PROFILE_STEADY_POLL_SECONDS = 15;
+    // Ceiling for the poll while the iPhone does not answer at all. Every attempt
+    // pages the phone, which holds the radio and starves other Bluetooth audio.
+    inline constexpr int PROFILE_ABSENT_BACKOFF_MAX_SECONDS = 300;
 
     // Why an OBEX session could not be opened. Forbidden and Busy look alike from a distance, and reporting one as the
     // other sends the user off re-pairing for nothing.
@@ -90,6 +93,10 @@ namespace tether::bluetooth {
         // Drops both sessions after a disconnect so the next tick reopens them.
         void reset();
 
+        // Drops the backoff an unreachable iPhone built up, so the next tick
+        // retries at once. For a caller that has seen the phone come back.
+        void retry_now();
+
         // Drops only the MAP session, for a caller that has found it dead while
         // the link itself is still up. The next tick reopens it.
         void drop_map();
@@ -113,6 +120,7 @@ namespace tether::bluetooth {
         bool map_retried_ = false;
         bool pbap_retried_ = false;
         int64_t next_attempt_ = 0;
+        int absent_backoff_ = 0;
         bool opened_once_ = false;
         bool held_by_inactivity_ = false;
     };
