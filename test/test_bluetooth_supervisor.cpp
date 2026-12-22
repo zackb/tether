@@ -1552,7 +1552,7 @@ TEST(ProfileSupervisor, UnreachablePhoneBacksOffToTheCeiling) {
     int64_t now = 0;
     sup.tick(now, true);
     int attempts = ops.map_attempts;
-    int expected = PROFILE_STEADY_POLL_SECONDS;
+    int expected = PROFILE_INITIAL_POLL_SECONDS;
     for (int round = 0; round < 8; ++round) {
         sup.tick(now + expected - 1, true);
         EXPECT_EQ(ops.map_attempts, attempts) << "retried before " << expected << "s";
@@ -1565,24 +1565,67 @@ TEST(ProfileSupervisor, UnreachablePhoneBacksOffToTheCeiling) {
     EXPECT_EQ(expected, PROFILE_ABSENT_BACKOFF_MAX_SECONDS);
 }
 
-TEST(ProfileSupervisor, RetryNowDropsTheUnreachableBackoff) {
+// Either bearer coming up is proof the phone is back, so the grown wait ends on
+// that tick.
+TEST(ProfileSupervisor, LinkComingUpEndsTheAbsentBackoff) {
     FakeProfiles ops;
     ops.map_error = "Host is down";
     ops.pbap_error = "Host is down";
     ProfileSupervisor sup(ops);
 
-    sup.tick(0, true);
-    sup.tick(PROFILE_STEADY_POLL_SECONDS, true);
-    sup.tick(PROFILE_STEADY_POLL_SECONDS * 3, true);
+    int64_t now = 0;
+    for (int wait = PROFILE_INITIAL_POLL_SECONDS; wait < 100; wait *= 2) {
+        sup.tick(now, true);
+        now += wait;
+    }
+    sup.tick(now, true);
     const int attempts = ops.map_attempts;
+    sup.tick(now + 1, true);
+    ASSERT_EQ(ops.map_attempts, attempts);
 
     ops.map_error.clear();
     ops.pbap_error.clear();
-    sup.retry_now();
-    sup.tick(PROFILE_STEADY_POLL_SECONDS * 3 + 1, true);
+    sup.tick(now + 2, true, true);
     EXPECT_EQ(ops.map_attempts, attempts + 1);
     EXPECT_TRUE(sup.status().map_open);
     EXPECT_TRUE(sup.status().pbap_open);
+}
+
+// In range, a missing record means a toggle is off or another computer holds the
+// session. Both are fixed by hand and must be noticed promptly.
+TEST(ProfileSupervisor, MissingRecordWithALinkUpKeepsTheNormalCadence) {
+    FakeProfiles ops;
+    ops.map_error = "Unable to find service record";
+    ops.pbap_error = "Unable to find service record";
+    ProfileSupervisor sup(ops);
+
+    for (int64_t now = 0; now <= PROFILE_INITIAL_POLL_SECONDS * 4; now += PROFILE_INITIAL_POLL_SECONDS)
+        sup.tick(now, true, true);
+    EXPECT_EQ(ops.map_attempts, 5);
+}
+
+TEST(ProfileSupervisor, TimeoutsBackOffWithNoLink) {
+    FakeProfiles ops;
+    ops.map_error = "Timeout was reached";
+    ops.pbap_error = "Timeout was reached";
+    ProfileSupervisor sup(ops);
+
+    for (int64_t now = 0; now <= PROFILE_INITIAL_POLL_SECONDS * 4; now += PROFILE_INITIAL_POLL_SECONDS)
+        sup.tick(now, true);
+    // At 0, 5 and 15 seconds.
+    EXPECT_EQ(ops.map_attempts, 3);
+}
+
+// One refusal proves the phone is there, whatever the other profile says.
+TEST(ProfileSupervisor, OneAnsweredProfileKeepsTheNormalCadence) {
+    FakeProfiles ops;
+    ops.map_error = "Unable to find service record";
+    ops.pbap_error = "Forbidden";
+    ProfileSupervisor sup(ops);
+
+    for (int64_t now = 0; now <= PROFILE_INITIAL_POLL_SECONDS * 4; now += PROFILE_INITIAL_POLL_SECONDS)
+        sup.tick(now, true);
+    EXPECT_EQ(ops.map_attempts, 5);
 }
 
 // Only an unanswered phone backs off: a permission or a busy session keeps the

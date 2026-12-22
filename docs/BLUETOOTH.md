@@ -4319,3 +4319,20 @@ closed for at least 30 s. The laptop's speakers played briefly, because the clos
 
 Unchecked: the reopen did not recur, so the second close has not run on hardware. What makes the iPhone
 reopen the stream is unknown.
+
+### 2026-12-22 - Retrying MAP and PBAP against an absent phone broke AirPods audio (#439)
+
+With the iPhone's battery dead, Tether 0.3.8 retried MAP and PBAP every 15 s for over an hour. Each attempt
+makes obexd page the phone, which holds the radio. AirPods on the same adapter stuttered, then lost their
+A2DP transport. The 2026-10-31 backoff covered only the BR/EDR connect.
+
+With neither BR/EDR nor LE up, unanswered attempts now double their wait up to
+`PROFILE_ABSENT_BACKOFF_MAX_SECONDS` (300 s). Either link coming up ends the wait at once. Sessions are still
+attempted with no link, because some hosts never report one -- see 2026-08-23.
+
+The error alone cannot decide this: obexd answers `Unable to find service record` both for a failed page
+(`Host is down` in the bluetoothd log) and for a phone in range with a toggle off. With a link up, or when
+either profile gets `Forbidden` or `Busy`, the normal cadence stays.
+
+Not settled: all of it on hardware, including whether the remaining BR/EDR page every 60 s and the 20 ms
+advertising bursts from 2026-12-21 are still audible.

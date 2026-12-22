@@ -88,14 +88,10 @@ namespace tether::bluetooth {
 
         // Drive periodically with a monotonic clock. `device_ready` is a paired
         // device, not a link: obexd opens its own transport.
-        bool tick(int64_t now, bool device_ready);
+        bool tick(int64_t now, bool device_ready, bool link_up = false);
 
         // Drops both sessions after a disconnect so the next tick reopens them.
         void reset();
-
-        // Drops the backoff an unreachable iPhone built up, so the next tick
-        // retries at once. For a caller that has seen the phone come back.
-        void retry_now();
 
         // Drops only the MAP session, for a caller that has found it dead while
         // the link itself is still up. The next tick reopens it.
