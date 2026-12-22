@@ -1110,6 +1110,10 @@ namespace tether::bluetooth {
                 bearers->reset();
                 map_failures = 0;
             }
+            // A phone that answers again must not sit out minutes of backoff
+            // built up while it was off or out of range.
+            if (link_ready && !link_was_ready)
+                profiles->retry_now();
             link_was_ready = link_ready;
 
             const bool inactive = yield_when_inactive.load() && session_inactive();

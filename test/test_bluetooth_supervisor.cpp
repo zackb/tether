@@ -5,6 +5,7 @@
 #include <tether/bluetooth/objects.hpp>
 #include <tether/bluetooth/profile_supervisor.hpp>
 
+#include <algorithm>
 #include <set>
 #include <string>
 #include <vector>
@@ -1537,4 +1538,62 @@ TEST(ContactPull, BackoffCapsAtThirtyMinutes) {
         EXPECT_TRUE(pull.due(now + wait));
         now += wait;
     }
+}
+
+// Every attempt pages the phone and holds the radio for the page timeout, so a
+// phone that is off or out of range must not be paged at the steady cadence
+// forever: that starves Bluetooth audio sharing the adapter.
+TEST(ProfileSupervisor, UnreachablePhoneBacksOffToTheCeiling) {
+    FakeProfiles ops;
+    ops.map_error = "Unable to find service record";
+    ops.pbap_error = "Host is down";
+    ProfileSupervisor sup(ops);
+
+    int64_t now = 0;
+    sup.tick(now, true);
+    int attempts = ops.map_attempts;
+    int expected = PROFILE_STEADY_POLL_SECONDS;
+    for (int round = 0; round < 8; ++round) {
+        sup.tick(now + expected - 1, true);
+        EXPECT_EQ(ops.map_attempts, attempts) << "retried before " << expected << "s";
+        now += expected;
+        sup.tick(now, true);
+        EXPECT_EQ(ops.map_attempts, attempts + 1);
+        attempts = ops.map_attempts;
+        expected = std::min(expected * 2, PROFILE_ABSENT_BACKOFF_MAX_SECONDS);
+    }
+    EXPECT_EQ(expected, PROFILE_ABSENT_BACKOFF_MAX_SECONDS);
+}
+
+TEST(ProfileSupervisor, RetryNowDropsTheUnreachableBackoff) {
+    FakeProfiles ops;
+    ops.map_error = "Host is down";
+    ops.pbap_error = "Host is down";
+    ProfileSupervisor sup(ops);
+
+    sup.tick(0, true);
+    sup.tick(PROFILE_STEADY_POLL_SECONDS, true);
+    sup.tick(PROFILE_STEADY_POLL_SECONDS * 3, true);
+    const int attempts = ops.map_attempts;
+
+    ops.map_error.clear();
+    ops.pbap_error.clear();
+    sup.retry_now();
+    sup.tick(PROFILE_STEADY_POLL_SECONDS * 3 + 1, true);
+    EXPECT_EQ(ops.map_attempts, attempts + 1);
+    EXPECT_TRUE(sup.status().map_open);
+    EXPECT_TRUE(sup.status().pbap_open);
+}
+
+// Only an unanswered phone backs off: a permission or a busy session keeps the
+// normal cadence so a toggle flipped on the phone is picked up promptly.
+TEST(ProfileSupervisor, ReachablePhoneKeepsTheNormalCadence) {
+    FakeProfiles ops;
+    ops.map_error = "Connection refused (111)";
+    ops.pbap_error = "Forbidden";
+    ProfileSupervisor sup(ops);
+
+    for (int64_t now = 0; now <= PROFILE_INITIAL_POLL_SECONDS * 4; now += PROFILE_INITIAL_POLL_SECONDS)
+        sup.tick(now, true);
+    EXPECT_EQ(ops.map_attempts, 5);
 }
