@@ -61,6 +61,11 @@ namespace tether::bluetooth::ancs {
         bool in_flight() const { return in_flight_; }
         size_t queued() const { return queue_.size(); }
 
+        // Timeouts in a row whose answer started but never finished.
+        // BlueZ stuck at a smaller ATT MTU than the phone truncates every answer
+        // this way. Any completed answer clears it.
+        int cut_short() const { return cut_short_; }
+
     private:
         void start_next(int64_t now);
 
@@ -72,6 +77,8 @@ namespace tether::bluetooth::ancs {
         Request current_;
         bool in_flight_ = false;
         int64_t deadline_ = 0;
+        bool partial_ = false;
+        int cut_short_ = 0;
         DataSourceAssembler assembler_;
     };
 

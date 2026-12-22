@@ -1069,6 +1069,7 @@ namespace {
     constexpr const char* PHONE_STREAM = R"({
       '/org/bluez/hci0/dev_02_00_00_00_00_01/sep3/fd0': {
         'org.bluez.MediaTransport1': {
+          'Device': <objectpath '/org/bluez/hci0/dev_02_00_00_00_00_01'>,
           'UUID': <'0000110b-0000-1000-8000-00805f9b34fb'>,
           'State': <'active'>
         }
@@ -1086,6 +1087,13 @@ TEST(PhoneAudio, AnOpenSinkStreamMeansTheAudioPlaysHere) {
     ASSERT_NE(stream, nullptr);
     EXPECT_EQ(stream->state, "active");
     EXPECT_EQ(phone_audio_route(objects, "02:00:00:00:00:01"), "here");
+}
+
+TEST(PhoneAudio, AStreamPathMayHaveNoEndpoint) {
+    std::string stream = PHONE_STREAM;
+    stream.erase(stream.find("/sep3"), 5);
+    Payload p(join(join(ADAPTER_SINK, IPHONE_BONDED).c_str(), stream.c_str()).c_str());
+    EXPECT_EQ(phone_audio_route(parse_managed_objects(p.v), "02:00:00:00:00:01"), "here");
 }
 
 TEST(PhoneAudio, NoStreamMeansTheAudioStaysOnThePhone) {

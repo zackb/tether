@@ -164,7 +164,8 @@ namespace tether::bluetooth {
         bool operator==(const Telephony&) const = default;
     };
 
-    // An open A2DP stream, from org.bluez.MediaTransport1 at <device>/sepN/fdN.
+    // An open A2DP stream, from org.bluez.MediaTransport1. The path is <device>/sepN/fdN
+    // or <device>/fdN.
     struct MediaTransport {
         std::string path;
         std::string device_path;

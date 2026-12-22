@@ -1116,10 +1116,13 @@ restarted. The first `here` or `phone` writes
 `bluez5.auto-connect` for this phone only, and restarts WirePlumber once. `auto` removes it. WirePlumber
 0.4 ignores the file.
 
+The Flatpak cannot write that file. It is only needed if your WirePlumber configuration sets
+`bluez5.auto-connect`; if so, clear it for the phone yourself.
+
 The iPhone reopens the stream itself about a second after every reconnect. With `phone` chosen, Tether
-closes it once per connection, within the first 30 seconds; with `here`, it opens the stream 5 seconds
+closes it up to twice per connection, within the first 30 seconds; with `here`, it opens the stream 5 seconds
 in if the iPhone has not. A route picked on the iPhone after that is left alone. Closing the stream
-pauses what the iPhone was playing, as unplugging headphones does. See 2026-10-25.
+pauses what the iPhone was playing, as unplugging headphones does. See 2026-10-25 and 2026-12-21.
 
 Two things that look like fixes and are not:
 
@@ -4279,3 +4282,40 @@ registration, and takes whole milliseconds, so 760 ms is the fastest listed inte
 
 The aim is a quicker LE reconnect when the phone comes back into range. Not settled: whether it changes
 how fast iOS answers. `btmon` shows the interval in `LE Set Extended Advertising Parameters`.
+
+### 2026-12-21 - BlueZ truncated ANCS answers after a reconnect
+
+After an LE drop or resume, mirroring sometimes never came back. The readiness probe timed out every 15 s
+for hours. `btmon` showed the phone answering in full, one 32-byte Data Source notification after an
+`Exchange MTU` of 517 both ways. BlueZ still reported `MTU` 23 on the characteristics and delivered only
+the first 20 bytes. The capture also logged `Device is already marked as connected`: BR/EDR stayed up while LE
+reconnected.
+
+Dropping LE alone brings the link back at 23. Only a `Device1.Disconnect` clears it, after which MTU is 517
+and mirroring returns within seconds. The sequencer counts timeouts whose answer started but never
+finished. After two in a row the client disconnects the phone, at most once per 10 minutes, and the
+supervisor reconnects it.
+
+### 2026-12-21 - The iPhone reopened its audio after Tether closed it (#438)
+
+`--bt-phone-audio phone` was chosen and Bluetooth toggled on the iPhone three times, with `hfp_hf` added
+to `bluez5.roles`:
+
+| Round | Music on the iPhone | After Tether's close |
+|---|---|---|
+| 1 | no | stayed closed for 84 s |
+| 2 | yes | reopened after 2.1 s |
+| 3 | yes | reopened after 1.6 s |
+
+The reopened transport was `<device>/fd0`, not `<device>/sep3/fd0`. Tether took the device from the
+grandparent of that path, so it missed the stream and reported the audio as still on the iPhone. The
+device now comes from `MediaTransport1.Device`, and a stream that reopens within the first 30 seconds is
+closed a second time.
+
+Retried with music and the fixed build. Without `hfp_hf`, no stream opened in two reconnects, one of them
+only 9 s long. With `hfp_hf`, no stream opened after a toggle on the iPhone. Tether then dropped the link
+itself to clear a truncated ANCS MTU. A stream opened on that reconnect, was closed after 3.6 s and stayed
+closed for at least 30 s. The laptop's speakers played briefly, because the close waits 3 s for AVDTP Open.
+
+Unchecked: the reopen did not recur, so the second close has not run on hardware. What makes the iPhone
+reopen the stream is unknown.

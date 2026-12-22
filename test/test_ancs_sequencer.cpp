@@ -201,6 +201,37 @@ TEST(AncsSequencer, TimesOutARequestThatIsNeverAnswered) {
     EXPECT_EQ(harness.writes.size(), 2u) << "the queue must not stay wedged behind a lost response";
 }
 
+TEST(AncsSequencer, CountsAnswersCutShortUntilOneCompletes) {
+    Harness harness;
+    auto sequencer = harness.make();
+    const auto full = notification_response(1, "com.apple.MobileSMS");
+    const std::vector<uint8_t> first_fragment(full.begin(), full.begin() + 20);
+    const auto request = [] { return build_notification_request(1, {NotificationAttributeId::AppIdentifier}); };
+
+    int64_t now = 0;
+    auto time_out = [&](bool partial) {
+        sequencer.submit(request());
+        sequencer.tick(now);
+        if (partial)
+            sequencer.on_data_source(first_fragment.data(), first_fragment.size(), now);
+        now += REQUEST_TIMEOUT_SECONDS;
+        sequencer.tick(now);
+    };
+
+    time_out(true);
+    time_out(true);
+    EXPECT_EQ(sequencer.cut_short(), 2);
+
+    time_out(false);
+    EXPECT_EQ(sequencer.cut_short(), 0) << "silence is not truncation";
+
+    time_out(true);
+    sequencer.submit(request());
+    sequencer.tick(now);
+    sequencer.on_data_source(full.data(), full.size(), now);
+    EXPECT_EQ(sequencer.cut_short(), 0);
+}
+
 TEST(AncsSequencer, FailsARequestWhoseWriteIsRefused) {
     Harness harness;
     harness.write_succeeds = false;
