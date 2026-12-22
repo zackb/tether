@@ -34,7 +34,7 @@ namespace tether::bluetooth {
             if (!v)
                 return {};
             std::string out;
-            if (g_variant_is_of_type(v, G_VARIANT_TYPE_STRING))
+            if (g_variant_is_of_type(v, G_VARIANT_TYPE_STRING) || g_variant_is_of_type(v, G_VARIANT_TYPE_OBJECT_PATH))
                 out = g_variant_get_string(v, nullptr);
             g_variant_unref(v);
             return out;
@@ -231,7 +231,7 @@ namespace tether::bluetooth {
 
             MediaTransport t;
             t.path = path;
-            t.device_path = parent_path(parent_path(path));
+            t.device_path = get_string(props, "Device");
             t.uuid = get_string(props, "UUID");
             t.state = get_string(props, "State");
             g_variant_unref(props);

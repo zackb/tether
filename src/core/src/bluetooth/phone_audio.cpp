@@ -22,6 +22,8 @@ namespace tether::bluetooth {
         constexpr int PROFILE_TIMEOUT_MS = 30000;
         // iOS opens the stream itself about a second after the link comes up
         constexpr auto PHONE_WINDOW = std::chrono::seconds(30);
+        // iOS can reopen the stream after the first close, while music plays.
+        constexpr int MAX_CLOSES = 2;
         // Long enough for iOS to open the stream first, so Here does not race it.
         constexpr auto HERE_DELAY = std::chrono::seconds(5);
         constexpr auto BUSY_RETRY = std::chrono::seconds(2);
@@ -98,6 +100,13 @@ namespace tether::bluetooth {
         if (path.empty())
             return false;
         std::error_code ec;
+        // The sandbox's config directory is not the one WirePlumber reads.
+        if (!flatpak_app_id().empty()) {
+            std::filesystem::remove(path, ec);
+            if (!address.empty())
+                debug::log(INFO, "phone audio: the WirePlumber rule cannot be installed from Flatpak");
+            return true;
+        }
         if (address.empty()) {
             if (!std::filesystem::remove(path, ec))
                 return !ec;
@@ -178,6 +187,8 @@ namespace tether::bluetooth {
         const auto now = std::chrono::steady_clock::now();
         if (!link_since_) {
             link_since_ = now;
+            open_path_.clear();
+            closes_ = 0;
             // Nothing else may change in the snapshot once the link settles.
             if (choice_ == PhoneAudio::Here) {
                 std::thread([this, conn] {
@@ -190,15 +201,21 @@ namespace tether::bluetooth {
         if (acted_ || choice_ == PhoneAudio::Auto)
             return;
 
-        const bool open = objects.find_sink_transport(device->path) != nullptr;
+        const MediaTransport* stream = objects.find_sink_transport(device->path);
+        const bool open = stream != nullptr;
         const auto elapsed = now - *link_since_;
         if (choice_ == PhoneAudio::Phone) {
-            if (open && elapsed < PHONE_WINDOW) {
+            if (elapsed >= PHONE_WINDOW) {
                 acted_ = true;
+                return;
+            }
+            const std::string path = open ? stream->path : std::string{};
+            const bool opened = open && path != open_path_;
+            open_path_ = path;
+            if (opened) {
+                acted_ = ++closes_ >= MAX_CLOSES;
                 lock.unlock();
                 act(conn, false, true);
-            } else if (elapsed >= PHONE_WINDOW) {
-                acted_ = true;
             }
             return;
         }

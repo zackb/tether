@@ -25,7 +25,7 @@ namespace tether::bluetooth {
     // "here", "phone", or "unavailable" when there is no Classic link or no sink role.
     std::string phone_audio_route(const BluezObjects& objects, const std::string& address);
 
-    // Applies the remembered choice once per Classic connection, without fighting a
+    // Applies the remembered choice while a Classic connection settles, without fighting a
     // later change made on the iPhone.
     class PhoneAudioFollower {
     public:
@@ -45,6 +45,9 @@ namespace tether::bluetooth {
         std::string device_path_;
         std::optional<std::chrono::steady_clock::time_point> link_since_;
         bool acted_ = false;
+        // Stream last seen open, empty when closed.
+        std::string open_path_;
+        int closes_ = 0;
         // Bumped on every link change, so a delayed action from an old connection is dropped.
         unsigned generation_ = 0;
     };
