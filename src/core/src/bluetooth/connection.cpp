@@ -1114,7 +1114,7 @@ namespace tether::bluetooth {
 
             const bool inactive = yield_when_inactive.load() && session_inactive();
             profiles->set_held(hold_map.load() || inactive, hold_pbap.load() || inactive, inactive);
-            profiles->tick(now, bearers->status().device_paired);
+            profiles->tick(now, bearers->status().device_paired, link_ready || bearers->status().le_connected);
 
             const auto& bearer = bearers->status();
 

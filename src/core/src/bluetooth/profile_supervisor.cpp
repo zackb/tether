@@ -4,12 +4,20 @@
 #include "tether/log.hpp"
 #include <tether/i18n.hpp>
 
+#include <algorithm>
+
 namespace tether::bluetooth {
 
     namespace {
 
         bool contains(const std::string& haystack, const char* needle) {
             return haystack.find(needle) != std::string::npos;
+        }
+
+        // What an absent phone looks like. obexd reports a failed page as a missing record, and one that never
+        // finishes as a timeout. A phone in range can produce the same errors, so this needs the link state too.
+        bool maybe_absent(ObexError error) {
+            return error == ObexError::Unavailable || error == ObexError::NoRecord || error == ObexError::Other;
         }
 
     } // namespace
@@ -125,6 +133,7 @@ namespace tether::bluetooth {
         map_retried_ = false;
         pbap_retried_ = false;
         next_attempt_ = 0;
+        absent_backoff_ = 0;
         status_.map_open = false;
         status_.pbap_open = false;
     }
@@ -208,7 +217,7 @@ namespace tether::bluetooth {
         next_attempt_ = 0;
     }
 
-    bool ProfileSupervisor::tick(int64_t now, bool device_ready) {
+    bool ProfileSupervisor::tick(int64_t now, bool device_ready, bool link_up) {
         ProfileStatus previous = status_;
 
         if (!device_ready) {
@@ -218,6 +227,11 @@ namespace tether::bluetooth {
 
         forget_if_gone("map", map_path_, status_.map_open, map_retried_);
         forget_if_gone("pbap", pbap_path_, status_.pbap_open, pbap_retried_);
+
+        if (link_up && absent_backoff_ > 0) {
+            absent_backoff_ = 0;
+            next_attempt_ = 0;
+        }
 
         const bool map_done = status_.map_open || status_.map_held;
         const bool pbap_done = status_.pbap_open || status_.pbap_held;
@@ -229,7 +243,17 @@ namespace tether::bluetooth {
                 status_.pbap_open = open_profile("pbap", pbap_path_, status_.pbap_error, pbap_retried_);
             if (status_.map_open || status_.pbap_open)
                 opened_once_ = true;
-            next_attempt_ = now + (opened_once_ ? PROFILE_STEADY_POLL_SECONDS : PROFILE_INITIAL_POLL_SECONDS);
+            const int cadence = opened_once_ ? PROFILE_STEADY_POLL_SECONDS : PROFILE_INITIAL_POLL_SECONDS;
+            const bool absent = !link_up && !status_.map_open && !status_.pbap_open &&
+                                (map_done || maybe_absent(status_.map_error)) &&
+                                (pbap_done || maybe_absent(status_.pbap_error));
+            if (!absent)
+                absent_backoff_ = 0;
+            else if (absent_backoff_ == 0)
+                absent_backoff_ = cadence;
+            else
+                absent_backoff_ = std::min(absent_backoff_ * 2, PROFILE_ABSENT_BACKOFF_MAX_SECONDS);
+            next_attempt_ = now + (absent ? absent_backoff_ : cadence);
         }
 
         if (status_.map_held || status_.pbap_held) {
