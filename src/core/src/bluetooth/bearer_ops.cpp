@@ -97,19 +97,27 @@ namespace tether::bluetooth {
         return device && monitor_.snapshot().find_telephony(device->path) != nullptr;
     }
 
-    bool BluezBearerOps::disconnect_classic(std::string& err) {
+    bool BluezBearerOps::retry_hands_free(std::string& err) {
         auto device = lookup();
         if (!device) {
             err = "device not present";
             return false;
         }
-        // Only the per-bearer call: Device1.Disconnect() would take the
-        // LE half and the ANCS subscription riding on it.
-        if (!device->has_classic_bearer) {
-            err = "no BR/EDR bearer";
-            return false;
-        }
-        return call(device->path, IFACE_BEARER_BREDR, "Disconnect", err);
+        const auto profile_call = [&](const char* method, std::string& error) {
+            return call_void(monitor_.connection(),
+                             BLUEZ_NAME,
+                             device->path,
+                             IFACE_DEVICE,
+                             method,
+                             g_variant_new("(s)", UUID_HFP_AG),
+                             CONNECT_TIMEOUT_MS,
+                             &error);
+        };
+        // BlueZ keeps the profile marked connected after a failed handshake, and
+        // ConnectProfile does nothing until that is cleared.
+        std::string ignored;
+        profile_call("DisconnectProfile", ignored);
+        return profile_call("ConnectProfile", err);
     }
 
     bool BluezBearerOps::solicitation_on_air() const {

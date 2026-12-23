@@ -81,16 +81,15 @@ namespace {
         bool on_air = true;
         bool solicitation_on_air() const override { return on_air; }
 
-        // Hands-free connected, as the bus shows it. Tests about the BR/EDR
-        // cycle clear this.
+        // Hands-free connected, as the bus shows it. Tests about the
+        // retry clear this.
         bool telephony = true;
-        int classic_disconnects = 0;
+        int hands_free_retries = 0;
 
         bool telephony_present() const override { return telephony; }
 
-        bool disconnect_classic(std::string&) override {
-            ++classic_disconnects;
-            classic = false;
+        bool retry_hands_free(std::string&) override {
+            ++hands_free_retries;
             return true;
         }
     };
@@ -1317,11 +1316,9 @@ TEST(BearerSupervisor, NamesTheHostWhenObexIsUpAndClassicKeepsRefusing) {
         << "blamed the phone while it was serving messages and contacts";
 }
 
-// A phone-initiated reconnect brings BR/EDR up without hands-free, and nothing
-// in BlueZ retries it. One bearer cycle is the remedy, and it must stay one: the
-// drop it causes runs back through reset(), which is where a naive flag clears
-// and the cycle repeats forever.
-TEST(BearerSupervisor, CyclesClassicOnceWhenHandsFreeIsAbsent) {
+// A phone-initiated reconnect can bring BR/EDR up without hands-free, and nothing
+// in BlueZ retries it. The retry must leave the link, and what rides on it, alone.
+TEST(BearerSupervisor, RetriesHandsFreeOncePerConnection) {
     FakeBearer ops;
     ops.telephony = false;
     BearerSupervisor sup(ops, true);
@@ -1329,24 +1326,24 @@ TEST(BearerSupervisor, CyclesClassicOnceWhenHandsFreeIsAbsent) {
 
     sup.tick(0); // connects Classic
     sup.tick(1);
-    EXPECT_EQ(ops.classic_disconnects, 0) << "cycled before the grace window elapsed";
-
     sup.tick(1 + HFP_ABSENT_SECONDS - 1);
-    EXPECT_EQ(ops.classic_disconnects, 0);
+    EXPECT_EQ(ops.hands_free_retries, 0) << "retried before the grace window elapsed";
 
-    sup.tick(1 + HFP_ABSENT_SECONDS);
-    EXPECT_EQ(ops.classic_disconnects, 1);
-
-    // The link the cycle dropped comes back, still with no hands-free.
-    sup.reset();
     for (int64_t now = 1 + HFP_ABSENT_SECONDS; now <= 4 * HFP_ABSENT_SECONDS; ++now)
         sup.tick(now);
-    EXPECT_EQ(ops.classic_disconnects, 1) << "hands-free never arrived, so the phone must be asked only once";
+    EXPECT_EQ(ops.hands_free_retries, 1);
+    EXPECT_TRUE(ops.classic) << "the retry dropped the link";
+    EXPECT_EQ(ops.classic_attempts, 1);
+
+    // A new connection gets its own retry.
+    sup.reset();
+    sup.tick(200);
+    sup.tick(200 + HFP_ABSENT_SECONDS);
+    EXPECT_EQ(ops.hands_free_retries, 2);
 }
 
-// Once hands-free is connected the cycle is armed again, so the next reconnect
-// that comes up without it is recovered too.
-TEST(BearerSupervisor, ArmsAnotherCycleAfterHandsFreeConnects) {
+// Hands-free that connected and was lost again is retried on the same link.
+TEST(BearerSupervisor, RetriesAgainAfterHandsFreeConnects) {
     FakeBearer ops;
     ops.telephony = false;
     BearerSupervisor sup(ops, true);
@@ -1355,35 +1352,30 @@ TEST(BearerSupervisor, ArmsAnotherCycleAfterHandsFreeConnects) {
     sup.tick(0);
     sup.tick(1);
     sup.tick(1 + HFP_ABSENT_SECONDS);
-    EXPECT_EQ(ops.classic_disconnects, 1);
+    EXPECT_EQ(ops.hands_free_retries, 1);
 
     ops.telephony = true;
-    sup.reset();
-    sup.tick(100); // reconnects Classic
-    sup.tick(101); // Classic up with hands-free on it: arms the next cycle
+    sup.tick(100);
 
     ops.telephony = false;
     sup.tick(102);
     sup.tick(102 + HFP_ABSENT_SECONDS);
-    EXPECT_EQ(ops.classic_disconnects, 2);
+    EXPECT_EQ(ops.hands_free_retries, 2);
 }
 
-// Cycling BR/EDR costs the OBEX sessions on top of it, so it must never happen
-// for a feature the user has switched off.
-TEST(BearerSupervisor, NeverCyclesClassicWhenCallsAreDisabled) {
+// Hands-free is only wanted for call control.
+TEST(BearerSupervisor, NeverRetriesHandsFreeWhenCallsAreDisabled) {
     FakeBearer ops;
     ops.telephony = false;
     BearerSupervisor sup(ops, true);
 
     for (int64_t now = 0; now <= 4 * HFP_ABSENT_SECONDS; ++now)
         sup.tick(now);
-    EXPECT_EQ(ops.classic_disconnects, 0);
+    EXPECT_EQ(ops.hands_free_retries, 0);
 }
 
-// When PipeWire owns hands-free, a telephony object exists on its bus and the
-// link is healthy. Cycling BR/EDR would drop the OBEX sessions to recover
-// something that is not missing.
-TEST(BearerSupervisor, NeverCyclesClassicWhileHandsFreeIsPresent) {
+// When PipeWire owns hands-free, the telephony object is on its bus and nothing is missing.
+TEST(BearerSupervisor, NeverRetriesHandsFreeWhileItIsPresent) {
     FakeBearer ops;
     ops.telephony = true;
     BearerSupervisor sup(ops, true);
@@ -1391,7 +1383,7 @@ TEST(BearerSupervisor, NeverCyclesClassicWhileHandsFreeIsPresent) {
 
     for (int64_t now = 0; now <= 4 * HFP_ABSENT_SECONDS; ++now)
         sup.tick(now);
-    EXPECT_EQ(ops.classic_disconnects, 0);
+    EXPECT_EQ(ops.hands_free_retries, 0);
 }
 
 namespace {
