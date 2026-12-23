@@ -225,8 +225,8 @@ Control only, by construction. Ringing, caller ID, answering, hanging up and dia
 all work from the desktop; the call itself plays on the iPhone.
 
 BlueZ's hands-free profile never opens the voice link. HFP is two connections -- RFCOMM
-for the AT commands, SCO for the audio -- and BlueZ only uses the first. Three things
-say so:
+for the AT commands, SCO for the audio -- and BlueZ only uses the first. Up to 5.87, three
+things say so:
 
 - `bluetoothd` contains no `AT+BCC` and no `+BCS`. Those are the Codec Connection
   commands, the only way a hands-free unit asks the phone to open the voice link. The
@@ -238,6 +238,11 @@ say so:
 - Measured **during an active call**, where a lazily created transport would have shown
   up: BlueZ exports no `/fd#` object and PipeWire creates no `bluez_card`.
   `./scripts/bt-probe.sh --calls` checks all of this in one command.
+
+BlueZ 5.88 adds the codec commands and a voice transport, so the first two no longer hold
+there. From its source, it accepts call audio only while a program has registered a hands-free
+media endpoint. Tether registers none, nor does PipeWire 1.6.12 with `hfp_hf` left out. Calls
+fail on 5.88 in that setup, so this is not measured; see 2026-12-23.
 
 So no WirePlumber configuration is needed for the audio to stay on the phone, and
 "Keeping the phone's audio on the phone" below continues to apply unchanged. One is
@@ -1064,6 +1069,10 @@ monitor.bluez.properties = {
 EOF
 systemctl --user restart wireplumber
 ```
+
+**Pair the iPhone before removing `a2dp_sink`, and put it back before pairing again.** blueferry
+found that pairing without it failed with `br-connection-unknown` on BlueZ 5.87, and that connecting
+only AVRCP instead paired without an LE bond, so without notifications. Not tested with Tether.
 
 Then turn Bluetooth off and on on the iPhone. Only one file in `wireplumber.conf.d` should set
 `bluez5.roles`; remove the key from any other. On WirePlumber 0.4 the same setting goes in
