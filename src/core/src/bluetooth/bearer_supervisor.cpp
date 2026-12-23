@@ -110,7 +110,7 @@ namespace tether::bluetooth {
     void BearerSupervisor::set_calls_enabled(bool enabled) { calls_enabled_ = enabled; }
 
     void BearerSupervisor::reset() {
-        // hfp_cycle_spent_ deliberately survives
+        hfp_retry_spent_ = false;
         classic_failures_ = 0;
         classic_stuck_since_ = -1;
         status_.classic_stuck = false;
@@ -263,15 +263,16 @@ namespace tether::bluetooth {
         if (calls_enabled_ && !ops_.telephony_present()) {
             if (telephony_absent_since_ < 0)
                 telephony_absent_since_ = now;
-            if (!hfp_cycle_spent_ && now - telephony_absent_since_ >= HFP_ABSENT_SECONDS) {
-                hfp_cycle_spent_ = true;
+            if (!hfp_retry_spent_ && now - telephony_absent_since_ >= HFP_ABSENT_SECONDS) {
+                hfp_retry_spent_ = true;
+                debug::log(INFO, "bluetooth: hands-free is missing; retrying it");
                 std::string err;
-                if (!ops_.disconnect_classic(err))
-                    debug::log(WARN, "bluetooth: BR/EDR cycle for hands-free failed ({})", err);
+                if (!ops_.retry_hands_free(err))
+                    debug::log(WARN, "bluetooth: hands-free retry failed ({})", err);
             }
         } else {
             telephony_absent_since_ = -1;
-            hfp_cycle_spent_ = false;
+            hfp_retry_spent_ = false;
         }
 
         // LE is only worth attempting once the ACL has settled.

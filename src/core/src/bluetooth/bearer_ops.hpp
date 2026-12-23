@@ -34,7 +34,7 @@ namespace tether::bluetooth {
         void set_telephony_probe(std::function<bool()> probe) { telephony_probe_ = std::move(probe); }
 
         bool telephony_present() const override;
-        bool disconnect_classic(std::string& err) override;
+        bool retry_hands_free(std::string& err) override;
         bool solicitation_on_air() const override;
 
         // Issued asynchronously and never abandoned: a synchronous call that

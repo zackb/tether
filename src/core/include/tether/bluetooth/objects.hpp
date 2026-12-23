@@ -17,6 +17,7 @@ namespace tether::bluetooth {
     inline constexpr const char* UUID_MAP_MNS = "00001133-0000-1000-8000-00805f9b34fb";
     inline constexpr const char* UUID_PBAP_PSE = "0000112f-0000-1000-8000-00805f9b34fb";
     inline constexpr const char* UUID_ANCS = "7905f431-b5ce-4e99-a40f-4b1e122d00d0";
+    inline constexpr const char* UUID_HFP_AG = "0000111f-0000-1000-8000-00805f9b34fb";
     inline constexpr const char* UUID_A2DP_SINK = "0000110b-0000-1000-8000-00805f9b34fb";
     inline constexpr const char* UUID_A2DP_SOURCE = "0000110a-0000-1000-8000-00805f9b34fb";
 
