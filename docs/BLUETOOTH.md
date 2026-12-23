@@ -225,8 +225,8 @@ Control only, by construction. Ringing, caller ID, answering, hanging up and dia
 all work from the desktop; the call itself plays on the iPhone.
 
 BlueZ's hands-free profile never opens the voice link. HFP is two connections -- RFCOMM
-for the AT commands, SCO for the audio -- and BlueZ only uses the first. Three things
-say so:
+for the AT commands, SCO for the audio -- and BlueZ only uses the first. Up to 5.87, three
+things say so:
 
 - `bluetoothd` contains no `AT+BCC` and no `+BCS`. Those are the Codec Connection
   commands, the only way a hands-free unit asks the phone to open the voice link. The
@@ -238,6 +238,11 @@ say so:
 - Measured **during an active call**, where a lazily created transport would have shown
   up: BlueZ exports no `/fd#` object and PipeWire creates no `bluez_card`.
   `./scripts/bt-probe.sh --calls` checks all of this in one command.
+
+BlueZ 5.88 adds the codec commands and a voice transport, so the first two no longer hold
+there. From its source, it accepts call audio only while a program has registered a hands-free
+media endpoint. Tether registers none, nor does PipeWire 1.6.12 with `hfp_hf` left out. Calls
+fail on 5.88 in that setup, so this is not measured; see 2026-12-23.
 
 So no WirePlumber configuration is needed for the audio to stay on the phone, and
 "Keeping the phone's audio on the phone" below continues to apply unchanged. One is
@@ -1005,7 +1010,7 @@ checks the daemon does not make.
 | Pairing bonds but the LE half never derives, on a machine with a USB dongle plugged in | Tether used the first powered controller, which is the dongle, not the built-in one | `tether --bt-status` marks the controller in use; `tether --bt-adapter <hciN>` picks another -- see 2026-09-01. A dongle that pairs with a P-192 link key can never derive it -- see 2026-10-17 |
 | The link reads down forever with `br-connection-unknown`, while messages, contacts and notifications all work | This computer offers the iPhone no BR/EDR profile to connect to, and BlueZ only reports a link up while some local profile is connected | Nothing. Tether no longer waits on that link -- see 2026-08-23 below. Call support does not change this: BlueZ's hands-free profile is not one of the local profiles BlueZ counts |
 | The iPhone's audio moves to the computer when Tether connects | The machine advertises itself as a Bluetooth speaker/headset, and iOS routes to it. Not caused by Tether beyond bringing the link up | See "Keeping the phone's audio on the phone" below |
-| With `--bt-phone-audio phone`, the iPhone's audio plays here for a few seconds and then pauses, at each connect | BlueZ 5.88 opens the phone's audio itself 2 s after any BR/EDR link comes up, and Tether can only close it afterwards | Drop `a2dp_sink` from `bluez5.roles`; see "Keeping the phone's audio on the phone" below |
+| With `--bt-phone-audio phone`, the iPhone's audio plays here for a few seconds and then pauses, at each connect | Connecting the phone opens its audio too: Tether's connect asks BlueZ for every service, and BlueZ 5.88 also opens it by itself 2 s after a link comes up without it. Tether can only close it afterwards | Drop `a2dp_sink` from `bluez5.roles`; see "Keeping the phone's audio on the phone" below |
 | After this computer takes the AirPods, the iPhone plays on the computer and needs the AirPods picked in Control Center | `a2dp_sink` makes the computer a speaker for the phone, and iOS falls back to the last one it had | See "Keeping the phone's audio on the phone" below |
 | `tether --bt-calls` reports call control off | PipeWire took the profile *and* its telephony D-Bus service is off, the iPhone reconnected on its own and never opened hands-free, or `bluetoothd` is running without `--experimental` | Either give BlueZ the profile by dropping `hfp_hf` from `bluez5.roles`, or set `bluez5.telephony-dbus-service = true` and let Tether drive PipeWire's gateway -- see "Calls". The daemon retries hands-free once per connection for the second cause; confirm with `busctl --system tree org.bluez \| grep telephony` and `busctl --user tree org.pipewire.Telephony` |
 | Calls stay unavailable on BlueZ 5.88, and `journalctl -u bluetooth` shows `Session setup error: 4` | BlueZ 5.88 drops its own hands-free connection when no audio server registers a hands-free codec with it, which is the case with the recommended roles. The iPhone and the pairing are fine | Wait for a BlueZ fix, or stay on 5.87. Do not re-pair. See 2026-12-23 below |
@@ -1064,6 +1069,10 @@ monitor.bluez.properties = {
 EOF
 systemctl --user restart wireplumber
 ```
+
+**Pair the iPhone before removing `a2dp_sink`, and put it back before pairing again.** blueferry
+found that pairing without it failed with `br-connection-unknown` on BlueZ 5.87, and that connecting
+only AVRCP instead paired without an LE bond, so without notifications. Not tested with Tether.
 
 Then turn Bluetooth off and on on the iPhone. Only one file in `wireplumber.conf.d` should set
 `bluez5.roles`; remove the key from any other. On WirePlumber 0.4 the same setting goes in
@@ -1125,8 +1134,8 @@ in if the iPhone has not. A route picked on the iPhone after that is left alone.
 pauses what the iPhone was playing, as unplugging headphones does. See 2026-10-25 and 2026-12-21.
 
 `phone` closes the stream after it opens; it cannot stop it opening. Each reconnect can play here for about
-3 seconds and then pause the iPhone, and on BlueZ 5.88 it does so on every connect. To prevent it, drop
-`a2dp_sink` as in the section above and give up `here`. See 2026-12-23.
+3 seconds and then pause the iPhone. To prevent it, drop `a2dp_sink` as in the section above and give up `here`.
+See 2026-12-23.
 
 Two things that look like fixes and are not:
 
@@ -4341,15 +4350,21 @@ either profile gets `Forbidden` or `Busy`, the normal cadence stays.
 Not settled: all of it on hardware, including whether the remaining BR/EDR page every 60 s and the 20 ms
 advertising bursts from 2026-12-21 are still audible.
 
-### 2026-12-23 - BlueZ 5.88 opens the phone's audio by itself
+### 2026-12-23 - Two things open the phone's audio on connect
 
 `--bt-phone-audio phone`, `a2dp_sink` on, music on the AirPods from the iPhone. The audio moved here and paused
 twice: at `tetherd` start, and about 30 s later when the hands-free recovery dropped and redialled BR/EDR.
 
-With `tetherd` stopped, `ConnectProfile("0000111f")` alone was followed 2 s later by `<device>/sep3/fd0`. So
-dialling hands-free only does not avoid it. BlueZ 5.88 added a fallback (`f3f03d7285`, `plugins/policy.c`): 2 s
-after a bonded BR/EDR link comes up without A2DP, it connects every service. 5.87 does not have it, and there is no
-option to turn it off. This is from the source and the timing, not from a debug trace.
+bluetoothd debug logging (`pkill -USR2 -x bluetoothd` turns it on) showed two separate causes:
+
+- **Tether's connect.** `Bearer.BREDR1.Connect` and `Device1.Connect` dial every service, `a2dp-source` included. On
+  a reconnect after a Bluetooth toggle on the iPhone, this opened the stream.
+- **BlueZ 5.88.** With `tetherd` stopped, `ConnectProfile("0000111f")` alone brought the link up at 15:03:41.3. At
+  15:03:43.87 bluetoothd logged `policy_grace_timeout() Grace period expired` and dialled `a2dp-source`. The fallback
+  (`f3f03d7285`, `plugins/policy.c`) connects every service 2 s after a bonded BR/EDR link comes up without A2DP.
+  5.87 does not have it, and there is no option to turn it off.
+
+So dialling hands-free only does not help on 5.88. It might on 5.87 and older; not tried.
 
 With `a2dp_sink` removed, no stream opened in 45 s across a start and a redial. bluetoothd logged `a2dp-source
 profile connect failed ... Protocol not available` each time. MAP, PBAP and ANCS stayed up.
@@ -4381,7 +4396,7 @@ bluetoothd starts, against none in 71 starts on 5.87. `btmon` of one attempt:
 
 The iPhone refuses nothing. 5.88 added codec support (`003db64200`, `7edaa61403`): BlueZ always advertises codec
 negotiation, then builds `AT+BAC` from the `MediaEndpoint1` objects registered for hands-free. With none registered the
-list is empty, `available_codecs_update()` fails, and BlueZ reports an error and disconnects. PipeWire 1.6.12 with
+list is empty, `available_codecs_update()` fails (`Failed to get supported codecs`), and BlueZ disconnects. PipeWire 1.6.12 with
 `hfp_hf` left out of `bluez5.roles` registers none, so call control through BlueZ does not work on 5.88 in that setup.
 
 Tether does not work around this. Registering an endpoint should get past it, but BlueZ then also accepts call audio
