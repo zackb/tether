@@ -353,7 +353,7 @@ namespace tether {
             it->second.clipboard_images = true;
     }
 
-    bool ClipboardImageReceiver::start(const std::string& transfer_id, size_t size) {
+    bool ClipboardImageReceiver::start(const std::string& transfer_id, size_t size, bool relay) {
         id_.clear();
         data_.clear();
         if (transfer_id.empty() || size == 0 || size > CLIPBOARD_IMAGE_MAX_BYTES) {
@@ -361,6 +361,7 @@ namespace tether {
             return false;
         }
         id_ = transfer_id;
+        relay_ = relay;
         expected_ = size;
         data_.reserve(size);
         return true;
