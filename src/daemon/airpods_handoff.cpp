@@ -214,7 +214,9 @@ namespace tether {
         auto& s = *state_;
         const auto config = bluetooth::load_config();
         const auto mode = config.airpods_enabled ? config.airpods_pause : bluetooth::PauseMode::Never;
-        switch (bluetooth::ear_media_action(s.prev.ear, state.ear, mode, s.media.holding())) {
+        // while the other host has the buds the card is down, and the reclaim is what resumes
+        const bool resumable = s.media.holding() && !s.holding_buds();
+        switch (bluetooth::ear_media_action(s.prev.ear, state.ear, mode, resumable)) {
         case bluetooth::MediaAction::Pause:
             if (const size_t paused = s.media.pause())
                 debug::log(INFO, "airpods: paused {} player(s), a bud came out", paused);
