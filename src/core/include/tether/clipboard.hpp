@@ -1,6 +1,7 @@
 #pragma once
 
 #include "tether/event_loop.hpp"
+#include <algorithm>
 #include <cerrno>
 #include <fcntl.h>
 #include <functional>
@@ -16,9 +17,11 @@
 namespace tether {
 
     inline constexpr const char* CLIPBOARD_IMAGE_MIME = "image/png";
+    // Offered beside the text by password managers, browsers and `wl-copy --sensitive` to mark a secret.
+    inline constexpr const char* CLIPBOARD_SECRET_MIME = "x-kde-passwordManagerHint";
 
     // MIME type to read from a selection offer. Text wins over an image.
-    // Empty when nothing usable is offered.
+    // Empty when nothing usable is offered, or when the selection is marked secret.
     inline std::string pick_clipboard_mime(const std::vector<std::string>& offered) {
         static const std::vector<std::string> priorities = {"text/plain;charset=utf-8",
                                                             "text/plain;charset=UTF-8",
@@ -28,6 +31,8 @@ namespace tether {
                                                             "TEXT",
                                                             "STRING",
                                                             CLIPBOARD_IMAGE_MIME};
+        if (std::find(offered.begin(), offered.end(), CLIPBOARD_SECRET_MIME) != offered.end())
+            return {};
         for (const auto& p : priorities) {
             for (const auto& m : offered) {
                 if (m == p)

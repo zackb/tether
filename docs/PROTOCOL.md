@@ -95,7 +95,7 @@ The clipboard capabilities allow seamless copying and pasting between the Host (
 }
 ```
 
-**Daemon Behavior**: Fired asynchronously whenever the `wlr_data_control_device` `setDataOffer` informs the daemon that the primary clipboard selection has rotated. Not sent when `clipboard_auto_share` is off; then only `clipboard_send` shares the Host clipboard.
+**Daemon Behavior**: Fired asynchronously whenever the `wlr_data_control_device` `setDataOffer` informs the daemon that the primary clipboard selection has rotated. Not sent when `clipboard_auto_share` is off; then only `clipboard_send` shares the Host clipboard. A selection offering `x-kde-passwordManagerHint` (password managers) is never read, so it is never sent.
 
 ---
 
