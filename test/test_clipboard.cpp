@@ -17,6 +17,11 @@ TEST(ClipboardMimeTest, TextWinsOverImage) {
     EXPECT_EQ(tether::pick_clipboard_mime({"text/html", "image/jpeg"}), "");
 }
 
+TEST(ClipboardMimeTest, SecretsAreNotRead) {
+    EXPECT_EQ(tether::pick_clipboard_mime({"text/plain", "x-kde-passwordManagerHint"}), "");
+    EXPECT_EQ(tether::pick_clipboard_mime({"x-kde-passwordManagerHint", "UTF8_STRING", "image/png"}), "");
+}
+
 namespace {
     // Stand-ins for the generated protocol wrappers, driven without a compositor.
     struct FakeSource {
