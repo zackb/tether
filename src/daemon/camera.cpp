@@ -16,6 +16,7 @@
 #include <tether/log.hpp>
 #include <thread>
 #include <unistd.h>
+#include <utility>
 #include <vector>
 
 extern "C" {
@@ -115,6 +116,16 @@ namespace tether {
             bool ok() const { return !failed_; }
 
             bool matches(const AVFrame* f) const { return f->width == width_ && f->height == height_; }
+
+            // Starts writing to a loopback device that did not exist when this node was created.
+            void find_loopback() {
+                if (loopback_fd_ >= 0)
+                    return;
+                const int fd = open_camera_loopback(width_, height_);
+                pw_thread_loop_lock(loop_);
+                loopback_fd_ = fd;
+                pw_thread_loop_unlock(loop_);
+            }
 
             // Renames the node in place, so apps that picked it keep it.
             void set_description(const std::string& description) {
@@ -270,6 +281,18 @@ namespace tether {
             void operator()(AVFrame* f) const { av_frame_free(&f); }
         };
 
+        // Why SSL_read ended a stream. The socket has a receive timeout, which OpenSSL reports as a retry.
+        const char* end_reason(int ssl_error) {
+            switch (ssl_error) {
+            case SSL_ERROR_ZERO_RETURN:
+                return "stopped on the phone";
+            case SSL_ERROR_WANT_READ:
+                return "no data for 10s; is the Tether app still in the foreground?";
+            default:
+                return "connection lost";
+            }
+        }
+
         void run_stream(int fd, SSL* ssl, std::string buf, std::string description, int fps) {
             // The epoll loop no longer owns this fd; block on it, and give up on a phone that goes quiet.
             fcntl(fd, F_SETFL, fcntl(fd, F_GETFL, 0) & ~O_NONBLOCK);
@@ -289,6 +312,8 @@ namespace tether {
             } else {
                 debug::log(INFO, "camera: streaming \"{}\"", description);
                 char rbuf[65536];
+                const char* ended = "malformed frame";
+                bool first_frame = true;
                 // A replaced stream must stop feeding the shared node, even from frames it already holds.
                 const auto superseded = [fd] {
                     std::lock_guard lock(g_active_mutex);
@@ -311,6 +336,8 @@ namespace tether {
                                 delete g_camera;
                                 g_camera = new PipeWireCamera(description, frame->width, frame->height, fps);
                             }
+                            if (std::exchange(first_frame, false))
+                                g_camera->find_loopback();
                             g_camera->set_description(description);
                             g_camera->push(frame.get());
                         }
@@ -321,11 +348,14 @@ namespace tether {
                         break;
                     }
                     const int r = SSL_read(ssl, rbuf, sizeof(rbuf));
-                    if (r <= 0)
+                    if (r <= 0) {
+                        const int error = SSL_get_error(ssl, r);
+                        ended = superseded() ? "replaced by a new stream" : end_reason(error);
                         break;
+                    }
                     buf.append(rbuf, size_t(r));
                 }
-                debug::log(INFO, "camera: stream ended");
+                debug::log(INFO, "camera: stream ended ({})", ended);
             }
 
             bool replaced;

@@ -170,6 +170,10 @@ namespace tether::bluetooth {
     // Whether a session that has claimed the buds to validate itself should hand ownership straight back.
     bool releases_when_idle(bool local_audio, bool peer_present, bool yielded);
 
+    // How long to wait before asking the buds for notifications again, after `sent` repeats. Empty once they have
+    // reported any state, or when they have been asked often enough.
+    std::optional<int> notification_retry_ms(bool state_seen, int sent);
+
     // Whether the buds are carrying audio for a host other than `local`, folded from one audio-source
     // notification into the previous answer. A source of `None`, and the all-zero address the buds send
     // with it, leave it alone: iOS sends `NONE` every twenty seconds or so during a live call.

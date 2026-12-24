@@ -80,7 +80,8 @@ echo 'options v4l2loopback devices=1 card_label="Tether Camera" exclusive_caps=1
 sudo modprobe v4l2loopback
 .fi
 .PP
-then restart tetherd.
+tetherd starts using the device the next time the phone streams. Restart it to
+make the camera selectable before that.
 .SH FILES
 .TP
 \fB/etc/ufw/applications.d/tether\fR
