@@ -3,6 +3,7 @@
 
 #include <tether/log.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <glib.h>
 #include <sstream>
@@ -42,7 +43,9 @@ namespace tether::audio {
         }
 
         std::string card_name(const std::string& address) {
-            return "bluez_card." + sink_prefix(address).substr(sizeof("bluez_output.") - 1);
+            const std::string name = "bluez_card." + sink_prefix(address).substr(sizeof("bluez_output.") - 1);
+            const std::string listed = name_in(run("pactl list short cards"), name);
+            return listed.empty() ? name : listed;
         }
 
         bool card_reaches(const std::string& card, const std::string& profile) {
@@ -69,8 +72,11 @@ namespace tether::audio {
     std::string bluez_sink(const std::string& address) {
         if (address.empty())
             return {};
-        const std::string prefix = sink_prefix(address);
-        std::istringstream lines(run("pactl list short sinks"));
+        return name_in(run("pactl list short sinks"), sink_prefix(address));
+    }
+
+    std::string name_in(const std::string& listing, const std::string& prefix) {
+        std::istringstream lines(listing);
         for (std::string line; std::getline(lines, line);) {
             // index<TAB>name<TAB>driver...
             const size_t first = line.find('\t');
@@ -78,7 +84,9 @@ namespace tether::audio {
                 continue;
             const size_t second = line.find('\t', first + 1);
             const std::string name = line.substr(first + 1, second - first - 1);
-            if (name.rfind(prefix, 0) == 0)
+            std::string plain = name;
+            std::replace(plain.begin(), plain.end(), ':', '_');
+            if (plain.rfind(prefix, 0) == 0)
                 return name;
         }
         return {};

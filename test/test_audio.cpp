@@ -33,3 +33,18 @@ TEST(Audio, ReadsACardsActiveProfile) {
     EXPECT_EQ(active_profile_in(cards, "bluez_card.02_00_00_00_00_01"), "audio-gateway");
     EXPECT_TRUE(active_profile_in(cards, "bluez_card.00_00_00_00_00_00").empty());
 }
+
+// Audio server versions spell the address differently, and pactl only accepts the listed name.
+TEST(Audio, FindsABluetoothNameInEitherSpelling) {
+    const std::string underscores = "57\talsa_output.pci-0000_c1_00.6.analog-stereo\tPipeWire\tSUSPENDED\n"
+                                    "91\tbluez_output.02_00_00_00_00_02.1\tPipeWire\tRUNNING\n";
+    const std::string colons = "57\talsa_output.pci-0000_c1_00.6.analog-stereo\tPipeWire\tSUSPENDED\n"
+                               "91\tbluez_output.02:00:00:00:00:02\tPipeWire\tRUNNING\n";
+    const std::string prefix = sink_prefix("02:00:00:00:00:02");
+    EXPECT_EQ(name_in(underscores, prefix), "bluez_output.02_00_00_00_00_02.1");
+    EXPECT_EQ(name_in(colons, prefix), "bluez_output.02:00:00:00:00:02");
+    EXPECT_EQ(name_in("45\tbluez_card.02:00:00:00:00:02\tmodule-bluez5-device.c\n", "bluez_card.02_00_00_00_00_02"),
+              "bluez_card.02:00:00:00:00:02");
+    EXPECT_TRUE(name_in(colons, sink_prefix("02:00:00:00:00:03")).empty());
+    EXPECT_TRUE(name_in("", prefix).empty());
+}

@@ -48,6 +48,10 @@ namespace tether::audio {
     std::string active_profile_in(const std::string& cards, const std::string& card);
     std::string volume_in(const std::string& text);
 
+    // The first name in a `pactl list short` listing that starts with `prefix`, as the audio server
+    // spells it. Some versions write the address with colons, so those match underscores.
+    std::string name_in(const std::string& listing, const std::string& prefix);
+
     // Sink name for a Bluetooth address, exposed for tests.
     std::string sink_prefix(const std::string& address);
 
