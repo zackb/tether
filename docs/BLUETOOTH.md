@@ -766,6 +766,9 @@ Kept from before, because they are firmware facts rather than guesses:
   and `tipi_add_device()`.
 - **The notification request and stem config go out again 500ms after every claim**: the firmware
   resets its AAP state on each handoff and silently drops what a session set up before it.
+- **An unanswered notification request is repeated**: the buds can ignore the first one and report no battery,
+  in-ear state or host list until audio plays. With none of them 3 s after setup, it goes out again every 5 s, six
+  times at most (reported by orychalk; not yet seen on our hardware).
 
 #### Disconnect handoff
 

@@ -510,6 +510,16 @@ TEST(AirPods, GivesOwnershipBackWhenNothingIsPlayingHere) {
     EXPECT_FALSE(releases_when_idle(false, true, true));
 }
 
+TEST(AirPods, RepeatsAnUnansweredNotificationRequest) {
+    EXPECT_EQ(notification_retry_ms(false, 0), 3000);
+    EXPECT_EQ(notification_retry_ms(false, 1), 5000);
+    EXPECT_EQ(notification_retry_ms(false, 5), 5000);
+    // Some buds never answer until audio plays.
+    EXPECT_EQ(notification_retry_ms(false, 6), std::nullopt);
+    EXPECT_EQ(notification_retry_ms(true, 0), std::nullopt);
+    EXPECT_EQ(notification_retry_ms(true, 2), std::nullopt);
+}
+
 TEST(AirPods, OwnershipFollowsThePeerTakingTheBuds) {
     EXPECT_EQ(ownership_action(true, false, true), HandoffAction::Release);
     // Given up already: nothing to give up twice.

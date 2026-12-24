@@ -126,6 +126,11 @@ namespace tether::bluetooth {
         // After a claim, before the session's notification request goes out again. The
         // firmware discards anything sent while it is still broadcasting its own state.
         constexpr int CONFIG_RESEND_MS = 500;
+        // The buds sometimes ignore a session's first notification request and then report nothing
+        // until audio plays. How often it is repeated while they stay silent.
+        constexpr int NOTIFICATION_RETRY_FIRST_MS = 3000;
+        constexpr int NOTIFICATION_RETRY_MS = 5000;
+        constexpr int NOTIFICATION_RETRY_MAX = 6;
 
         constexpr int CONNECT_TIMEOUT_MS = 8000;
         constexpr int FIRST_PACKET_TIMEOUT_MS = 8000;
@@ -461,6 +466,12 @@ namespace tether::bluetooth {
 
     bool releases_when_idle(bool local_audio, bool peer_present, bool yielded) {
         return peer_present && !local_audio && !yielded;
+    }
+
+    std::optional<int> notification_retry_ms(bool state_seen, int sent) {
+        if (state_seen || sent >= NOTIFICATION_RETRY_MAX)
+            return std::nullopt;
+        return sent == 0 ? NOTIFICATION_RETRY_FIRST_MS : NOTIFICATION_RETRY_MS;
     }
 
     bool peer_holds_the_audio(bool current, const AudioSourceEvent& event, const std::string& local) {
@@ -1056,6 +1067,22 @@ namespace tether::bluetooth {
             std::vector<std::string> tipi_sent;
             // When the session's notification request is due again after a claim.
             std::optional<clock::time_point> config_at;
+            // When to repeat a notification request the buds have not answered with any state.
+            std::optional<clock::time_point> retry_at;
+            int retries = 0;
+            bool state_seen = false;
+            const auto schedule_retry = [&](clock::time_point from) {
+                retry_at.reset();
+                if (const auto wait = notification_retry_ms(state_seen, retries))
+                    retry_at = from + std::chrono::milliseconds(*wait);
+            };
+            // Battery, in-ear or host list: the request got through.
+            const auto note_state = [&] {
+                if (!state_seen && retries > 0)
+                    debug::log(INFO, "airpods: the buds reported their state after {} repeated request(s)", retries);
+                state_seen = true;
+                retry_at.reset();
+            };
             bool warned_unlisted = false;
             std::optional<bool> owns;
             // Another host is attached to the buds, this machine is playing through them.
@@ -1099,6 +1126,8 @@ namespace tether::bluetooth {
                     timeout = std::min(timeout, until(*idle_release_at));
                 if (config_at)
                     timeout = std::min(timeout, until(*config_at));
+                if (retry_at)
+                    timeout = std::min(timeout, until(*retry_at));
                 const int ready = wait_for(fd, wake_fd, POLLIN, std::max(timeout, 0));
                 if (ready == 0) {
                     drain_wake();
@@ -1133,6 +1162,8 @@ namespace tether::bluetooth {
                     if (stage != Stage::Ready && fired >= due) {
                         if (!advance(fired))
                             break;
+                        if (stage == Stage::Ready)
+                            schedule_retry(fired);
                         continue;
                     }
                     // The firmware drops what a session set up before a handoff, so the
@@ -1143,6 +1174,18 @@ namespace tether::bluetooth {
                             !write_all(fd, STEM_CONFIG, sizeof(STEM_CONFIG)))
                             break;
                         debug::log(DEBUG, "airpods: notification request and stem config re-sent after claiming");
+                        continue;
+                    }
+                    if (retry_at && fired >= *retry_at) {
+                        if (!write_all(fd, REQUEST_NOTIFICATIONS, sizeof(REQUEST_NOTIFICATIONS)) ||
+                            !write_all(fd, STEM_CONFIG, sizeof(STEM_CONFIG)))
+                            break;
+                        ++retries;
+                        debug::log(INFO,
+                                   "airpods: no state from the buds, asking again ({}/{})",
+                                   retries,
+                                   NOTIFICATION_RETRY_MAX);
+                        schedule_retry(fired);
                         continue;
                     }
                     if (idle_release_at && fired >= *idle_release_at) {
@@ -1218,6 +1261,7 @@ namespace tether::bluetooth {
 
                 if (auto peers = parse_connected_devices(buffer.data(), size)) {
                     delivered = true;
+                    note_state();
                     peer_present = note_peers(*peers, peer_states, warned_unlisted, delivered).present;
                     hosts = *peers;
                     if (!register_hosts(fd, *peers, tipi_sent))
@@ -1317,6 +1361,7 @@ namespace tether::bluetooth {
 
                 if (auto ear = parse_ear(buffer.data(), size)) {
                     delivered = true;
+                    note_state();
                     bool reclaim = false;
                     {
                         std::lock_guard<std::mutex> lock(mutex);
@@ -1356,6 +1401,7 @@ namespace tether::bluetooth {
                 }
 
                 delivered = true;
+                note_state();
                 {
                     std::lock_guard<std::mutex> lock(mutex);
                     merge_battery(state.battery, *update);
