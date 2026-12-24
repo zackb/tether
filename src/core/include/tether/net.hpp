@@ -79,14 +79,17 @@ namespace tether {
     // A new start replaces any transfer in progress.
     class ClipboardImageReceiver {
     public:
-        bool start(const std::string& transfer_id, size_t size);
+        // `relay` is whether the finished image should go on to the other peers.
+        bool start(const std::string& transfer_id, size_t size, bool relay = true);
         // False when the chunk is not part of this transfer.
         bool chunk(const std::string& transfer_id, const std::string& b64_data);
         // The PNG once every byte arrived, else empty.
         std::string finish(const std::string& transfer_id);
+        bool relay() const { return relay_; }
 
     private:
         std::string id_;
+        bool relay_ = true;
         size_t expected_ = 0;
         std::string data_;
     };

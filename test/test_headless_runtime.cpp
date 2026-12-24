@@ -317,6 +317,41 @@ namespace {
         EXPECT_FALSE(fs::exists(root / "dialog-invoked"));
     }
 
+    // Computers that are all connected to each other would pass a relayed copy around forever.
+    TEST_F(HeadlessRuntime, ClipboardFromAnotherComputerIsNotRelayed) {
+        Peer local, sender, other;
+        start(local);
+        connect_phone(sender);
+        sender.send({{"command", "pair_request"}, {"device_name", "sender"}});
+        ASSERT_EQ(sender.until("pair_pending").value("command", ""), "pair_pending");
+        local.send({{"command", "accept_device"}, {"fingerprint", tether::Crypto::instance().get_my_fingerprint()}});
+        ASSERT_EQ(sender.until("pair_accepted").value("command", ""), "pair_accepted");
+        connect_phone(other);
+        other.send({{"command", "hello"}, {"features", {"clipboard_image"}}});
+        ASSERT_EQ(other.until("hello").value("command", ""), "hello");
+
+        const std::string png("\x89PNG\r\n\x1a\n", 8);
+        const auto png_data = tether::base64_encode(reinterpret_cast<const unsigned char*>(png.data()), png.size());
+        const auto send_image = [&](const char* kind) {
+            sender.send({{"command", "file_start"}, {"transfer_id", kind}, {"size", png.size()}, {"clipboard", kind}});
+            sender.send({{"command", "file_chunk"}, {"transfer_id", kind}, {"chunk_index", 0}, {"data", png_data}});
+            sender.send({{"command", "file_end"}, {"transfer_id", kind}});
+            EXPECT_EQ(sender.until("file_status").value("status", ""), "success");
+        };
+        const auto relayed = [&] {
+            return other.answers({{"command", "no_such_command"}}, {{"command", "hello"}}, "hello");
+        };
+
+        send_image("updated");
+        EXPECT_EQ(relayed(), "OK");
+        sender.send({{"command", "clipboard_updated"}, {"content", "text"}});
+        EXPECT_EQ(sender.line(), "OK");
+        EXPECT_EQ(relayed(), "OK");
+        // A phone sends to one computer, which passes it on.
+        send_image("set");
+        EXPECT_EQ(relayed(), "file_start file_chunk file_end OK");
+    }
+
     // Two daemons acknowledging each other's acknowledgements would never stop.
     TEST_F(HeadlessRuntime, AcknowledgementFromAPeerIsNotAnswered) {
         Peer local, phone;

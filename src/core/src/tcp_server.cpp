@@ -747,7 +747,8 @@ namespace tether {
         int client_fd, SSL* ssl, ClipboardImageReceiver& image, const std::string& command, nlohmann::json& message) {
         if (command == "file_start") {
             if (message.contains("clipboard"))
-                image.start(message["transfer_id"], message["size"]);
+                // "updated" was copied on another computer, which tells its own peers.
+                image.start(message["transfer_id"], message["size"], message["clipboard"] != "updated");
             else if (g_file_manager)
                 g_file_manager->handle_start(message["transfer_id"], message["filename"], message["size"]);
             return Reply::Ok;
@@ -762,7 +763,8 @@ namespace tether {
         if (const std::string png = image.finish(message["transfer_id"]); !png.empty()) {
             if (g_wayland)
                 g_wayland->copy_image_to_clipboard(png);
-            broadcast_clipboard_image(png, client_fd);
+            if (image.relay())
+                broadcast_clipboard_image(png, client_fd);
             saved = true;
         } else if (g_file_manager) {
             // Report failures too, or the sender waits on the transfer forever.
