@@ -25,6 +25,8 @@ namespace tether {
         constexpr int SINK_QUIET_TIMEOUT_MS = 300;
         // After a rebuilt Bluetooth sink reappears, time for the audio server to move streams back onto it.
         constexpr int SINK_SETTLE_SECONDS = 1;
+        // How long to leave a card that stayed off before switching it on again.
+        constexpr int CARD_RETRY_SECONDS = 4;
     } // namespace
 
     // Shared with the detached handoff threads, which keep it alive.
@@ -82,19 +84,24 @@ namespace tether {
             }
 
             auto* airpods = bluetooth::g_airpods;
-            const bool reclaimed = airpods && (for_play || !airpods->state().peer_busy());
+            bool reclaimed = airpods && (for_play || !airpods->state().peer_busy());
             if (reclaimed && for_play)
                 airpods->take_over();
             else if (reclaimed)
                 airpods->set_ownership(true);
 
             // Buds given up without taking the card down only need the claim.
+            bool sink_back = true;
             if (reclaimed && !address.empty()) {
                 if (profile.empty())
                     profile = audio::release_bluez_card(address);
-                bool sink_back = true;
                 if (!profile.empty()) {
                     sink_back = audio::restore_bluez_card(address, profile);
+                    if (!sink_back && !airpods->state().peer_busy()) {
+                        std::this_thread::sleep_for(std::chrono::seconds(CARD_RETRY_SECONDS));
+                        if (!airpods->state().peer_busy())
+                            sink_back = audio::restore_bluez_card(address, profile);
+                    }
                     if (!sink_back)
                         debug::log(WARN, "airpods: the Bluetooth card for {} did not return to {}", address, profile);
                 }
@@ -102,16 +109,27 @@ namespace tether {
                     sink_back = audio::restore_default_sink(address, SINK_RETURN_TIMEOUT_MS);
                 if (sink_back && !profile.empty())
                     std::this_thread::sleep_for(std::chrono::seconds(SINK_SETTLE_SECONDS));
-                if (!volume.empty() && !audio::set_sink_volume(audio::bluez_sink(address), volume))
-                    debug::log(WARN, "airpods: could not restore the volume on the new sink for {}", address);
-                debug::log(sink_back ? INFO : WARN,
-                           sink_back ? "airpods: took the buds back"
-                                     : "airpods: took the buds back, but their sink did not return");
+                // other host can take the buds again while the sink is being rebuilt
+                if (!profile.empty() && airpods->state().peer_busy()) {
+                    reclaimed = false;
+                    if (const std::string again = audio::release_bluez_card(address); !again.empty())
+                        profile = again;
+                    airpods->set_ownership(false);
+                } else {
+                    if (!volume.empty() && !audio::set_sink_volume(audio::bluez_sink(address), volume))
+                        debug::log(WARN, "airpods: could not restore the volume on the new sink for {}", address);
+                    debug::log(sink_back ? INFO : WARN,
+                               sink_back ? "airpods: took the buds back"
+                                         : "airpods: took the buds back, but their sink did not return");
+                }
             }
             if (!reclaimed)
                 debug::log(INFO, "airpods: the other host is playing through the buds again; leaving them to it");
-            else if (g_media)
+            else if (g_media && sink_back)
                 g_media->resume();
+            else if (g_media)
+                // Resuming without the sink would play through the speakers.
+                g_media->forget();
 
             {
                 std::lock_guard<std::mutex> lock(self->mutex);
