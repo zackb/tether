@@ -788,6 +788,8 @@ namespace {
             {{{"command", "hello"}, {"features", "x"}}, "hello"},
             {{{"command", "clipboard_set"}, {"content", "x"}}, "OK"},
             {{{"command", "clipboard_set"}}, "OK"},
+            {{{"command", "clipboard_updated"}}, "OK"},
+            {{{"command", "clipboard_updated"}, {"content", 5}}, "OK"},
             {{{"command", "open_url"}, {"content", "file:///etc/passwd"}}, "OK"},
             {{{"command", "open_url"}}, "OK"},
             {{{"command", "new_otp"}, {"otp", "123456"}}, "status:ok"},
@@ -805,6 +807,13 @@ namespace {
         };
         for (const auto& [request, expected] : cases)
             EXPECT_EQ(phone.answers(request, marker, "clipboard_content"), expected) << request.dump();
+
+        // Text copied on another computer lands here; an empty clipboard there does not clear this one.
+        for (const char* copied : {"from another computer", ""}) {
+            phone.send({{"command", "clipboard_updated"}, {"content", copied}});
+            phone.send(marker);
+            EXPECT_EQ(phone.until("clipboard_content").value("content", ""), "from another computer");
+        }
 
         // An image tagged for the clipboard goes there, not to Downloads, and comes back as an image.
         phone.send({{"command", "file_start"}, {"transfer_id", "i"}, {"size", png.size()}, {"clipboard", "updated"}});

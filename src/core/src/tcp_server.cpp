@@ -719,6 +719,15 @@ namespace tether {
         return Reply::Ok;
     }
 
+    // Text copied on another computer running Tether. Not relayed: that computer tells its own peers, and
+    // computers that are all connected to each other would pass it around forever.
+    static Reply accept_peer_clipboard(const nlohmann::json& message) {
+        const std::string content = message["content"];
+        if (g_wayland && !content.empty())
+            g_wayland->copy_to_clipboard(content);
+        return Reply::Ok;
+    }
+
     static Reply send_clipboard(int client_fd, SSL* ssl) {
         if (!g_wayland)
             return Reply::Ok;
@@ -779,6 +788,8 @@ namespace tether {
             return start_camera(client_fd, session, message, consumed);
         if (command == "clipboard_set" && message.contains("content"))
             return set_clipboard(client_fd, message);
+        if (command == "clipboard_updated" && message.contains("content"))
+            return accept_peer_clipboard(message);
         if (command == "clipboard_get")
             return send_clipboard(client_fd, session.ssl);
         if (command == "file_start" || command == "file_chunk" || command == "file_end")
