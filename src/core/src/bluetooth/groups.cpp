@@ -58,6 +58,17 @@ namespace tether::bluetooth {
             return out;
         }
 
+        // Whether `word` appears in `text` other than inside a longer word.
+        bool contains_word(const std::string& text, const std::string& word) {
+            const auto is_word = [&](size_t at) {
+                return at < text.size() && std::isalnum(static_cast<unsigned char>(text[at]));
+            };
+            for (size_t at = text.find(word); at != std::string::npos; at = text.find(word, at + 1))
+                if ((at == 0 || !is_word(at - 1)) && !is_word(at + word.size()))
+                    return true;
+            return false;
+        }
+
     } // namespace
 
     bool parse_group_notification(const std::string& title, const std::string& subtitle, GroupInfo& out) {
@@ -145,6 +156,26 @@ namespace tether::bluetooth {
             return Correlation::NoMatch;
         out = info;
         return Correlation::Matched;
+    }
+
+    const MessageNotification* GroupCorrelator::text_for(const std::string& name, int64_t sent) const {
+        const std::string full = trim(name);
+        const std::string first = full.substr(0, full.find(' '));
+        if (first.empty())
+            return nullptr;
+
+        const MessageNotification* match = nullptr;
+        for (const auto& candidate : recent_) {
+            if (std::llabs(candidate.received - sent) > GROUP_CORRELATION_WINDOW_SECONDS ||
+                trim(candidate.body).empty())
+                continue;
+            if (!contains_word(candidate.sender + "\n" + candidate.subtitle + "\n" + candidate.body, first))
+                continue;
+            if (match && match->body != candidate.body)
+                return nullptr;
+            match = &candidate;
+        }
+        return match;
     }
 
     const char* to_string(ReplyEligibility eligibility) {

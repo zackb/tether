@@ -83,6 +83,17 @@ TEST(Journal, RoundTripsAMessage) {
     EXPECT_EQ(restored, original);
 }
 
+TEST(Journal, KeepsAPlaceholderBodyAsThePhoneSentIt) {
+    Message message;
+    message.handle = "1";
+    message.thread_key = "tel:+15551234567";
+    message.body = "\xef\xbf\xbd";
+
+    Message restored;
+    ASSERT_TRUE(deserialize_message_line(serialize_message_line(message), restored));
+    EXPECT_EQ(restored.body, message.body);
+}
+
 TEST(Journal, SerializesToASingleLine) {
     const auto home = scratch("single-line");
     ScopedHome scoped(home);

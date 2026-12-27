@@ -44,6 +44,7 @@ namespace tether::bluetooth {
         std::string subtitle;
         std::string body;
         int64_t received = 0;
+        std::string app_id = {};
     };
 
     enum class Correlation {
@@ -60,6 +61,11 @@ namespace tether::bluetooth {
         void clear();
 
         Correlation correlate(const std::string& body, int64_t now, GroupInfo& out) const;
+
+        // The notification that carries the text of a message `name` sent at `sent`: one
+        // received around then that mentions their first name. Null when there is none,
+        // or when several disagree on the text. Valid until the next observe or expire.
+        const MessageNotification* text_for(const std::string& name, int64_t sent) const;
 
         size_t size() const { return recent_.size(); }
 

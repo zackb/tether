@@ -705,3 +705,22 @@ TEST(BMessage, MultiLineBodyKeepsItsLineBreaks) {
         EXPECT_EQ(parsed.body, "first line\nsecond line");
     }
 }
+
+TEST(Messages, RecognizesAPlaceholderBody) {
+    EXPECT_TRUE(is_placeholder_body("\xef\xbf\xbd"));
+    EXPECT_TRUE(is_placeholder_body(" \xef\xbf\xbc\n"));
+    EXPECT_FALSE(is_placeholder_body(""));
+    EXPECT_FALSE(is_placeholder_body(" "));
+    EXPECT_FALSE(is_placeholder_body("\xef\xbf\xbc look"));
+    EXPECT_FALSE(is_placeholder_body("\xef\xbf"));
+}
+
+TEST(Messages, ShowsReadableTextForAPlaceholderBody) {
+    Message message;
+    message.body = "\xef\xbf\xbd";
+    EXPECT_EQ(to_json(message)["body"], "View this message on your iPhone");
+
+    Thread thread;
+    thread.last_body = message.body;
+    EXPECT_EQ(to_json(thread)["preview"], "View this message on your iPhone");
+}

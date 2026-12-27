@@ -29,6 +29,13 @@ namespace tether::bluetooth {
     // email, or the raw sender ID when it is neither.
     std::string display_address(const VCardParty& party);
 
+    // True when the phone sent stand-in characters instead of the text, as it does
+    // for some App Store purchase requests.
+    bool is_placeholder_body(const std::string& body);
+
+    // The body to show: the text itself, or a pointer to the phone when it sent none.
+    std::string display_body(const std::string& body);
+
     struct Message {
         std::string handle;
         std::string object_path;

@@ -10,6 +10,7 @@ src/core/src/bluetooth/airpods.cpp
 src/core/src/bluetooth/bearer_supervisor.cpp
 src/core/src/bluetooth/connection.cpp
 src/core/src/bluetooth/groups.cpp
+src/core/src/bluetooth/messages.cpp
 src/core/src/bluetooth/objects.cpp
 src/core/src/bluetooth/pairing.cpp
 src/core/src/bluetooth/profile_supervisor.cpp

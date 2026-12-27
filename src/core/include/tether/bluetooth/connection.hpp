@@ -142,6 +142,9 @@ namespace tether::bluetooth {
                                       const std::string& body,
                                       int64_t now);
 
+    // Offers a notification as the text of a message the phone lists without any.
+    void observe_message_text(const ancs::Notification& notification, int64_t now);
+
     // Why a group thread can or cannot be replied to, for the UI to show.
     ReplyEligibility group_reply_status(const std::string& thread_key, std::string& reason);
 

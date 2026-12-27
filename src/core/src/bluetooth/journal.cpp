@@ -48,7 +48,11 @@ namespace tether::bluetooth {
 
     std::string journal_path() { return journal_path(secret::retention()); }
 
-    std::string serialize_message_line(const Message& message) { return secret::seal(dump_lossy(to_json(message))); }
+    std::string serialize_message_line(const Message& message) {
+        nlohmann::json record = to_json(message);
+        record["body"] = message.body;
+        return secret::seal(dump_lossy(record));
+    }
 
     bool deserialize_message_line(const std::string& line, Message& out) {
         std::string text;
