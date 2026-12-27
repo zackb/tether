@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: tether 0.3.10\n"
+"Project-Id-Version: tether 0.3.12\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-20 20:19-0800\n"
+"POT-Creation-Date: 2026-12-26 18:57-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1459,6 +1459,10 @@ msgstr ""
 
 #: src/core/src/bluetooth/groups.cpp
 msgid "No recipients could be resolved for this group."
+msgstr ""
+
+#: src/core/src/bluetooth/messages.cpp
+msgid "View this message on your iPhone"
 msgstr ""
 
 #: src/core/src/bluetooth/objects.cpp

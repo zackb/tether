@@ -4404,3 +4404,15 @@ list is empty, `available_codecs_update()` fails (`Failed to get supported codec
 
 Tether does not work around this. Registering an endpoint should get past it, but BlueZ then also accepts call audio
 here, with nothing to play it. The fix belongs in BlueZ.
+
+### 2026-12-26 - Some App Store requests arrive over MAP without their text
+
+A purchase request from a family member showed as `�` in Messages. That is what the iPhone sends: obexd held the
+message with `Subject` U+FFFD, `Size` 3 and `AttachmentSize` 0. Six stored messages have this body, while other
+requests from the same person arrived as "... asked to get the app ...".
+
+- **The text now comes from the notification**, when exactly one text from an Apple app (Mail excluded) arrived within
+  30 s of the message and mentions the sender's first name.
+- **Otherwise the message reads "View this message on your iPhone".** The journal keeps the original character.
+
+Not settled: which app posts that notification. The log now names it on a match, and records a miss.

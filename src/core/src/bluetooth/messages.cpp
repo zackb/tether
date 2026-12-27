@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
+#include <tether/i18n.hpp>
 
 namespace tether::bluetooth {
 
@@ -44,6 +45,26 @@ namespace tether::bluetooth {
         }
 
     } // namespace
+
+    bool is_placeholder_body(const std::string& body) {
+        bool found = false;
+        for (size_t i = 0; i < body.size();) {
+            // U+FFFC and U+FFFD
+            if (body.compare(i, 3, "\xef\xbf\xbc") == 0 || body.compare(i, 3, "\xef\xbf\xbd") == 0) {
+                found = true;
+                i += 3;
+            } else if (std::isspace(static_cast<unsigned char>(body[i]))) {
+                ++i;
+            } else {
+                return false;
+            }
+        }
+        return found;
+    }
+
+    std::string display_body(const std::string& body) {
+        return is_placeholder_body(body) ? _("View this message on your iPhone") : body;
+    }
 
     std::string display_address(const VCardParty& party) {
         if (party.tel.empty())
@@ -233,7 +254,7 @@ namespace tether::bluetooth {
             {"thread", message.thread_key},
             {"address", message.peer_address},
             {"name", message.peer_name},
-            {"body", message.body},
+            {"body", display_body(message.body)},
             {"timestamp", message.timestamp},
             {"outgoing", message.outgoing},
             {"read", message.read},
@@ -246,7 +267,7 @@ namespace tether::bluetooth {
             {"thread", thread.key},
             {"name", thread.display_name},
             {"address", thread.peer_address},
-            {"preview", collapse_whitespace(thread.last_body)},
+            {"preview", collapse_whitespace(display_body(thread.last_body))},
             {"timestamp", thread.last_timestamp},
             {"unread", thread.unread},
             {"count", thread.count},

@@ -42,6 +42,7 @@ namespace tether::bluetooth {
 
         std::mutex g_group_mutex;
         GroupCorrelator g_correlator;
+        GroupCorrelator g_text_sources;
         GroupRoster g_rosters;
         std::map<std::string, GroupInfo> g_group_info;
         std::atomic<bool> g_group_replies_enabled{false};
@@ -174,6 +175,16 @@ namespace tether::bluetooth {
         std::lock_guard<std::mutex> lock(g_group_mutex);
         g_correlator.observe({sender, subtitle, body, now});
         g_correlator.expire(now);
+    }
+
+    void observe_message_text(const ancs::Notification& notification, int64_t now) {
+        if (notification.app_id.rfind("com.apple.", 0) != 0 || notification.app_id == "com.apple.mobilemail" ||
+            is_placeholder_body(notification.body))
+            return;
+        std::lock_guard<std::mutex> lock(g_group_mutex);
+        g_text_sources.observe(
+            {notification.title, notification.subtitle, notification.body, now, notification.app_id});
+        g_text_sources.expire(now);
     }
 
     ReplyEligibility group_reply_status(const std::string& thread_key, std::string& reason) {
@@ -323,6 +334,26 @@ namespace tether::bluetooth {
             Message message;
             const MapListing* listing;
         };
+
+        // Takes the text of a message the phone listed without any from the
+        // notification that announced it. Caller holds g_messages_mutex.
+        void recover_body(Message& message) {
+            if (message.outgoing || !is_placeholder_body(message.body))
+                return;
+            std::string name = contact_store().name_for(message.thread_key);
+            if (name.empty())
+                name = message.peer_name;
+
+            std::lock_guard<std::mutex> group_lock(g_group_mutex);
+            const MessageNotification* source = g_text_sources.text_for(name, message.timestamp);
+            if (!source) {
+                debug::log(INFO, "bluetooth: message {} has no text and no notification matches it", message.handle);
+                return;
+            }
+            debug::log(
+                INFO, "bluetooth: message {} has no text; using the {} notification", message.handle, source->app_id);
+            message.body = source->body;
+        }
 
         // MAP gives a group message one sender and no conversation
         // identifier. The correlated Messages notification is the only
@@ -747,6 +778,7 @@ namespace tether::bluetooth {
                            redact_address(listing.sender_address),
                            listing.handle);
 
+            recover_body(message);
             assign_group_thread(message, listed_at);
             if (g_messages.add(message))
                 fresh.push_back(message);

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-20 20:19-0800\n"
+"POT-Creation-Date: 2026-12-26 18:57-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Italian\n"
@@ -1631,6 +1631,10 @@ msgstr "\"{0}\" è stato risolto in un indirizzo inutilizzabile: {1}"
 #: src/core/src/bluetooth/groups.cpp
 msgid "No recipients could be resolved for this group."
 msgstr "Non è stato possibile risolvere alcun destinatario per questo gruppo."
+
+#: src/core/src/bluetooth/messages.cpp
+msgid "View this message on your iPhone"
+msgstr "Visualizza questo messaggio sul tuo iPhone"
 
 #: src/core/src/bluetooth/objects.cpp
 msgid "No Bluetooth adapter found."

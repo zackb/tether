@@ -96,7 +96,8 @@ namespace tether {
                 !unknown && bluetooth::recipient_from_thread_key(message.thread_key, recipient, reply_error);
             return NotificationSpec{.app_name = _("Messages"),
                                     .summary = sender_label(message),
-                                    .body = popup_previews_enabled() ? message.body : std::string{},
+                                    .body = popup_previews_enabled() ? bluetooth::display_body(message.body)
+                                                                     : std::string{},
                                     .icons = messages_icons(app_icons_enabled),
                                     .reply_thread = repliable ? message.thread_key : std::string{},
                                     .otp_code = otp,

@@ -365,6 +365,9 @@ static void on_notification(DesktopNotifier& notifier, const bluetooth::ancs::No
             notification.title, notification.subtitle, notification.body, static_cast<int64_t>(std::time(nullptr)));
     }
 
+    if (!notification.pre_existing)
+        bluetooth::observe_message_text(notification, static_cast<int64_t>(std::time(nullptr)));
+
     // A code in the backlog is stale.
     std::string otp;
     if (!notification.pre_existing)

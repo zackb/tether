@@ -141,6 +141,35 @@ TEST(Groups, ExpiryDropsStaleNotifications) {
     EXPECT_EQ(correlator.size(), 0u);
 }
 
+// --- Text for messages that arrive without any ---------------------------
+
+TEST(Groups, FindsTheNotificationCarryingAMessagesText) {
+    GroupCorrelator correlator;
+    correlator.observe(notification("Ask to Buy", "", "Alice asked to get an app", 100));
+    correlator.observe(notification("Reminders", "", "water the plants", 101));
+
+    const MessageNotification* source = correlator.text_for("Alice Smith", 98);
+    ASSERT_NE(source, nullptr);
+    EXPECT_EQ(source->body, "Alice asked to get an app");
+
+    EXPECT_EQ(correlator.text_for("Bob", 98), nullptr);
+    EXPECT_EQ(correlator.text_for("", 98), nullptr);
+    EXPECT_EQ(correlator.text_for("Ali", 98), nullptr) << "must not match inside a longer word";
+}
+
+TEST(Groups, TextMustBeRecentAndUnambiguous) {
+    GroupCorrelator correlator;
+    correlator.observe(notification("Ask to Buy", "", "Alice asked to get an app", 100));
+    EXPECT_EQ(correlator.text_for("Alice", 100 + GROUP_CORRELATION_WINDOW_SECONDS + 1), nullptr);
+    EXPECT_EQ(correlator.text_for("Alice", 100 - GROUP_CORRELATION_WINDOW_SECONDS - 1), nullptr);
+
+    correlator.observe(notification("Ask to Buy", "", "Alice asked to get an app", 101));
+    EXPECT_NE(correlator.text_for("Alice", 100), nullptr) << "a repeat of the same text is not a conflict";
+
+    correlator.observe(notification("Alice", "", "hello", 102));
+    EXPECT_EQ(correlator.text_for("Alice", 100), nullptr);
+}
+
 // --- Reply routing -------------------------------------------------------
 
 TEST(Groups, ResolvesAnUnnamedGroupWhenEveryNameIsUnambiguous) {
