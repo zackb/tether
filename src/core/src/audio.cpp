@@ -32,14 +32,15 @@ namespace tether::audio {
         constexpr int SUBSCRIBE_RETRY_MS = 5000;
 
         // Bounded, because pactl can wait forever on a server that is itself waiting on
-        // BlueZ mid profile change. `ok` reports whether pactl ran and succeeded.
+        // BlueZ mid profile change. In the C locale, because pactl translates the labels parsed here.
+        // `ok` reports whether pactl ran and succeeded.
         std::string run(const char* command, bool* ok = nullptr) {
             gchar* out = nullptr;
             gint status = 0;
             GError* error = nullptr;
             if (ok)
                 *ok = false;
-            const std::string bounded = std::string("timeout 5 ") + command;
+            const std::string bounded = std::string("timeout 5 env LC_ALL=C ") + command;
             if (!g_spawn_command_line_sync(bounded.c_str(), &out, nullptr, &status, &error)) {
                 g_clear_error(&error);
                 g_free(out);
