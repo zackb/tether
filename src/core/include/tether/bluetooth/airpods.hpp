@@ -253,6 +253,10 @@ namespace tether::bluetooth {
     // call, and not while a handoff is already moving them.
     bool takes_over_for_play(std::optional<bool> owns, bool peer_call, bool busy);
 
+    // Whether a call starting here claims the buds it already plays to. Stricter than for a player: a call
+    // program reopens its streams by itself, so it never takes buds that are given up or in use elsewhere.
+    bool claims_for_call(const AirPodsState& state, bool released, bool busy);
+
     // `released` is whether this code is what disconnected them: buds the user
     // took away by hand are never reclaimed. A reclaim outlives `enabled` going
     // false, so turning the feature off mid-call does not strand them.

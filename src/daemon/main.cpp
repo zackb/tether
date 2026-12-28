@@ -19,6 +19,7 @@
 #include <sys/eventfd.h>
 #include <sys/stat.h>
 #include <sys/timerfd.h>
+#include <tether/audio.hpp>
 #include <tether/bluetooth/airpods.hpp>
 #include <tether/bluetooth/config.hpp>
 #include <tether/bluetooth/connection.hpp>
@@ -575,6 +576,7 @@ int main(int argc, char** argv) {
     bluetooth::AirPodsWatcher airpods([&handoff](const bluetooth::AirPodsState& state) { handoff.on_state(state); },
                                       [&handoff](bluetooth::StemPress press) { handoff.on_stem(press); });
     airpods.set_enabled(bt_config.airpods_enabled);
+    std::optional<audio::StreamWatch> streams;
 
     // Tells a bonded phone where to dial when mDNS is blocked.
     std::optional<bluetooth::LanInfoService> lan_info;
@@ -586,6 +588,7 @@ int main(int argc, char** argv) {
         bluetooth::g_airpods = &airpods;
         g_media = &media;
         media.watch([&handoff](const std::string& player, bool playing) { handoff.on_local_play(player, playing); });
+        streams.emplace([&handoff] { handoff.on_streams(); });
         phone_audio.configure(bluetooth::supervised_address(bt_config), bt_config.phone_audio);
         bluetooth::g_phone_audio = &phone_audio;
         loop.addFd(bluez.event_fd(), [&bluez, &handoff, &airpods, &phone_audio, &lan_info](int) {

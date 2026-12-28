@@ -5,9 +5,18 @@
 
 #include <algorithm>
 #include <chrono>
+#include <csignal>
 #include <glib.h>
+#include <map>
+#include <nlohmann/json.hpp>
+#include <optional>
+#include <poll.h>
+#include <set>
 #include <sstream>
+#include <sys/eventfd.h>
+#include <sys/wait.h>
 #include <thread>
+#include <unistd.h>
 
 namespace tether::audio {
 
@@ -18,6 +27,9 @@ namespace tether::audio {
         constexpr int SINK_QUIET_POLL_MS = 25;
         // How long a card takes to report a profile it was switched to.
         constexpr int PROFILE_WAIT_MS = 1500;
+        // One program starting to play is several events.
+        constexpr int STREAM_SETTLE_MS = 500;
+        constexpr int SUBSCRIBE_RETRY_MS = 5000;
 
         // Bounded, because pactl can wait forever on a server that is itself waiting on
         // BlueZ mid profile change. `ok` reports whether pactl ran and succeeded.
@@ -58,6 +70,43 @@ namespace tether::audio {
             return false;
         }
 
+        // Names by index from a `pactl list short` listing.
+        std::map<std::string, std::string> names_by_index(const std::string& listing) {
+            std::map<std::string, std::string> names;
+            std::istringstream lines(listing);
+            for (std::string line; std::getline(lines, line);) {
+                std::istringstream fields(line);
+                std::string index, name;
+                if (std::getline(fields, index, '\t') && std::getline(fields, name, '\t'))
+                    names[index] = name;
+            }
+            return names;
+        }
+
+        // The programs behind the streams of a JSON listing whose device, under `key`, passes `wanted`.
+        std::set<std::string> programs_on(const std::string& streams,
+                                          const char* key,
+                                          const std::string& devices,
+                                          const std::function<bool(const std::string&)>& wanted) {
+            std::set<std::string> programs;
+            const auto names = names_by_index(devices);
+            const auto list = nlohmann::json::parse(streams, nullptr, false);
+            if (!list.is_array())
+                return programs;
+            for (const auto& stream : list) {
+                if (!stream.contains(key) || !stream.contains("properties"))
+                    continue;
+                const auto device = names.find(stream[key].dump());
+                const auto& properties = stream["properties"];
+                if (device == names.end() || !wanted(device->second) || !properties.is_object())
+                    continue;
+                const auto program = properties.find("application.process.binary");
+                if (program != properties.end() && program->is_string())
+                    programs.insert(program->get<std::string>());
+            }
+            return programs;
+        }
+
     } // namespace
 
     std::string sink_prefix(const std::string& address) {
@@ -90,6 +139,122 @@ namespace tether::audio {
                 return name;
         }
         return {};
+    }
+
+    std::string call_app_in(const std::string& source_outputs,
+                            const std::string& sources,
+                            const std::string& sink_inputs,
+                            const std::string& sinks,
+                            const std::string& address) {
+        // A monitor is what a visualizer or screen recorder captures, not a microphone.
+        const auto recording = programs_on(
+            source_outputs, "source", sources, [](const std::string& name) { return !name.ends_with(".monitor"); });
+        const std::string sink = name_in(sinks, sink_prefix(address));
+        if (recording.empty() || sink.empty())
+            return {};
+        for (const auto& program :
+             programs_on(sink_inputs, "sink", sinks, [&](const std::string& name) { return name == sink; })) {
+            if (program != "pipewire" && recording.contains(program))
+                return program;
+        }
+        return {};
+    }
+
+    std::string call_app(const std::string& address) {
+        if (address.empty())
+            return {};
+        const std::string recording = run("pactl --format=json list source-outputs");
+        if (trim(recording).size() <= 2)
+            return {};
+        return call_app_in(recording,
+                           run("pactl list short sources"),
+                           run("pactl --format=json list sink-inputs"),
+                           run("pactl list short sinks"),
+                           address);
+    }
+
+    StreamWatch::StreamWatch(std::function<void()> on_change)
+        : on_change_(std::move(on_change)), stop_fd_(eventfd(0, EFD_CLOEXEC)), thread_([this] { run(); }) {}
+
+    StreamWatch::~StreamWatch() {
+        eventfd_write(stop_fd_, 1);
+        thread_.join();
+        close(stop_fd_);
+    }
+
+    void StreamWatch::run() {
+        using clock = std::chrono::steady_clock;
+        for (;;) {
+            // The event names are translated.
+            gchar** env = g_environ_setenv(g_get_environ(), "LC_ALL", "C", TRUE);
+            const gchar* argv[] = {"pactl", "subscribe", nullptr};
+            GPid pid = 0;
+            int out = -1;
+            GError* error = nullptr;
+            const bool started = g_spawn_async_with_pipes(
+                nullptr,
+                const_cast<gchar**>(argv),
+                env,
+                static_cast<GSpawnFlags>(G_SPAWN_SEARCH_PATH | G_SPAWN_DO_NOT_REAP_CHILD | G_SPAWN_STDERR_TO_DEV_NULL),
+                nullptr,
+                nullptr,
+                &pid,
+                nullptr,
+                &out,
+                nullptr,
+                &error);
+            g_strfreev(env);
+            if (!started) {
+                debug::log(DEBUG, "audio: cannot watch streams: {}", error->message);
+                g_clear_error(&error);
+                return;
+            }
+
+            bool stopping = false;
+            std::string text;
+            std::optional<clock::time_point> due;
+            for (;;) {
+                int timeout = -1;
+                if (due) {
+                    const auto left = std::chrono::ceil<std::chrono::milliseconds>(*due - clock::now());
+                    timeout = std::max(0, static_cast<int>(left.count()));
+                }
+                pollfd fds[] = {{stop_fd_, POLLIN, 0}, {out, POLLIN, 0}};
+                const int ready = poll(fds, 2, timeout);
+                if (ready < 0 && errno != EINTR)
+                    break;
+                if (ready > 0 && fds[0].revents) {
+                    stopping = true;
+                    break;
+                }
+                if (due && clock::now() >= *due) {
+                    due.reset();
+                    on_change_();
+                    continue;
+                }
+                if (ready <= 0 || !fds[1].revents)
+                    continue;
+                char buffer[4096];
+                const ssize_t size = read(out, buffer, sizeof(buffer));
+                if (size <= 0)
+                    break;
+                text.append(buffer, static_cast<size_t>(size));
+                const size_t end = text.rfind('\n');
+                if (end == std::string::npos)
+                    continue;
+                const std::string_view lines = std::string_view(text).substr(0, end);
+                if (!due && (lines.find("source-output") != lines.npos || lines.find("sink-input") != lines.npos))
+                    due = clock::now() + std::chrono::milliseconds(STREAM_SETTLE_MS);
+                text.erase(0, end + 1);
+            }
+            close(out);
+            kill(pid, SIGKILL);
+            waitpid(pid, nullptr, 0);
+            g_spawn_close_pid(pid);
+            pollfd stop{stop_fd_, POLLIN, 0};
+            if (stopping || poll(&stop, 1, SUBSCRIBE_RETRY_MS) > 0)
+                return;
+        }
     }
 
     bool set_default_sink(const std::string& name) {

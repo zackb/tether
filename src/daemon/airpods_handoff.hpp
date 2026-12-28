@@ -26,6 +26,8 @@ namespace tether {
         // MediaControl::watch callback: a player starting here takes the buds.
         void on_local_play(const std::string& player, bool playing);
 
+        void on_streams();
+
         // The phone's call list changed.
         void on_calls(const nlohmann::json& calls);
 
