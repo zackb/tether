@@ -97,3 +97,21 @@ TEST(Audio, ReportsStreamChanges) {
     }
     std::filesystem::remove_all(dir);
 }
+
+// Stands in for a pactl that translates its labels, as it does in most languages.
+TEST(Audio, ReadsTheCardProfileInAnyLanguage) {
+    const auto dir = std::filesystem::temp_directory_path() / ("tether-pactl-lang-" + std::to_string(getpid()));
+    std::filesystem::create_directories(dir);
+    std::ofstream(dir / "pactl") << R"(#!/bin/sh
+[ "$LC_ALL" = C ] && label="Active Profile" || label="Aktives Profil"
+[ "$*" = "list cards" ] && printf 'Card #1\n\tName: bluez_card.02_00_00_00_00_02\n\t%s: a2dp-sink\n' "$label"
+exit 0
+)";
+    std::filesystem::permissions(dir / "pactl", std::filesystem::perms::owner_all);
+    {
+        tether::testing::ScopedEnv path("PATH", dir.string() + ":" + std::getenv("PATH"));
+        tether::testing::ScopedEnv locale("LC_ALL", std::string("de_DE.UTF-8"));
+        EXPECT_EQ(release_bluez_card("02:00:00:00:00:02"), "a2dp-sink");
+    }
+    std::filesystem::remove_all(dir);
+}
