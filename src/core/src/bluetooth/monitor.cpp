@@ -27,9 +27,7 @@ namespace tether::bluetooth {
     BluezMonitor* g_bluez = nullptr;
 
     namespace {
-        // BlueZ emits PropertiesChanged continuously during discovery (RSSI churn
-        // above all). Coalesce bursts into one refresh instead of re-reading the
-        // whole object tree per signal.
+        // Coalesce bursts of signals into one refresh instead of re-reading the whole object tree per signal.
         constexpr guint REFRESH_DEBOUNCE_MS = 250;
     } // namespace
 
@@ -100,14 +98,23 @@ namespace tether::bluetooth {
 
         void on_bluez_signal(GDBusConnection*,
                              const gchar*,
-                             const gchar*,
+                             const gchar* object_path,
                              const gchar*,
                              const gchar* signal_name,
                              GVariant* parameters,
                              gpointer user_data) {
-            if (g_strcmp0(signal_name, "PropertiesChanged") != 0)
+            auto* impl = static_cast<MonitorState*>(user_data);
+            if (g_strcmp0(signal_name, "PropertiesChanged") != 0) {
                 log_adapter_change(signal_name, parameters);
-            static_cast<MonitorState*>(user_data)->schedule_refresh();
+            } else {
+                std::lock_guard<std::mutex> lock(impl->mutex);
+                const auto& devices = impl->objects.devices;
+                const auto device = std::find_if(
+                    devices.begin(), devices.end(), [&](const Device& d) { return d.path == object_path; });
+                if (!affects_objects(parameters, device != devices.end() && device->apple_nearby))
+                    return;
+            }
+            impl->schedule_refresh();
         }
 
         void on_disconnected(GDBusConnection*,

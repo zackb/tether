@@ -5,6 +5,7 @@
 #include <tether/service.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -385,6 +386,33 @@ namespace tether::bluetooth {
         default:
             return "unknown";
         }
+    }
+
+    bool affects_objects(GVariant* parameters, bool apple_nearby) {
+        if (!parameters || !g_variant_is_of_type(parameters, G_VARIANT_TYPE("(sa{sv}as)")))
+            return true;
+        static constexpr std::array NOISE = {
+            "RSSI", "TxPower", "ManufacturerData", "ServiceData", "AdvertisingData", "AdvertisingFlags"};
+        const auto noise = [](const char* name) {
+            return std::any_of(NOISE.begin(), NOISE.end(), [&](const char* n) { return g_strcmp0(n, name) == 0; });
+        };
+
+        const char* interface = nullptr;
+        GVariant* changed = nullptr;
+        GVariantIter* invalidated = nullptr;
+        g_variant_get(parameters, "(&s@a{sv}as)", &interface, &changed, &invalidated);
+        bool affects = g_strcmp0(interface, IFACE_DEVICE) != 0;
+        GVariantIter iter;
+        g_variant_iter_init(&iter, changed);
+        const char* name = nullptr;
+        while (!affects && g_variant_iter_next(&iter, "{&sv}", &name, nullptr))
+            affects = !noise(name);
+        while (!affects && g_variant_iter_next(invalidated, "&s", &name))
+            affects = !noise(name);
+        affects = affects || (!apple_nearby && has_apple_nearby_advertisement(changed));
+        g_variant_iter_free(invalidated);
+        g_variant_unref(changed);
+        return affects;
     }
 
     BluezObjects parse_managed_objects(GVariant* reply) {
