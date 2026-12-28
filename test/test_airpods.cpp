@@ -510,6 +510,29 @@ TEST(AirPods, GivesOwnershipBackWhenNothingIsPlayingHere) {
     EXPECT_FALSE(releases_when_idle(false, true, true));
 }
 
+TEST(AirPods, ACallHereClaimsOnlyFreeBuds) {
+    AirPodsState state;
+    state.status = AirPodsStatus::Live;
+    state.owns = false;
+    EXPECT_TRUE(claims_for_call(state, false, false));
+    EXPECT_FALSE(claims_for_call(state, true, false)) << "given up to another host";
+    EXPECT_FALSE(claims_for_call(state, false, true)) << "a handoff is moving them";
+
+    auto changed = state;
+    changed.owns = true;
+    EXPECT_FALSE(claims_for_call(changed, false, false));
+    changed = state;
+    changed.peer_call = true;
+    EXPECT_FALSE(claims_for_call(changed, false, false));
+    changed = state;
+    changed.peer_audio = true;
+    changed.peer_holds_audio = true;
+    EXPECT_FALSE(claims_for_call(changed, false, false));
+    changed = state;
+    changed.status = AirPodsStatus::Connecting;
+    EXPECT_FALSE(claims_for_call(changed, false, false));
+}
+
 TEST(AirPods, RepeatsAnUnansweredNotificationRequest) {
     EXPECT_EQ(notification_retry_ms(false, 0), 3000);
     EXPECT_EQ(notification_retry_ms(false, 1), 5000);

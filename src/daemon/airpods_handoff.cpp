@@ -48,6 +48,9 @@ namespace tether {
         // the buds offer ownership to this machine instead of only to the phone.
         std::atomic<bool> native_handoff{false};
 
+        // A program here has a call in the buds.
+        std::atomic<bool> in_call{false};
+
         // Last state seen by on_state; watcher thread only.
         struct {
             bluetooth::EarState ear;
@@ -261,7 +264,7 @@ namespace tether {
         auto* airpods = bluetooth::g_airpods;
         if (!airpods || !g_media)
             return;
-        airpods->set_streaming(!g_media->playing().empty());
+        airpods->set_streaming(s.in_call.load() || !g_media->playing().empty());
         const auto config = bluetooth::load_config();
         if (!playing || !s.native_handoff.load() || !config.airpods_enabled || !config.airpods_handoff)
             return;
@@ -284,6 +287,35 @@ namespace tether {
             g_media->pause();
         }
         s.reclaim(true);
+    }
+
+    void AirPodsHandoff::on_streams() {
+        auto& s = *state_;
+        auto* airpods = bluetooth::g_airpods;
+        if (!airpods || !g_media)
+            return;
+        const auto config = bluetooth::load_config();
+        const bool enabled = s.native_handoff.load() && config.airpods_enabled && config.airpods_handoff;
+        const std::string app = enabled ? audio::call_app(airpods->state().address) : std::string{};
+        if (s.in_call.exchange(!app.empty()) == !app.empty())
+            return;
+        // Calls are mostly not MPRIS players, so the other hosts are told here.
+        airpods->set_streaming(!app.empty() || !g_media->playing().empty());
+        if (app.empty()) {
+            debug::log(INFO, "airpods: the call here ended");
+            return;
+        }
+
+        const auto state = airpods->state();
+        {
+            std::lock_guard<std::mutex> lock(s.mutex);
+            if (!bluetooth::claims_for_call(state, !s.released.empty(), s.busy)) {
+                debug::log(INFO, "airpods: {} started a call here, ownership left as it is", app);
+                return;
+            }
+        }
+        debug::log(INFO, "airpods: {} started a call here, taking the buds", app);
+        airpods->take_over();
     }
 
     void AirPodsHandoff::on_calls(const nlohmann::json& calls) {

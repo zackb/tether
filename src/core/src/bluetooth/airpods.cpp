@@ -464,6 +464,11 @@ namespace tether::bluetooth {
         return owns != true && !peer_call && !busy;
     }
 
+    bool claims_for_call(const AirPodsState& state, bool released, bool busy) {
+        return state.status == AirPodsStatus::Live && !released && !state.peer_busy() &&
+               takes_over_for_play(state.owns, state.peer_call, busy);
+    }
+
     bool releases_when_idle(bool local_audio, bool peer_present, bool yielded) {
         return peer_present && !local_audio && !yielded;
     }

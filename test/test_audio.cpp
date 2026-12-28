@@ -1,5 +1,13 @@
+#include "scoped_env.hpp"
+
+#include <chrono>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <future>
 #include <gtest/gtest.h>
 #include <tether/audio.hpp>
+#include <unistd.h>
 
 using namespace tether::audio;
 
@@ -47,4 +55,45 @@ TEST(Audio, FindsABluetoothNameInEitherSpelling) {
               "bluez_card.02:00:00:00:00:02");
     EXPECT_TRUE(name_in(colons, sink_prefix("02:00:00:00:00:03")).empty());
     EXPECT_TRUE(name_in("", prefix).empty());
+}
+
+TEST(Audio, FindsTheProgramWithACallInTheBuds) {
+    const std::string sources = "57\talsa_output.pci-0000_c1_00.6.analog-stereo.monitor\tPipeWire\n"
+                                "58\talsa_input.pci-0000_c1_00.6.analog-stereo\tPipeWire\n"
+                                "121\tbluez_input.02:00:00:00:00:02\tPipeWire\n";
+    const std::string sinks = "57\talsa_output.pci-0000_c1_00.6.analog-stereo\tPipeWire\n"
+                              "175\tbluez_output.02_00_00_00_00_02.1\tPipeWire\n";
+    const auto stream = [](const char* key, int device, const std::string& program) {
+        return "[{\"index\":1,\"" + std::string(key) + "\":" + std::to_string(device) +
+               ",\"properties\":{\"application.process.binary\":\"" + program + "\"}}]";
+    };
+    const auto app = [&](const std::string& recording, const std::string& playing) {
+        return call_app_in(recording, sources, playing, sinks, "02:00:00:00:00:02");
+    };
+    const auto to_buds = stream("sink", 175, "firefox");
+
+    EXPECT_EQ(app(stream("source", 58, "firefox"), to_buds), "firefox");
+    EXPECT_EQ(app(stream("source", 121, "firefox"), to_buds), "firefox");
+    EXPECT_EQ(app(stream("source", 57, "firefox"), to_buds), "") << "a monitor is not a microphone";
+    EXPECT_EQ(app(stream("source", 58, "obs"), to_buds), "") << "music while another program records";
+    EXPECT_EQ(app(stream("source", 58, "firefox"), stream("sink", 57, "firefox")), "") << "a call on the speakers";
+    EXPECT_EQ(app(stream("source", 58, "pipewire"), stream("sink", 175, "pipewire")), "");
+    EXPECT_EQ(app("[]", to_buds), "");
+    EXPECT_EQ(app("not json", "[{\"sink\":175,\"properties\":5}]"), "");
+}
+
+// Stands in for pactl: one stream event, then silence until it is stopped.
+TEST(Audio, ReportsStreamChanges) {
+    const auto dir = std::filesystem::temp_directory_path() / ("tether-pactl-" + std::to_string(getpid()));
+    std::filesystem::create_directories(dir);
+    std::ofstream(dir / "pactl") << "#!/bin/sh\necho \"Event 'new' on client #1\"\n"
+                                    "echo \"Event 'new' on source-output #2\"\nexec sleep 30\n";
+    std::filesystem::permissions(dir / "pactl", std::filesystem::perms::owner_all);
+    {
+        tether::testing::ScopedEnv path("PATH", dir.string() + ":" + std::getenv("PATH"));
+        std::promise<void> changed;
+        StreamWatch watch([&] { changed.set_value(); });
+        EXPECT_EQ(changed.get_future().wait_for(std::chrono::seconds(5)), std::future_status::ready);
+    }
+    std::filesystem::remove_all(dir);
 }

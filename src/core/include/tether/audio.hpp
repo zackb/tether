@@ -1,6 +1,8 @@
 #pragma once
 
+#include <functional>
 #include <string>
+#include <thread>
 
 // The audio server, through pactl, which both PulseAudio and PipeWire answer.
 // Every call is a no-op returning empty when pactl is not installed.
@@ -43,6 +45,35 @@ namespace tether::audio {
     // makes the audio server move it to the speakers, heard as a burst of whatever was
     // playing. False when it is still running at the deadline.
     bool sink_quiet(const std::string& sink, int timeout_ms);
+
+    // The program that has a call in this Bluetooth device ("firefox"), empty when none does: one with a
+    // microphone open that also plays to the device.
+    std::string call_app(const std::string& address);
+
+    // Runs `on_change` on its own thread shortly after any program starts, moves or stops a stream.
+    class StreamWatch {
+    public:
+        explicit StreamWatch(std::function<void()> on_change);
+        ~StreamWatch();
+
+        StreamWatch(const StreamWatch&) = delete;
+        StreamWatch& operator=(const StreamWatch&) = delete;
+
+    private:
+        void run();
+
+        std::function<void()> on_change_;
+        int stop_fd_;
+        std::thread thread_;
+    };
+
+    // Finds call_app() in `pactl --format=json list source-outputs` and `sink-inputs`, and in
+    // `pactl list short sources` and `sinks`. Exposed for tests.
+    std::string call_app_in(const std::string& source_outputs,
+                            const std::string& sources,
+                            const std::string& sink_inputs,
+                            const std::string& sinks,
+                            const std::string& address);
 
     // Parsers for `pactl list cards` and `pactl get-sink-volume`, exposed for tests.
     std::string active_profile_in(const std::string& cards, const std::string& card);

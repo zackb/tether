@@ -735,6 +735,10 @@ above. No timer decides anything, and it does not need call control.
   `peer_holds_audio`, so a peer has to report playing and get the audio again before this machine
   lets go. Players that leave `PlaybackStatus` empty (Chromium without
   Plasma Browser Integration) are not seen.
+- **A call starting here claims them too** (`claims_for_call()`): a program with a microphone open that plays to the
+  buds, found in the audio server's streams because calls are rarely MPRIS players. The other hosts hear that
+  something plays here until it ends. It only claims buds that are already here and free; if the phone is using them,
+  nothing happens, because call programs reopen their streams by themselves. Not yet checked on hardware.
 - **A yield request from another host** releases at once, without waiting for the verdict.
 - **Losing the owner bit pauses local playback** on the spot, whoever took it.
 - Every change in whether something plays here goes to the other hosts (`set_streaming()`).
