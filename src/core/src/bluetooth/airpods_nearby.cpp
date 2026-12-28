@@ -14,10 +14,22 @@ namespace tether::bluetooth {
 
     WearAction
         WearTracker::on_advert(bool worn, std::optional<int16_t> rssi, std::chrono::steady_clock::time_point now) {
-        const auto before = std::exchange(worn_, worn);
-        if (!before)
+        if (!worn_) {
+            worn_ = worn;
             return WearAction::First;
-        if (!worn || *before)
+        }
+        if (!worn) {
+            if (!*worn_)
+                return WearAction::None;
+            if (!out_since_)
+                out_since_ = now;
+            if (now - *out_since_ < WEAR_OUT_AFTER)
+                return WearAction::None;
+            worn_ = false;
+            return WearAction::TakenOut;
+        }
+        out_since_.reset();
+        if (std::exchange(*worn_, true))
             return WearAction::None;
         if (connect_at_ && now - *connect_at_ < WEAR_MIN_INTERVAL)
             return WearAction::TooSoon;
@@ -204,6 +216,9 @@ namespace tether::bluetooth {
                 break;
             case WearAction::TooSoon:
                 debug::log(INFO, "airpods: buds put in, would not connect: too soon after the last time");
+                break;
+            case WearAction::TakenOut:
+                debug::log(INFO, "airpods: buds taken out ({})", strength);
                 break;
             }
         }

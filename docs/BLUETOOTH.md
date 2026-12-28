@@ -600,7 +600,9 @@ Around the case there are several a second. While worn they are rare: 3 in 20 s 
 With `airpods_auto_connect` on and no AirPods connected here, `tetherd` listens for these with a passive
 `AdvertisementMonitor1` on `4C 00 07`, and only logs what it would do: `buds put in, would connect`. A pair counts as put
 in when it goes from no bud worn to any bud worn. The first advert after listening starts only sets the baseline, a
-signal under -72 dBm is ignored, and two connects are at least 30 s apart.
+signal under -72 dBm is ignored, and two connects are at least 30 s apart. One bud can still report "not worn" after the
+other has reported "worn" (seen 0.3 s apart on 2026-12-28), so the buds count as taken out only after 2 s of "not worn"
+with no "worn" in between.
 
 ### Stem press
 

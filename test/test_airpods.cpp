@@ -569,25 +569,47 @@ TEST(AirPods, ConnectsOncePerWear) {
     EXPECT_EQ(tracker.on_advert(false, -40, start + 1s), WearAction::None);
     EXPECT_EQ(tracker.on_advert(true, -40, start + 2s), WearAction::Connect);
     EXPECT_EQ(tracker.on_advert(true, -40, start + 2s), WearAction::None);
-    // The other bud's older report, then its next one.
-    EXPECT_EQ(tracker.on_advert(false, -40, start + 3s), WearAction::None);
-    EXPECT_EQ(tracker.on_advert(true, -40, start + 4s), WearAction::TooSoon);
+    EXPECT_EQ(tracker.on_advert(false, -40, start + 5s), WearAction::None);
+    EXPECT_EQ(tracker.on_advert(false, -40, start + 7s), WearAction::TakenOut);
+    EXPECT_EQ(tracker.on_advert(false, -40, start + 8s), WearAction::None);
+    EXPECT_EQ(tracker.on_advert(true, -40, start + 9s), WearAction::TooSoon);
+    tracker.on_advert(false, -40, start + 60s);
+    tracker.on_advert(false, -40, start + 62s);
+    EXPECT_EQ(tracker.on_advert(true, WEAR_MIN_RSSI, start + 63s), WearAction::Connect);
+}
+
+// One bud can still report "not worn" after the other has reported "worn".
+TEST(AirPods, AnOldReportIsNotTakingTheBudsOut) {
+    using namespace std::chrono_literals;
+    const std::chrono::steady_clock::time_point start{};
+    WearTracker tracker;
+    tracker.on_advert(false, -40, start);
+    ASSERT_EQ(tracker.on_advert(true, -40, start + 1s), WearAction::Connect);
     EXPECT_EQ(tracker.on_advert(false, -40, start + 60s), WearAction::None);
-    EXPECT_EQ(tracker.on_advert(true, WEAR_MIN_RSSI, start + 61s), WearAction::Connect);
+    EXPECT_EQ(tracker.on_advert(true, -40, start + 60300ms), WearAction::None);
+    // A single one says nothing, however long the silence after it, and two apart do not add up.
+    EXPECT_EQ(tracker.on_advert(false, -40, start + 70s), WearAction::None);
+    EXPECT_EQ(tracker.on_advert(true, -40, start + 80s), WearAction::None);
+    EXPECT_EQ(tracker.on_advert(false, -40, start + 81s), WearAction::None);
+    EXPECT_EQ(tracker.on_advert(true, -40, start + 82s), WearAction::None);
 }
 
 TEST(AirPods, DoesNotConnectBudsAlreadyWornOrOutOfReach) {
+    using namespace std::chrono_literals;
+    const std::chrono::steady_clock::time_point start{};
     WearTracker worn;
-    EXPECT_EQ(worn.on_advert(true, -40, {}), WearAction::First);
-    EXPECT_EQ(worn.on_advert(true, -40, {}), WearAction::None);
+    EXPECT_EQ(worn.on_advert(true, -40, start), WearAction::First);
+    EXPECT_EQ(worn.on_advert(true, -40, start), WearAction::None);
 
     WearTracker far;
-    far.on_advert(false, -40, {});
-    EXPECT_EQ(far.on_advert(true, WEAR_MIN_RSSI - 1, {}), WearAction::Weak);
+    far.on_advert(false, -40, start);
+    EXPECT_EQ(far.on_advert(true, WEAR_MIN_RSSI - 1, start), WearAction::Weak);
     // Coming closer is not putting them in.
-    EXPECT_EQ(far.on_advert(true, -40, {}), WearAction::None);
-    far.on_advert(false, -40, {});
-    EXPECT_EQ(far.on_advert(true, std::nullopt, {}), WearAction::Weak);
+    EXPECT_EQ(far.on_advert(true, -40, start), WearAction::None);
+
+    WearTracker unknown;
+    unknown.on_advert(false, std::nullopt, start);
+    EXPECT_EQ(unknown.on_advert(true, std::nullopt, start), WearAction::Weak);
 }
 
 TEST(AirPods, RepeatsAnUnansweredNotificationRequest) {
