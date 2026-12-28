@@ -533,6 +533,33 @@ TEST(AirPods, ACallHereClaimsOnlyFreeBuds) {
     EXPECT_FALSE(claims_for_call(changed, false, false));
 }
 
+// Captured 2026-12-28 from AirPods Pro 3 not connected here, with the encrypted half blanked.
+TEST(AirPods, ReadsWhetherTheBudsAreWornFromTheirAdvert) {
+    std::vector<uint8_t> advert = {0x07, 0x19, 0x01, 0x27, 0x20, 0x35, 0x87, 0xb9, 0x39, 0x00, 0x04};
+    advert.resize(27);
+    const auto with = [&](uint8_t status) {
+        advert[5] = status;
+        return parse_airpods_advert(advert.data(), advert.size());
+    };
+    using Advert = AirPodsAdvert;
+    // Case open with both buds in it, as each bud reports it, before and after wearing them.
+    for (const uint8_t status : {0x34, 0x35, 0x55, 0x75, 0x15, 0x14})
+        EXPECT_EQ(with(status), (Advert{.worn = false, .put_away = true})) << int(status);
+    // One bud out of the case, in the hand.
+    for (const uint8_t status : {0x31, 0x51, 0x71, 0x11})
+        EXPECT_EQ(with(status), (Advert{.worn = false, .put_away = false})) << int(status);
+    // One bud in an ear, with the other in the case or in the hand, then both in.
+    for (const uint8_t status : {0x33, 0x53, 0x73, 0x13, 0x23, 0x03, 0x2b, 0x0b})
+        EXPECT_EQ(with(status), (Advert{.worn = true, .put_away = false})) << int(status);
+
+    for (size_t size = 0; size < advert.size(); ++size)
+        EXPECT_EQ(parse_airpods_advert(advert.data(), size), std::nullopt) << size;
+    // Another Apple advert that shares the type byte.
+    std::vector<uint8_t> other = {0x07, 0x11, 0x06};
+    other.resize(19);
+    EXPECT_EQ(parse_airpods_advert(other.data(), other.size()), std::nullopt);
+}
+
 TEST(AirPods, RepeatsAnUnansweredNotificationRequest) {
     EXPECT_EQ(notification_retry_ms(false, 0), 3000);
     EXPECT_EQ(notification_retry_ms(false, 1), 5000);

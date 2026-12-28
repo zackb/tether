@@ -354,6 +354,19 @@ namespace tether::bluetooth {
         return static_cast<AncMode>(mode);
     }
 
+    std::optional<AirPodsAdvert> parse_airpods_advert(const uint8_t* data, size_t len) {
+        constexpr uint8_t PREFIX[] = {0x07, 0x19, 0x01};
+        constexpr size_t ADVERT_BYTES = 27;
+        constexpr size_t STATUS_OFFSET = 5;
+        // The sending bud, and the other one.
+        constexpr uint8_t IN_EAR = 0x02 | 0x08;
+        constexpr uint8_t BOTH_IN_CASE = 0x04;
+        if (len != ADVERT_BYTES || !starts_with(data, len, PREFIX, sizeof(PREFIX)))
+            return std::nullopt;
+        const uint8_t status = data[STATUS_OFFSET];
+        return AirPodsAdvert{.worn = (status & IN_EAR) != 0, .put_away = (status & BOTH_IN_CASE) != 0};
+    }
+
     std::optional<std::vector<AapPeer>> parse_connected_devices(const uint8_t* data, size_t len) {
         if (data == nullptr || len < CONNECTED_DEVICES_COUNT_OFFSET + 1)
             return std::nullopt;

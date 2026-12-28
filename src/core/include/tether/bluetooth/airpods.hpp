@@ -158,6 +158,20 @@ namespace tether::bluetooth {
     // offset 6 and the secondary at 7.
     std::optional<EarState> parse_ear(const uint8_t* data, size_t len);
 
+    // What the buds broadcast to anyone nearby, connected or not. Each bud sends its own.
+    struct AirPodsAdvert {
+        // At least one bud is in an ear.
+        bool worn = false;
+        // Both buds are in the case.
+        bool put_away = false;
+
+        bool operator==(const AirPodsAdvert&) const = default;
+    };
+
+    // Decodes Apple manufacturer data (company 0x004C) holding a proximity advert:
+    //   07 19 01 [model, 2] [status] [battery] [charging, case] [lid] [color] [connection] [encrypted, 16]
+    std::optional<AirPodsAdvert> parse_airpods_advert(const uint8_t* data, size_t len);
+
     // Decodes a connected-devices notification:
     //   04 00 04 00 2E 00 [?] [?] [count] ([mac] * 6 [role] [state]) * count
     // The MAC is in display order here and least-significant byte first in the
