@@ -112,6 +112,7 @@ namespace tether::bluetooth {
         j["airpods_enabled"] = config.airpods_enabled;
         j["airpods_pause"] = to_string(config.airpods_pause);
         j["airpods_handoff"] = config.airpods_handoff;
+        j["airpods_auto_connect"] = config.airpods_auto_connect;
         j["lock_on_away"] = config.lock_on_away;
         j["lock_away_seconds"] = config.lock_away_seconds;
         j["lock_command"] = config.lock_command;
@@ -150,6 +151,7 @@ namespace tether::bluetooth {
             config.airpods_enabled = j.value("airpods_enabled", false);
             config.airpods_pause = pause_mode_from_string(j.value("airpods_pause", ""));
             config.airpods_handoff = j.value("airpods_handoff", false);
+            config.airpods_auto_connect = j.value("airpods_auto_connect", false);
             config.lock_on_away = j.value("lock_on_away", false);
             config.yield_when_inactive = j.value("yield_when_inactive", false);
             // A short timeout would hand the phone away during a pause in typing.

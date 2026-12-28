@@ -94,6 +94,7 @@ TEST(BluetoothConfig, RoundTrips) {
     config.lock_away_seconds = 45;
     config.lock_command = "hyprlock";
     config.airpods_enabled = true;
+    config.airpods_auto_connect = true;
     config.lan_scope = tether::bluetooth::LanScope::All;
     config.trusted_networks = {{"3f1c-uuid", "Home WiFi"}};
     config.declined_networks = {"9a2b-uuid"};
@@ -122,6 +123,7 @@ TEST(BluetoothConfig, DefaultsToAncsEnabled) {
     EXPECT_TRUE(config.clipboard_auto_share);
     // AirPods are not managed until asked: the channel takes one client per machine.
     EXPECT_FALSE(config.airpods_enabled);
+    EXPECT_FALSE(config.airpods_auto_connect);
     // Locking the screen is never assumed; logind performs it once switched on.
     EXPECT_FALSE(config.lock_on_away);
     EXPECT_EQ(config.lock_away_seconds, AWAY_LOCK_GRACE_SECONDS);

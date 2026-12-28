@@ -772,7 +772,11 @@ Kept from before, because they are firmware facts rather than guesses:
   resets its AAP state on each handoff and silently drops what a session set up before it.
 - **An unanswered notification request is repeated**: the buds can ignore the first one and report no battery,
   in-ear state or host list until audio plays. With none of them 3 s after setup, it goes out again every 5 s, six
-  times at most (reported by orychalk; not yet seen on our hardware).
+  times at most (reported by orychalk; seen on Pro 3 on 2026-12-28, answered at the first repeat).
+- **The buds' identity key is asked for once per pair**, only with `airpods_auto_connect` on: `04 00 04 00 30 00 05 00`,
+  answered by `04 00 04 00 31 00 [count]` and `[type] 00 [length] 00 [key]` entries, type `0x01` being the identity key.
+  It recognises the buds' adverts, whose address keeps changing. Stored at mode 0600 in `airpods_keys.json` in the state
+  directory, never logged (from orychalk's notes).
 
 #### Disconnect handoff
 
