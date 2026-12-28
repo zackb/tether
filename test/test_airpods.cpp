@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include <tether/bluetooth/airpods.hpp>
+#include <tether/bluetooth/airpods_nearby.hpp>
 
 using namespace tether::bluetooth;
 
@@ -558,6 +559,35 @@ TEST(AirPods, ReadsWhetherTheBudsAreWornFromTheirAdvert) {
     std::vector<uint8_t> other = {0x07, 0x11, 0x06};
     other.resize(19);
     EXPECT_EQ(parse_airpods_advert(other.data(), other.size()), std::nullopt);
+}
+
+TEST(AirPods, ConnectsOncePerWear) {
+    using namespace std::chrono_literals;
+    const std::chrono::steady_clock::time_point start{};
+    WearTracker tracker;
+    EXPECT_EQ(tracker.on_advert(false, -40, start), WearAction::First);
+    EXPECT_EQ(tracker.on_advert(false, -40, start + 1s), WearAction::None);
+    EXPECT_EQ(tracker.on_advert(true, -40, start + 2s), WearAction::Connect);
+    EXPECT_EQ(tracker.on_advert(true, -40, start + 2s), WearAction::None);
+    // The other bud's older report, then its next one.
+    EXPECT_EQ(tracker.on_advert(false, -40, start + 3s), WearAction::None);
+    EXPECT_EQ(tracker.on_advert(true, -40, start + 4s), WearAction::TooSoon);
+    EXPECT_EQ(tracker.on_advert(false, -40, start + 60s), WearAction::None);
+    EXPECT_EQ(tracker.on_advert(true, WEAR_MIN_RSSI, start + 61s), WearAction::Connect);
+}
+
+TEST(AirPods, DoesNotConnectBudsAlreadyWornOrOutOfReach) {
+    WearTracker worn;
+    EXPECT_EQ(worn.on_advert(true, -40, {}), WearAction::First);
+    EXPECT_EQ(worn.on_advert(true, -40, {}), WearAction::None);
+
+    WearTracker far;
+    far.on_advert(false, -40, {});
+    EXPECT_EQ(far.on_advert(true, WEAR_MIN_RSSI - 1, {}), WearAction::Weak);
+    // Coming closer is not putting them in.
+    EXPECT_EQ(far.on_advert(true, -40, {}), WearAction::None);
+    far.on_advert(false, -40, {});
+    EXPECT_EQ(far.on_advert(true, std::nullopt, {}), WearAction::Weak);
 }
 
 TEST(AirPods, RepeatsAnUnansweredNotificationRequest) {

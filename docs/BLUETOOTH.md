@@ -597,6 +597,11 @@ product id, low byte first (`27 20`). Each bud uses its own changing address, wh
 Around the case there are several a second. While worn they are rare: 3 in 20 s with the iPhone playing, and none for
 8 s in another run, so silence says nothing.
 
+With `airpods_auto_connect` on and no AirPods connected here, `tetherd` listens for these with a passive
+`AdvertisementMonitor1` on `4C 00 07`, and only logs what it would do: `buds put in, would connect`. A pair counts as put
+in when it goes from no bud worn to any bud worn. The first advert after listening starts only sets the baseline, a
+signal under -72 dBm is ignored, and two connects are at least 30 s apart.
+
 ### Stem press
 
 ```

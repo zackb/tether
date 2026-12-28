@@ -249,6 +249,9 @@ namespace tether::bluetooth {
     // result for null or unexpected input rather than throwing.
     BluezObjects parse_managed_objects(GVariant* reply);
 
+    // What Apple's company id carries in a Device1 property dictionary's ManufacturerData; empty without it.
+    std::vector<uint8_t> apple_manufacturer_data(GVariant* device_props);
+
     // Whether an org.freedesktop.DBus.Properties `PropertiesChanged` body can change anything read above. Signal
     // strength and broadcast data change several times a second for every device nearby. `apple_nearby` is what the
     // device already reads as: only its first Nearby Info advert matters.
