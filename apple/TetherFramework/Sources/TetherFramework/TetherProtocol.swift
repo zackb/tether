@@ -43,22 +43,35 @@ public enum TetherProtocol {
     // Lines that fail JSON parsing (e.g. the daemon's bare `OK\n` response)
     // are silently skipped.
     public static func decode(buffer: inout Data) -> [TetherMessage] {
+        var scanned = 0
+        return decode(buffer: &buffer, scanned: &scanned)
+    }
+
+    // `scanned` is how much of `buffer` is already known to hold no newline. Keep it
+    // beside the buffer and start both empty: a large message arrives in many reads,
+    // and searching it from the start on each one costs more than the network does.
+    static func decode(buffer: inout Data, scanned: inout Int) -> [TetherMessage] {
         var messages: [TetherMessage] = []
+        var consumed = 0
 
-        while let newlineIndex = buffer.firstIndex(of: newline) {
-            let lineData = buffer[buffer.startIndex..<newlineIndex]
-            buffer = Data(buffer[buffer.index(after: newlineIndex)...])
+        while let end = buffer.withUnsafeBytes({ $0[scanned...].firstIndex(of: newline) }) {
+            let line = Data(buffer.dropFirst(consumed).prefix(end - consumed))
+            consumed = end + 1
+            scanned = consumed
 
-            guard !lineData.isEmpty else { continue }
+            guard !line.isEmpty else { continue }
 
             do {
-                let message = try decoder.decode(TetherMessage.self, from: Data(lineData))
-                messages.append(message)
+                messages.append(try decoder.decode(TetherMessage.self, from: line))
             } catch {
                 // Non-JSON lines (like "OK") are silently ignored.
             }
         }
 
+        if consumed > 0 {
+            buffer = Data(buffer.dropFirst(consumed))
+        }
+        scanned = buffer.count
         return messages
     }
 }
