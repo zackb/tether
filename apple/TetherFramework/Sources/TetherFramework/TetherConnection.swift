@@ -43,6 +43,7 @@ public final class TetherConnection {
 
     private var connection: NWConnection?
     private var receiveBuffer = Data()
+    private var receiveScanned = 0
 
     // Callback invoked on the main queue for each decoded message.
     public var onMessage: ((TetherMessage) -> Void)?
@@ -123,6 +124,7 @@ public final class TetherConnection {
         }
         connection = nil
         receiveBuffer = Data()
+        receiveScanned = 0
         serverFingerprint = ""
     }
 
@@ -187,7 +189,7 @@ public final class TetherConnection {
 
             if let data = content, !data.isEmpty {
                 self.receiveBuffer.append(data)
-                let messages = TetherProtocol.decode(buffer: &self.receiveBuffer)
+                let messages = TetherProtocol.decode(buffer: &self.receiveBuffer, scanned: &self.receiveScanned)
                 for msg in messages {
                     self.onMessage?(msg)
                 }
