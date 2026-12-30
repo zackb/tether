@@ -268,11 +268,23 @@ namespace tether {
 
         Reply bt_airpods(const Request& request) { return reply_with(request, build_bt_airpods()); }
 
-        // Unlike the other settings, these three send no "OK": the bt_status event is the only answer.
+        // Unlike the other settings, these four send no "OK": the bt_status event is the only answer.
         Reply bt_airpods_enable(const Request& request) {
             const auto config = update_config([&](auto& c) { c.airpods_enabled = enabled(request, false); });
             if (bluetooth::g_airpods)
                 bluetooth::g_airpods->set_enabled(config.airpods_enabled);
+            if (bluetooth::g_bluez)
+                bluetooth::g_bluez->wake();
+            publish_bt_status();
+            return Reply::Sent;
+        }
+
+        Reply bt_airpods_auto_connect(const Request& request) {
+            const auto config = update_config([&](auto& c) { c.airpods_auto_connect = enabled(request, false); });
+            if (bluetooth::g_airpods)
+                bluetooth::g_airpods->set_auto_connect(config.airpods_auto_connect);
+            if (bluetooth::g_bluez)
+                bluetooth::g_bluez->wake();
             publish_bt_status();
             return Reply::Sent;
         }
@@ -630,6 +642,7 @@ namespace tether {
 
                 {"bt_airpods", {bt_airpods}},
                 {"bt_airpods_enable", {bt_airpods_enable, {"enabled"}}},
+                {"bt_airpods_auto_connect", {bt_airpods_auto_connect, {"enabled"}}},
                 {"bt_airpods_handoff", {bt_airpods_handoff, {"enabled"}}},
                 {"bt_airpods_pause", {bt_airpods_pause, {"mode"}}},
                 {"bt_airpods_mode", {bt_airpods_mode, {"mode"}}},

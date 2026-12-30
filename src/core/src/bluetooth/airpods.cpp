@@ -1,4 +1,5 @@
 #include "tether/bluetooth/airpods.hpp"
+#include "tether/bluetooth/airpods_keys.hpp"
 
 #include <tether/i18n.hpp>
 #include <tether/log.hpp>
@@ -68,6 +69,7 @@ namespace tether::bluetooth {
         constexpr uint8_t SET_FEATURES[] = {
             0x04, 0x00, 0x04, 0x00, 0x4d, 0x00, 0xd7, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
         constexpr uint8_t REQUEST_NOTIFICATIONS[] = {0x04, 0x00, 0x04, 0x00, 0x0f, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff};
+        constexpr uint8_t REQUEST_KEYS[] = {0x04, 0x00, 0x04, 0x00, 0x30, 0x00, 0x05, 0x00};
 
         // Ownership, the two packets Apple's own handoff turns on.
         constexpr uint8_t CLAIM[] = {0x04, 0x00, 0x04, 0x00, 0x09, 0x00, 0x06, 0x01, 0x00, 0x00, 0x00};
@@ -349,6 +351,19 @@ namespace tether::bluetooth {
         if (mode < static_cast<uint8_t>(AncMode::Off) || mode > static_cast<uint8_t>(AncMode::Adaptive))
             return std::nullopt;
         return static_cast<AncMode>(mode);
+    }
+
+    std::optional<AirPodsAdvert> parse_airpods_advert(const uint8_t* data, size_t len) {
+        constexpr uint8_t PREFIX[] = {0x07, 0x19, 0x01};
+        constexpr size_t ADVERT_BYTES = 27;
+        constexpr size_t STATUS_OFFSET = 5;
+        // The sending bud, and the other one.
+        constexpr uint8_t IN_EAR = 0x02 | 0x08;
+        constexpr uint8_t BOTH_IN_CASE = 0x04;
+        if (len != ADVERT_BYTES || !starts_with(data, len, PREFIX, sizeof(PREFIX)))
+            return std::nullopt;
+        const uint8_t status = data[STATUS_OFFSET];
+        return AirPodsAdvert{.worn = (status & IN_EAR) != 0, .put_away = (status & BOTH_IN_CASE) != 0};
     }
 
     std::optional<std::vector<AapPeer>> parse_connected_devices(const uint8_t* data, size_t len) {
@@ -735,6 +750,7 @@ namespace tether::bluetooth {
         bool config_resend_due = false;
         bool stopping = false;
         bool enabled = true;
+        bool auto_connect = false;
 
         int wake_fd = -1;
         std::thread worker;
@@ -742,6 +758,11 @@ namespace tether::bluetooth {
         void wake() {
             const uint64_t one = 1;
             [[maybe_unused]] const ssize_t written = ::write(wake_fd, &one, sizeof(one));
+        }
+
+        bool wants_key() {
+            std::lock_guard<std::mutex> lock(mutex);
+            return auto_connect;
         }
 
         void drain_wake() {
@@ -1088,6 +1109,8 @@ namespace tether::bluetooth {
                 state_seen = true;
                 retry_at.reset();
             };
+            // The key that recognises these buds while they are not connected is asked for once.
+            bool key_wanted = !load_airpods_key(address);
             bool warned_unlisted = false;
             std::optional<bool> owns;
             // Another host is attached to the buds, this machine is playing through them.
@@ -1108,6 +1131,13 @@ namespace tether::bluetooth {
             std::array<uint8_t, 1024> buffer{};
             while (!retargeted(address)) {
                 const auto now = clock::now();
+                // Not before the buds have reported anything: they drop requests until then.
+                if (key_wanted && state_seen && stage == Stage::Ready && wants_key()) {
+                    key_wanted = false;
+                    if (!write_all(fd, REQUEST_KEYS, sizeof(REQUEST_KEYS)))
+                        break;
+                    debug::log(DEBUG, "airpods: asked for the buds' identity key");
+                }
                 {
                     std::lock_guard<std::mutex> lock(mutex);
                     if (config_resend_due) {
@@ -1263,6 +1293,12 @@ namespace tether::bluetooth {
                 if (starts_with(buffer.data(), size, CONNECTED_DEVICES_PREFIX, sizeof(CONNECTED_DEVICES_PREFIX)) ||
                     starts_with(buffer.data(), size, AUDIO_SOURCE_PREFIX, sizeof(AUDIO_SOURCE_PREFIX)))
                     debug::log(TRACE, "airpods: rx {}", hex(buffer.data(), size));
+
+                if (const auto key = parse_identity_key(buffer.data(), size)) {
+                    if (save_airpods_key(address, *key))
+                        debug::log(INFO, "airpods: stored the buds' identity key");
+                    continue;
+                }
 
                 if (auto peers = parse_connected_devices(buffer.data(), size)) {
                     delivered = true;
@@ -1549,6 +1585,14 @@ namespace tether::bluetooth {
             if (impl_->enabled == enabled)
                 return;
             impl_->enabled = enabled;
+        }
+        impl_->wake();
+    }
+
+    void AirPodsWatcher::set_auto_connect(bool auto_connect) {
+        {
+            std::lock_guard<std::mutex> lock(impl_->mutex);
+            impl_->auto_connect = auto_connect;
         }
         impl_->wake();
     }

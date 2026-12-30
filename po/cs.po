@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-26 18:57-0800\n"
+"POT-Creation-Date: 2026-12-29 16:07-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Czech\n"
@@ -90,6 +90,14 @@ msgstr "Tether spravuje AirPods."
 #: src/cli/bt_commands.cpp
 msgid "Tether has released the AirPods channel for another program."
 msgstr "Tether uvolnil kanál AirPods pro jiný program."
+
+#: src/cli/bt_commands.cpp
+msgid "AirPods will connect when they are put in near this computer."
+msgstr "AirPods se připojí, když si je nasadíte poblíž tohoto počítače."
+
+#: src/cli/bt_commands.cpp
+msgid "AirPods will not connect on their own."
+msgstr "AirPods se nebudou připojovat samy."
 
 #: src/cli/bt_commands.cpp
 msgid ""
@@ -1110,6 +1118,10 @@ msgid ""
 msgstr ""
 "Pozastavit místní přehrávání při vyjmutí AirPodu: never, one-removed, both-"
 "removed."
+
+#: src/cli/options.cpp
+msgid "Connect the AirPods when they are put in near this computer: on or off."
+msgstr "Připojit AirPods, když si je nasadíte poblíž tohoto počítače: on nebo off."
 
 #: src/cli/options.cpp
 msgid "Hand the AirPods to the iPhone during a call: on or off."
@@ -2419,6 +2431,18 @@ msgid "Neither bud is in."
 msgstr "Žádné sluchátko není v uchu."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid ""
+"Connect them here once with this on, so Tether can recognize them. If "
+"several computers are nearby, turn it on for only one."
+msgstr "Jednou je sem připojte se zapnutou touto volbou, aby je Tether dokázal rozpoznat. Pokud je poblíž více počítačů, zapněte ji jen na jednom."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid ""
+"Needs BlueZ's experimental features. Run tether --bt-setup to see how to "
+"turn them on."
+msgstr "Vyžaduje experimentální funkce BlueZ. Jak je zapnout, zjistíte příkazem tether --bt-setup."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "The buds are handed over with Apple's own handoff."
 msgstr "AirPods se předávají vlastním předáním od Applu."
 
@@ -2810,6 +2834,10 @@ msgid ""
 msgstr ""
 "Pozastaví vše, co se na tomto počítači přehrává, a znovu to spustí, jakmile "
 "si sluchátka nasadíte. Obnoví se pouze přehrávání, které pozastavil Tether."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "Connect the AirPods when they are put in"
+msgstr "Připojit AirPods, když si je nasadíte"
 
 #: src/gtk/devices_view.cpp src/gtk/main.cpp src/tui/calls.cpp
 msgid "Calls"

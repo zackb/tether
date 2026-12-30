@@ -582,6 +582,33 @@ case -- and it combines with the charging bits, so a pod charging in an open cas
 unknown, never as 0%. A notification carries only what changed, so anything it leaves out
 keeps its previous level.
 
+### Adverts
+
+Out of the case, or in it with the lid open, each bud broadcasts Apple manufacturer data, connected to a host or not:
+
+```
+07 19 01 [model, 2] [status] [battery] [charging, case] [lid] [color] [connection] [encrypted, 16]
+```
+
+Status bits: `0x02` the sending bud is in an ear, `0x08` the other bud is, `0x04` both are in the case. Checked on
+Pro 3 on 2026-12-28 against a timed run of taking them out, wearing them and putting them back. The model is the USB
+product id, low byte first (`27 20`). Each bud uses its own changing address, which the identity key resolves.
+
+Around the case there are several a second. While worn they are rare: 3 in 20 s with the iPhone playing, and none for
+8 s in another run, so silence says nothing.
+
+With `tether --bt-airpods-auto-connect on` and no AirPods connected here, `tetherd` listens for these with a passive
+`AdvertisementMonitor1` on `4C 00 07`, and connects a pair that is put in. A pair counts as put in when it goes from no
+bud worn to any bud worn. The first advert after listening starts only sets the baseline, a signal under -72 dBm is
+ignored, and two connects are at least 30 s apart. One bud can still report "not worn" after the other has reported
+"worn" (seen 0.3 s apart on 2026-12-28), so the buds count as taken out only after 2 s of "not worn" with no "worn" in
+between.
+
+There is one attempt per wear and no retry. Nothing is connected while the phone has a call (known only with call control
+on) or was handed the buds for one, or while pairing or scanning. After this computer hung up on the buds
+(`Reason.Local`, which also covers switching the adapter off) they are left alone until an advert shows both in the case.
+Audio ownership stays with whoever has it. With several computers in reach, turn this on for one: each would connect.
+
 ### Stem press
 
 ```
@@ -772,7 +799,11 @@ Kept from before, because they are firmware facts rather than guesses:
   resets its AAP state on each handoff and silently drops what a session set up before it.
 - **An unanswered notification request is repeated**: the buds can ignore the first one and report no battery,
   in-ear state or host list until audio plays. With none of them 3 s after setup, it goes out again every 5 s, six
-  times at most (reported by orychalk; not yet seen on our hardware).
+  times at most (reported by orychalk; seen on Pro 3 on 2026-12-28, answered at the first repeat).
+- **The buds' identity key is asked for once per pair**, only with `--bt-airpods-auto-connect on`:
+  `04 00 04 00 30 00 05 00`, answered by `04 00 04 00 31 00 [count]` and `[type] 00 [length] 00 [key]` entries, type
+  `0x01` being the identity key. It recognises the buds' adverts, whose address keeps changing. Stored at mode 0600 in
+  `airpods_keys.json` in the state directory, never logged (from orychalk's notes).
 
 #### Disconnect handoff
 

@@ -112,11 +112,14 @@ namespace tether {
         if (!ssl)
             return -1;
         constexpr int STALL_LIMIT = 5000;
+        // One TLS record per call: SSL_write reports nothing until all it was given is
+        // written, which would make a slow peer look stalled.
+        constexpr int RECORD_BYTES = 16 * 1024;
         int total_written = 0;
         int stalls = 0;
         const char* p = static_cast<const char*>(buf);
         while (total_written < num) {
-            int n = SSL_write(ssl, p + total_written, num - total_written);
+            int n = SSL_write(ssl, p + total_written, std::min(num - total_written, RECORD_BYTES));
             if (n <= 0) {
                 int err = SSL_get_error(ssl, n);
                 if (err == SSL_ERROR_WANT_WRITE || err == SSL_ERROR_WANT_READ) {

@@ -71,6 +71,7 @@ Out of the box, Linux offers itself to the iPhone as a Bluetooth speaker. The iP
 Use the iPhone as a webcam. Open the Camera tab in the iOS app and tap **Start Streaming**. The desktop gets a PipeWire camera named after the phone. Keep the app open while streaming, because iOS turns the camera off for apps in the background.
 
 - **Chromium/Chrome:** enable `chrome://flags/#enable-webrtc-pipewire-camera`.
+- **Edge:** has no such flag; start it with `--enable-features=WebRtcPipeWireCamera`.
 - **Firefox:** set `media.webrtc.camera.allow-pipewire` to `true` in `about:config`.
 - **OBS:** add a *Video Capture Device (PipeWire)* source.
 - **Apps that only use V4L2** (such as native Zoom and Discord): try `pw-v4l2 <app>`, or set up a webcam device as in `man tetherd`.

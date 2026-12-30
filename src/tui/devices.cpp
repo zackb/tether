@@ -1174,6 +1174,23 @@ namespace tether::tui {
                     rows.push_back(row);
                 }
 
+                const bool auto_connect = bt_status_.value("airpods_auto_connect", false);
+                const bool can_auto_connect = bt_status_.value("airpods_auto_connect_available", false);
+                rows.push_back(blank_row());
+                rows.push_back(toggle_row(_("Connect the AirPods when they are put in"),
+                                          auto_connect,
+                                          managed && can_auto_connect,
+                                          [auto_connect] {
+                                              app::send(
+                                                  {{"command", "bt_airpods_auto_connect"}, {"enabled", !auto_connect}});
+                                          }));
+                rows.push_back(text_row(
+                    can_auto_connect
+                        ? _("Connect them here once with this on, so Tether can recognize them. If several computers "
+                            "are nearby, turn it on for only one.")
+                        : _("Needs BlueZ's experimental features. Run tether --bt-setup to see how to turn them on."),
+                    Tone::Muted));
+
                 // Ownership handoff runs off the buds' own state; only the
                 // disconnect fallback needs the iPhone's call state.
                 const bool apple_id = bt_status_.value("apple_device_id", false);

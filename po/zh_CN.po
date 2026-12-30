@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-26 18:57-0800\n"
+"POT-Creation-Date: 2026-12-29 16:07-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Simplified Chinese\n"
@@ -87,6 +87,14 @@ msgstr "Tether 正在管理 AirPods。"
 #: src/cli/bt_commands.cpp
 msgid "Tether has released the AirPods channel for another program."
 msgstr "Tether 已释放 AirPods 通道，供其他程序使用。"
+
+#: src/cli/bt_commands.cpp
+msgid "AirPods will connect when they are put in near this computer."
+msgstr "在这台电脑附近戴上 AirPods 时会自动连接。"
+
+#: src/cli/bt_commands.cpp
+msgid "AirPods will not connect on their own."
+msgstr "AirPods 不会自动连接。"
 
 #: src/cli/bt_commands.cpp
 msgid ""
@@ -1072,6 +1080,10 @@ msgid ""
 "Pause local playback when an AirPod is removed: never, one-removed, both-"
 "removed."
 msgstr "取下 AirPod 时暂停本机播放：never、one-removed、both-removed。"
+
+#: src/cli/options.cpp
+msgid "Connect the AirPods when they are put in near this computer: on or off."
+msgstr "在这台电脑附近戴上 AirPods 时连接：on 或 off。"
 
 #: src/cli/options.cpp
 msgid "Hand the AirPods to the iPhone during a call: on or off."
@@ -2320,6 +2332,18 @@ msgid "Neither bud is in."
 msgstr "未佩戴耳机。"
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid ""
+"Connect them here once with this on, so Tether can recognize them. If "
+"several computers are nearby, turn it on for only one."
+msgstr "请在开启此选项的情况下在这里连接一次，以便 Tether 识别它们。如果附近有多台电脑，请只在其中一台上开启。"
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid ""
+"Needs BlueZ's experimental features. Run tether --bt-setup to see how to "
+"turn them on."
+msgstr "需要 BlueZ 的实验性功能。运行 tether --bt-setup 查看如何开启。"
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "The buds are handed over with Apple's own handoff."
 msgstr "使用 Apple 原生的移交方式交出 AirPods。"
 
@@ -2700,6 +2724,10 @@ msgid ""
 msgstr ""
 "暂停本机正在播放的内容，并在耳机重新戴上时继续播放。仅恢复由 Tether 暂停的播"
 "放。"
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "Connect the AirPods when they are put in"
+msgstr "戴上时连接 AirPods"
 
 #: src/gtk/devices_view.cpp src/gtk/main.cpp src/tui/calls.cpp
 msgid "Calls"

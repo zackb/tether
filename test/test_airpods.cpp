@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include <tether/bluetooth/airpods.hpp>
+#include <tether/bluetooth/airpods_nearby.hpp>
 
 using namespace tether::bluetooth;
 
@@ -531,6 +532,93 @@ TEST(AirPods, ACallHereClaimsOnlyFreeBuds) {
     changed = state;
     changed.status = AirPodsStatus::Connecting;
     EXPECT_FALSE(claims_for_call(changed, false, false));
+}
+
+// Captured 2026-12-28 from AirPods Pro 3 not connected here, with the encrypted half blanked.
+TEST(AirPods, ReadsWhetherTheBudsAreWornFromTheirAdvert) {
+    std::vector<uint8_t> advert = {0x07, 0x19, 0x01, 0x27, 0x20, 0x35, 0x87, 0xb9, 0x39, 0x00, 0x04};
+    advert.resize(27);
+    const auto with = [&](uint8_t status) {
+        advert[5] = status;
+        return parse_airpods_advert(advert.data(), advert.size());
+    };
+    using Advert = AirPodsAdvert;
+    // Case open with both buds in it, as each bud reports it, before and after wearing them.
+    for (const uint8_t status : {0x34, 0x35, 0x55, 0x75, 0x15, 0x14})
+        EXPECT_EQ(with(status), (Advert{.worn = false, .put_away = true})) << int(status);
+    // One bud out of the case, in the hand.
+    for (const uint8_t status : {0x31, 0x51, 0x71, 0x11})
+        EXPECT_EQ(with(status), (Advert{.worn = false, .put_away = false})) << int(status);
+    // One bud in an ear, with the other in the case or in the hand, then both in.
+    for (const uint8_t status : {0x33, 0x53, 0x73, 0x13, 0x23, 0x03, 0x2b, 0x0b})
+        EXPECT_EQ(with(status), (Advert{.worn = true, .put_away = false})) << int(status);
+
+    for (size_t size = 0; size < advert.size(); ++size)
+        EXPECT_EQ(parse_airpods_advert(advert.data(), size), std::nullopt) << size;
+    // Another Apple advert that shares the type byte.
+    std::vector<uint8_t> other = {0x07, 0x11, 0x06};
+    other.resize(19);
+    EXPECT_EQ(parse_airpods_advert(other.data(), other.size()), std::nullopt);
+}
+
+TEST(AirPods, ConnectsOncePerWear) {
+    using namespace std::chrono_literals;
+    const std::chrono::steady_clock::time_point start{};
+    WearTracker tracker;
+    EXPECT_EQ(tracker.on_advert(false, -40, start), WearAction::First);
+    EXPECT_EQ(tracker.on_advert(false, -40, start + 1s), WearAction::None);
+    EXPECT_EQ(tracker.on_advert(true, -40, start + 2s), WearAction::Connect);
+    EXPECT_EQ(tracker.on_advert(true, -40, start + 2s), WearAction::None);
+    EXPECT_EQ(tracker.on_advert(false, -40, start + 5s), WearAction::None);
+    EXPECT_EQ(tracker.on_advert(false, -40, start + 7s), WearAction::TakenOut);
+    EXPECT_EQ(tracker.on_advert(false, -40, start + 8s), WearAction::None);
+    EXPECT_EQ(tracker.on_advert(true, -40, start + 9s), WearAction::TooSoon);
+    tracker.on_advert(false, -40, start + 60s);
+    tracker.on_advert(false, -40, start + 62s);
+    EXPECT_EQ(tracker.on_advert(true, WEAR_MIN_RSSI, start + 63s), WearAction::Connect);
+}
+
+// One bud can still report "not worn" after the other has reported "worn".
+TEST(AirPods, AnOldReportIsNotTakingTheBudsOut) {
+    using namespace std::chrono_literals;
+    const std::chrono::steady_clock::time_point start{};
+    WearTracker tracker;
+    tracker.on_advert(false, -40, start);
+    ASSERT_EQ(tracker.on_advert(true, -40, start + 1s), WearAction::Connect);
+    EXPECT_EQ(tracker.on_advert(false, -40, start + 60s), WearAction::None);
+    EXPECT_EQ(tracker.on_advert(true, -40, start + 60300ms), WearAction::None);
+    // A single one says nothing, however long the silence after it, and two apart do not add up.
+    EXPECT_EQ(tracker.on_advert(false, -40, start + 70s), WearAction::None);
+    EXPECT_EQ(tracker.on_advert(true, -40, start + 80s), WearAction::None);
+    EXPECT_EQ(tracker.on_advert(false, -40, start + 81s), WearAction::None);
+    EXPECT_EQ(tracker.on_advert(true, -40, start + 82s), WearAction::None);
+}
+
+TEST(AirPods, DoesNotConnectBudsAlreadyWornOrOutOfReach) {
+    using namespace std::chrono_literals;
+    const std::chrono::steady_clock::time_point start{};
+    WearTracker worn;
+    EXPECT_EQ(worn.on_advert(true, -40, start), WearAction::First);
+    EXPECT_EQ(worn.on_advert(true, -40, start), WearAction::None);
+
+    WearTracker far;
+    far.on_advert(false, -40, start);
+    EXPECT_EQ(far.on_advert(true, WEAR_MIN_RSSI - 1, start), WearAction::Weak);
+    // Coming closer is not putting them in.
+    EXPECT_EQ(far.on_advert(true, -40, start), WearAction::None);
+
+    WearTracker unknown;
+    unknown.on_advert(false, std::nullopt, start);
+    EXPECT_EQ(unknown.on_advert(true, std::nullopt, start), WearAction::Weak);
+}
+
+TEST(AirPods, ConnectsPutInBudsOnlyWhenNothingElseHasThem) {
+    EXPECT_EQ(connect_refusal({}), nullptr);
+    EXPECT_NE(connect_refusal({.connected = true}), nullptr);
+    EXPECT_NE(connect_refusal({.disconnected_here = true}), nullptr);
+    EXPECT_NE(connect_refusal({.handed_over = true}), nullptr);
+    EXPECT_NE(connect_refusal({.phone_call = true}), nullptr);
+    EXPECT_NE(connect_refusal({.adapter_busy = true}), nullptr);
 }
 
 TEST(AirPods, RepeatsAnUnansweredNotificationRequest) {

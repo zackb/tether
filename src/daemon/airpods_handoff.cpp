@@ -409,6 +409,11 @@ namespace tether {
         }).detach();
     }
 
+    bool AirPodsHandoff::handed_over() const {
+        std::lock_guard<std::mutex> lock(state_->mutex);
+        return state_->busy || !state_->released.empty();
+    }
+
     void AirPodsHandoff::follow(bluetooth::AirPodsWatcher& airpods) {
         auto& s = *state_;
         const auto snapshot = s.bluez.snapshot();

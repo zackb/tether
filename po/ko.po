@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-26 18:57-0800\n"
+"POT-Creation-Date: 2026-12-29 16:07-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Korean\n"
@@ -89,6 +89,14 @@ msgstr "Tether가 AirPods를 관리하고 있습니다."
 #: src/cli/bt_commands.cpp
 msgid "Tether has released the AirPods channel for another program."
 msgstr "Tether가 다른 프로그램을 위해 AirPods 채널을 해제했습니다."
+
+#: src/cli/bt_commands.cpp
+msgid "AirPods will connect when they are put in near this computer."
+msgstr "이 컴퓨터 근처에서 AirPods를 착용하면 연결됩니다."
+
+#: src/cli/bt_commands.cpp
+msgid "AirPods will not connect on their own."
+msgstr "AirPods가 자동으로 연결되지 않습니다."
 
 #: src/cli/bt_commands.cpp
 msgid ""
@@ -1092,6 +1100,10 @@ msgid ""
 msgstr ""
 "AirPod을 뺐을 때 로컬 재생을 일시정지합니다: never, one-removed, both-"
 "removed."
+
+#: src/cli/options.cpp
+msgid "Connect the AirPods when they are put in near this computer: on or off."
+msgstr "이 컴퓨터 근처에서 AirPods를 착용하면 연결합니다: on 또는 off."
 
 #: src/cli/options.cpp
 msgid "Hand the AirPods to the iPhone during a call: on or off."
@@ -2384,6 +2396,18 @@ msgid "Neither bud is in."
 msgstr "이어버드를 착용하지 않았습니다."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid ""
+"Connect them here once with this on, so Tether can recognize them. If "
+"several computers are nearby, turn it on for only one."
+msgstr "Tether가 인식할 수 있도록 이 설정을 켠 상태로 여기에 한 번 연결하세요. 근처에 컴퓨터가 여러 대 있으면 한 대에서만 켜세요."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid ""
+"Needs BlueZ's experimental features. Run tether --bt-setup to see how to "
+"turn them on."
+msgstr "BlueZ의 실험적 기능이 필요합니다. 켜는 방법은 tether --bt-setup을 실행해 확인하세요."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "The buds are handed over with Apple's own handoff."
 msgstr "AirPods는 Apple 자체 핸드오프로 넘겨집니다."
 
@@ -2769,6 +2793,10 @@ msgid ""
 msgstr ""
 "이 컴퓨터에서 재생 중인 것을 일시정지하고, 이어버드를 다시 착용하면 재생을 재"
 "개합니다. Tether가 일시정지한 재생만 재개됩니다."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "Connect the AirPods when they are put in"
+msgstr "착용하면 AirPods 연결"
 
 #: src/gtk/devices_view.cpp src/gtk/main.cpp src/tui/calls.cpp
 msgid "Calls"

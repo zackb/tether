@@ -84,6 +84,8 @@ namespace tether::bluetooth {
         PauseMode airpods_pause = PauseMode::Never;
         // Whether an iPhone call hands the AirPods to the phone and takes them back after.
         bool airpods_handoff = false;
+        // Whether AirPods worn near this computer are connected to it.
+        bool airpods_auto_connect = false;
         // Whether losing the iPhone to a link supervision timeout locks the session.
         bool lock_on_away = false;
         // How long every bearer must stay down before the session is locked.

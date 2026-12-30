@@ -71,6 +71,7 @@ namespace tether::ui {
             GtkWidget* lbl_airpods_worn = nullptr;
             GtkWidget* chk_airpods_enabled = nullptr;
             GtkWidget* cmb_airpods_pause = nullptr;
+            GtkWidget* chk_airpods_auto_connect = nullptr;
             GtkWidget* chk_airpods_handoff = nullptr;
             GtkWidget* lbl_airpods_apple_id = nullptr;
             GtkWidget* airpods_mode_buttons[4] = {nullptr, nullptr, nullptr, nullptr};
@@ -260,6 +261,13 @@ namespace tether::ui {
                          {"enabled", gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(button)) == TRUE}});
         }
 
+        void on_airpods_auto_connect_toggled(GtkWidget* button, gpointer) {
+            if (g_devices.airpods_syncing)
+                return;
+            daemon_send({{"command", "bt_airpods_auto_connect"},
+                         {"enabled", gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(button)) == TRUE}});
+        }
+
         void on_airpods_handoff_toggled(GtkWidget* button, gpointer) {
             if (g_devices.airpods_syncing)
                 return;
@@ -345,6 +353,16 @@ namespace tether::ui {
             gtk_widget_set_sensitive(g_devices.cmb_airpods_pause, managed && ear_known);
 
             gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(g_devices.chk_airpods_enabled), managed);
+            const bool can_auto_connect = g_devices.bt_status.value("airpods_auto_connect_available", false);
+            gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(g_devices.chk_airpods_auto_connect),
+                                         g_devices.bt_status.value("airpods_auto_connect", false));
+            gtk_widget_set_sensitive(g_devices.chk_airpods_auto_connect, managed && can_auto_connect);
+            gtk_widget_set_tooltip_text(
+                g_devices.chk_airpods_auto_connect,
+                can_auto_connect
+                    ? _("Connect them here once with this on, so Tether can recognize them. If several computers are "
+                        "nearby, turn it on for only one.")
+                    : _("Needs BlueZ's experimental features. Run tether --bt-setup to see how to turn them on."));
             gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(g_devices.chk_airpods_handoff),
                                          g_devices.bt_status.value("airpods_handoff", false));
             // Ownership handoff runs off the buds' own state; only the disconnect
@@ -1960,6 +1978,16 @@ namespace tether::ui {
         g_signal_connect(g_devices.cmb_airpods_pause, "changed", G_CALLBACK(on_airpods_pause_changed), nullptr);
         gtk_box_pack_start(GTK_BOX(pause_row), g_devices.cmb_airpods_pause, FALSE, FALSE, 0);
         gtk_box_pack_start(GTK_BOX(airpods_box), pause_row, FALSE, FALSE, 0);
+
+        g_devices.chk_airpods_auto_connect =
+            gtk_check_button_new_with_label(_("Connect the AirPods when they are put in"));
+        GtkWidget* chk_airpods_auto_connect_label = gtk_bin_get_child(GTK_BIN(g_devices.chk_airpods_auto_connect));
+        gtk_label_set_line_wrap(GTK_LABEL(chk_airpods_auto_connect_label), TRUE);
+        gtk_label_set_line_wrap_mode(GTK_LABEL(chk_airpods_auto_connect_label), PANGO_WRAP_WORD_CHAR);
+        gtk_label_set_max_width_chars(GTK_LABEL(chk_airpods_auto_connect_label), 28);
+        g_signal_connect(
+            g_devices.chk_airpods_auto_connect, "toggled", G_CALLBACK(on_airpods_auto_connect_toggled), nullptr);
+        gtk_box_pack_start(GTK_BOX(airpods_box), g_devices.chk_airpods_auto_connect, FALSE, FALSE, 0);
 
         GtkWidget* lbl_handoff_title = gtk_label_new(nullptr);
         gtk_label_set_xalign(GTK_LABEL(lbl_handoff_title), 0.0);

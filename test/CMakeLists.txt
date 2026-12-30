@@ -3,6 +3,7 @@ add_executable(tether_test
     test_camera_frame.cpp
     test_clipboard.cpp
     test_airpods.cpp
+    test_airpods_keys.cpp
     test_audio.cpp
     test_bluetooth_objects.cpp
     test_bluetooth_monitor.cpp

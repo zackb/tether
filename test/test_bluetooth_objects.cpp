@@ -1126,3 +1126,27 @@ TEST(PhoneAudio, ChoiceSurvivesTheConfigFile) {
     EXPECT_EQ(deserialize_config(serialize_config(config)).phone_audio, PhoneAudio::Phone);
     EXPECT_EQ(deserialize_config("{}").phone_audio, PhoneAudio::Auto);
 }
+
+TEST(BluetoothObjects, BroadcastNoiseDoesNotAffectTheSnapshot) {
+    const auto affects = [](const char* text, bool apple_nearby = false) {
+        GVariant* parameters = g_variant_parse(G_VARIANT_TYPE("(sa{sv}as)"), text, nullptr, nullptr, nullptr);
+        EXPECT_NE(parameters, nullptr) << text;
+        const bool result = tether::bluetooth::affects_objects(parameters, apple_nearby);
+        g_variant_unref(parameters);
+        return result;
+    };
+    EXPECT_FALSE(affects("('org.bluez.Device1', {'RSSI': <int16 -40>}, [])"));
+    EXPECT_FALSE(affects("('org.bluez.Device1', {}, ['RSSI', 'TxPower'])"));
+    // The proximity advert of a pair of AirPods.
+    EXPECT_FALSE(affects("('org.bluez.Device1', {'RSSI': <int16 -40>, "
+                         "'ManufacturerData': <{uint16 0x4c: <[byte 0x07, 0x19]>}>}, [])"));
+
+    // An iPhone gives itself away with its first Nearby Info advert; the rest say nothing new.
+    const char* nearby = "('org.bluez.Device1', {'ManufacturerData': <{uint16 0x4c: <[byte 0x10, 0x05]>}>}, [])";
+    EXPECT_TRUE(affects(nearby));
+    EXPECT_FALSE(affects(nearby, true));
+
+    EXPECT_TRUE(affects("('org.bluez.Device1', {'RSSI': <int16 -40>, 'Connected': <true>}, [])", true));
+    EXPECT_TRUE(affects("('org.bluez.Device1', {}, ['Modalias'])"));
+    EXPECT_TRUE(affects("('org.bluez.Battery1', {'Percentage': <byte 80>}, [])"));
+}

@@ -21,6 +21,7 @@
 #include <sys/timerfd.h>
 #include <tether/audio.hpp>
 #include <tether/bluetooth/airpods.hpp>
+#include <tether/bluetooth/airpods_nearby.hpp>
 #include <tether/bluetooth/config.hpp>
 #include <tether/bluetooth/connection.hpp>
 #include <tether/bluetooth/lan_info.hpp>
@@ -451,6 +452,45 @@ static void follow_adapter(bluetooth::LanInfoService& lan_info, const bluetooth:
     lan_info.set_adapter(adapter && !lan_off() ? adapter->path : std::string{});
 }
 
+// Listens for paired AirPods while none is connected here.
+static void follow_nearby(bluetooth::AirPodsNearby& nearby, const bluetooth::BluezMonitor& bluez) {
+    const auto config = bluetooth::load_config();
+    const auto snapshot = bluez.snapshot();
+    const auto* adapter = bluetooth::preferred_adapter(snapshot, bluez.preferred_adapter_id());
+    std::vector<std::string> buds;
+    if (config.airpods_enabled && config.airpods_auto_connect && adapter && adapter->powered &&
+        !bluetooth::find_airpods(snapshot)) {
+        for (const auto& device : snapshot.devices)
+            if (device.paired && device.adapter_path == adapter->path && device.looks_like_airpods())
+                buds.push_back(device.address);
+    }
+    nearby.watch(buds.empty() ? std::string{} : adapter->path, buds);
+}
+
+// Connects buds that were just put in, once: a refusal or a failure waits for the next time.
+static void connect_worn_buds(const std::string& address, const AirPodsHandoff& handoff) {
+    auto* bluez = bluetooth::g_bluez;
+    if (!bluez)
+        return;
+    const bluetooth::WearContext context{
+        .connected = bluetooth::find_airpods(bluez->snapshot()) != nullptr,
+        .disconnected_here = bluez->last_disconnect_reason(address) == bluetooth::REASON_LOCAL,
+        .handed_over = handoff.handed_over(),
+        .phone_call = bluetooth::g_bt_connections && bluetooth::call_wants_audio(bluetooth::g_bt_connections->calls()),
+        .adapter_busy = bt_adapter_busy(),
+    };
+    if (const char* refusal = bluetooth::connect_refusal(context)) {
+        debug::log(INFO, "airpods: not connecting the buds: {}", refusal);
+        return;
+    }
+    debug::log(INFO, "airpods: connecting the buds");
+    std::thread([bluez, address] {
+        std::string err;
+        if (!bluetooth::connect_device(*bluez, address, err))
+            debug::log(INFO, "airpods: could not connect the buds: {}", err);
+    }).detach();
+}
+
 static void wire_lan_info(bluetooth::LanInfoService& lan_info, EpollEventLoop& loop, NetworkSuggester& suggester) {
     // bonded phone reads this only when it found no daemon on its network
     lan_info.set_read_handler(
@@ -576,27 +616,34 @@ int main(int argc, char** argv) {
     bluetooth::AirPodsWatcher airpods([&handoff](const bluetooth::AirPodsState& state) { handoff.on_state(state); },
                                       [&handoff](bluetooth::StemPress press) { handoff.on_stem(press); });
     airpods.set_enabled(bt_config.airpods_enabled);
+    airpods.set_auto_connect(bt_config.airpods_auto_connect);
     std::optional<audio::StreamWatch> streams;
 
     // Tells a bonded phone where to dial when mDNS is blocked.
     std::optional<bluetooth::LanInfoService> lan_info;
+    std::optional<bluetooth::AirPodsNearby> nearby;
     if (bluez.start()) {
         bluetooth::g_bluez = &bluez;
         lan_info.emplace(bluez, hostname, port, Crypto::instance().get_my_fingerprint());
         wire_lan_info(*lan_info, loop, suggester);
         follow_adapter(*lan_info, bluez);
         bluetooth::g_airpods = &airpods;
+        nearby.emplace(bluez, [&loop, &handoff](const std::string& address) {
+            loop.post([address, &handoff] { connect_worn_buds(address, handoff); });
+        });
+        follow_nearby(*nearby, bluez);
         g_media = &media;
         media.watch([&handoff](const std::string& player, bool playing) { handoff.on_local_play(player, playing); });
         streams.emplace([&handoff] { handoff.on_streams(); });
         phone_audio.configure(bluetooth::supervised_address(bt_config), bt_config.phone_audio);
         bluetooth::g_phone_audio = &phone_audio;
-        loop.addFd(bluez.event_fd(), [&bluez, &handoff, &airpods, &phone_audio, &lan_info](int) {
+        loop.addFd(bluez.event_fd(), [&bluez, &handoff, &airpods, &phone_audio, &lan_info, &nearby](int) {
             bluez.drain();
             follow_adapter(*lan_info, bluez);
             broadcast_local_event(build_bt_devices());
             publish_bt_status();
             handoff.follow(airpods);
+            follow_nearby(*nearby, bluez);
             phone_audio.update(bluez.snapshot(), bluez.connection());
         });
         handoff.follow(airpods);
@@ -651,6 +698,7 @@ int main(int argc, char** argv) {
     bluetooth::g_phone_audio = nullptr;
     set_doorbell({}, {});
     lan_info.reset();
+    nearby.reset();
     bluez.stop();
     g_wayland = nullptr;
     g_file_manager = nullptr;

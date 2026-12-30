@@ -58,6 +58,8 @@ add_library(tether STATIC
     src/bluetooth/telephony.cpp
     src/bluetooth/telephony_pipewire.cpp
     src/bluetooth/airpods.cpp
+    src/bluetooth/airpods_keys.cpp
+    src/bluetooth/airpods_nearby.cpp
     src/bluetooth/connection.cpp
     src/bluetooth/diagnostics.cpp
     src/session_lock.cpp

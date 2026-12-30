@@ -586,6 +586,13 @@ them, so `in_ear` carries the count and nothing names a side.
 Whether removing a bud pauses local playback: `never` (the default), `one-removed` or
 `both-removed`. Persisted, and reported back as `airpods_pause` in `bt_status`.
 
+#### `bt_airpods_auto_connect` (Client -> Daemon)
+**Payload**: `{"command": "bt_airpods_auto_connect", "enabled": true}`
+
+Whether AirPods put in near this computer are connected to it. Off by default, and reported as
+`airpods_auto_connect` in `bt_status`. `airpods_auto_connect_available` there says whether the
+adapter can listen for them.
+
 #### `bt_airpods_handoff` (Client -> Daemon)
 **Payload**: `{"command": "bt_airpods_handoff", "enabled": true}`
 

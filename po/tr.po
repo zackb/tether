@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-26 18:57-0800\n"
+"POT-Creation-Date: 2026-12-29 16:07-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Turkish\n"
@@ -89,6 +89,14 @@ msgstr "Tether AirPods'u yönetiyor."
 #: src/cli/bt_commands.cpp
 msgid "Tether has released the AirPods channel for another program."
 msgstr "Tether, AirPods kanalını başka bir program için bıraktı."
+
+#: src/cli/bt_commands.cpp
+msgid "AirPods will connect when they are put in near this computer."
+msgstr "AirPods, bu bilgisayarın yakınında taktığınızda bağlanacak."
+
+#: src/cli/bt_commands.cpp
+msgid "AirPods will not connect on their own."
+msgstr "AirPods kendiliğinden bağlanmayacak."
 
 #: src/cli/bt_commands.cpp
 msgid ""
@@ -1105,6 +1113,10 @@ msgid ""
 msgstr ""
 "Bir AirPod çıkarıldığında yerel oynatmayı duraklat: never, one-removed, both-"
 "removed."
+
+#: src/cli/options.cpp
+msgid "Connect the AirPods when they are put in near this computer: on or off."
+msgstr "Bu bilgisayarın yakınında taktığınızda AirPods'u bağla: on veya off."
 
 #: src/cli/options.cpp
 msgid "Hand the AirPods to the iPhone during a call: on or off."
@@ -2414,6 +2426,18 @@ msgid "Neither bud is in."
 msgstr "Hiçbir kulaklık takılı değil."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid ""
+"Connect them here once with this on, so Tether can recognize them. If "
+"several computers are nearby, turn it on for only one."
+msgstr "Tether'ın onları tanıyabilmesi için bu ayar açıkken buraya bir kez bağlayın. Yakında birden fazla bilgisayar varsa yalnızca birinde açın."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid ""
+"Needs BlueZ's experimental features. Run tether --bt-setup to see how to "
+"turn them on."
+msgstr "BlueZ'nin deneysel özelliklerini gerektirir. Nasıl açılacağını görmek için tether --bt-setup komutunu çalıştırın."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "The buds are handed over with Apple's own handoff."
 msgstr "AirPods, Apple'ın kendi devretme yöntemiyle aktarılıyor."
 
@@ -2802,6 +2826,10 @@ msgid ""
 msgstr ""
 "Bu bilgisayarda çalan her şeyi duraklatır ve kulaklıklar geri takıldığında "
 "yeniden başlatır. Yalnızca Tether tarafından duraklatılan oynatma sürdürülür."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "Connect the AirPods when they are put in"
+msgstr "Taktığınızda AirPods'u bağla"
 
 #: src/gtk/devices_view.cpp src/gtk/main.cpp src/tui/calls.cpp
 msgid "Calls"

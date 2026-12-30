@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether 0.3.12\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-26 18:57-0800\n"
+"POT-Creation-Date: 2026-12-29 16:07-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -84,6 +84,14 @@ msgstr ""
 
 #: src/cli/bt_commands.cpp
 msgid "Tether has released the AirPods channel for another program."
+msgstr ""
+
+#: src/cli/bt_commands.cpp
+msgid "AirPods will connect when they are put in near this computer."
+msgstr ""
+
+#: src/cli/bt_commands.cpp
+msgid "AirPods will not connect on their own."
 msgstr ""
 
 #: src/cli/bt_commands.cpp
@@ -1026,6 +1034,10 @@ msgstr ""
 msgid ""
 "Pause local playback when an AirPod is removed: never, one-removed, both-"
 "removed."
+msgstr ""
+
+#: src/cli/options.cpp
+msgid "Connect the AirPods when they are put in near this computer: on or off."
 msgstr ""
 
 #: src/cli/options.cpp
@@ -2189,6 +2201,18 @@ msgid "Neither bud is in."
 msgstr ""
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid ""
+"Connect them here once with this on, so Tether can recognize them. If "
+"several computers are nearby, turn it on for only one."
+msgstr ""
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid ""
+"Needs BlueZ's experimental features. Run tether --bt-setup to see how to "
+"turn them on."
+msgstr ""
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "The buds are handed over with Apple's own handoff."
 msgstr ""
 
@@ -2543,6 +2567,10 @@ msgstr ""
 msgid ""
 "Pauses whatever is playing on this computer, and starts it again when the "
 "buds go back in. Only playback Tether paused is resumed."
+msgstr ""
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "Connect the AirPods when they are put in"
 msgstr ""
 
 #: src/gtk/devices_view.cpp src/gtk/main.cpp src/tui/calls.cpp

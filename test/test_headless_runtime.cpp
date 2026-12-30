@@ -645,6 +645,8 @@ namespace {
             {cmd("bt_airpods"), "bt_airpods"},
             {cmd("bt_airpods_enable", {{"enabled", false}}), ""},
             {cmd("bt_airpods_enable"), "OK"},
+            {cmd("bt_airpods_auto_connect", {{"enabled", false}}), ""},
+            {cmd("bt_airpods_auto_connect"), "OK"},
             {cmd("bt_airpods_handoff", {{"enabled", false}}), ""},
             {cmd("bt_airpods_handoff"), "OK"},
             {cmd("bt_airpods_pause", {{"mode", "never"}}), ""},
@@ -764,6 +766,7 @@ namespace {
         };
         for (const auto& [command, field, when_missing] : {
                  Setting{"bt_airpods_enable", "airpods_enabled", {}},
+                 Setting{"bt_airpods_auto_connect", "airpods_auto_connect", {}},
                  Setting{"bt_airpods_handoff", "airpods_handoff", {}},
                  Setting{"bt_set_ancs", "ancs_enabled", true},
                  Setting{"bt_set_ancs_content", "ancs_content_enabled", true},

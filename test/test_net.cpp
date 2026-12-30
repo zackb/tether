@@ -1,5 +1,8 @@
 #include <gtest/gtest.h>
 
+#include "../src/core/src/net_internal.hpp"
+
+#include <nlohmann/json.hpp>
 #include <tether/bluetooth/config.hpp>
 #include <tether/bluetooth/monitor.hpp>
 #include <tether/client.hpp>
@@ -8,7 +11,6 @@
 #include <tether/log.hpp>
 #include <tether/net.hpp>
 #include <tether/wayland.hpp>
-#include <nlohmann/json.hpp>
 
 #include <algorithm>
 #include <arpa/inet.h>
@@ -28,6 +30,7 @@
 #include <sys/wait.h>
 #include <thread>
 #include <unistd.h>
+#include <vector>
 
 namespace {
 
@@ -730,6 +733,94 @@ namespace {
         EXPECT_LT(std::chrono::duration_cast<std::chrono::seconds>(elapsed).count(), 30);
     }
 
+    // A TLS connection over a socketpair with a small send buffer. The sending end is
+    // non-blocking, like the daemon's sockets.
+    class TlsPair {
+    public:
+        TlsPair() {
+            if (socketpair(AF_UNIX, SOCK_STREAM, 0, fds_) != 0)
+                return;
+            const int small = 4096;
+            setsockopt(fds_[0], SOL_SOCKET, SO_SNDBUF, &small, sizeof(small));
+            sender = SSL_new(tether::Crypto::instance().get_server_context());
+            reader = SSL_new(tether::Crypto::instance().get_client_context());
+            SSL_set_fd(sender, fds_[0]);
+            SSL_set_fd(reader, fds_[1]);
+            std::thread accepting([this] { accepted_ = SSL_accept(sender) == 1; });
+            const bool connected = SSL_connect(reader) == 1;
+            accepting.join();
+            ready = accepted_ && connected;
+            fcntl(fds_[0], F_SETFL, fcntl(fds_[0], F_GETFL, 0) | O_NONBLOCK);
+        }
+        ~TlsPair() {
+            SSL_free(sender);
+            SSL_free(reader);
+            close(fds_[0]);
+            close(fds_[1]);
+        }
+        TlsPair(const TlsPair&) = delete;
+        TlsPair& operator=(const TlsPair&) = delete;
+
+        bool sender_is_shut_down() const {
+            char byte;
+            return recv(fds_[0], &byte, 1, MSG_PEEK | MSG_DONTWAIT) == 0;
+        }
+
+        SSL* sender = nullptr;
+        SSL* reader = nullptr;
+        bool ready = false;
+
+    private:
+        int fds_[2] = {-1, -1};
+        bool accepted_ = false;
+    };
+
+    // A peer on a poor link takes longer than the stall limit for one image chunk, but never stops reading.
+    TEST(SslWriteTest, SlowReaderGetsTheWholePacket) {
+        const std::string home = unique_test_dir("tether_slow_reader_test");
+        CleanupGuard cleanup_guard(home);
+        std::filesystem::create_directories(home);
+        ScopedEnvVar home_env("HOME", home);
+        ASSERT_TRUE(tether::Crypto::instance().init());
+        TlsPair tls;
+        ASSERT_TRUE(tls.ready);
+
+        std::string packet(700 * 1024, '\0');
+        for (size_t i = 0; i < packet.size(); ++i)
+            packet[i] = static_cast<char>('a' + i % 23);
+
+        std::string received;
+        std::thread reading([&] {
+            std::vector<char> record(16 * 1024);
+            int n;
+            while (received.size() < packet.size() &&
+                   (n = SSL_read(tls.reader, record.data(), static_cast<int>(record.size()))) > 0) {
+                received.append(record.data(), n);
+                std::this_thread::sleep_for(std::chrono::milliseconds(200));
+            }
+        });
+        tether::write_ssl_packet(tls.sender, packet);
+        reading.join();
+
+        EXPECT_EQ(received.size(), packet.size());
+        EXPECT_TRUE(received == packet);
+        EXPECT_FALSE(tls.sender_is_shut_down());
+    }
+
+    TEST(SslWriteTest, SilentReaderIsShutDown) {
+        const std::string home = unique_test_dir("tether_silent_reader_test");
+        CleanupGuard cleanup_guard(home);
+        std::filesystem::create_directories(home);
+        ScopedEnvVar home_env("HOME", home);
+        ASSERT_TRUE(tether::Crypto::instance().init());
+        TlsPair tls;
+        ASSERT_TRUE(tls.ready);
+
+        tether::write_ssl_packet(tls.sender, std::string(700 * 1024, 'x'));
+
+        EXPECT_TRUE(tls.sender_is_shut_down());
+    }
+
     // The dialling side owns the pair request: it sends one unprompted once TLS is up,
     // which is what makes a desktop-initiated pair reach the peer's approval prompt.
     // The peer here is a bare TLS socket, not a second TcpServer, so nothing forks a
@@ -829,8 +920,7 @@ namespace {
         peer_addr.sin_port = 0;
         peer_addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
         socklen_t addrlen = sizeof(peer_addr);
-        if (bind(peer_fd, reinterpret_cast<sockaddr*>(&peer_addr), sizeof(peer_addr)) != 0 ||
-            listen(peer_fd, 1) != 0 ||
+        if (bind(peer_fd, reinterpret_cast<sockaddr*>(&peer_addr), sizeof(peer_addr)) != 0 || listen(peer_fd, 1) != 0 ||
             getsockname(peer_fd, reinterpret_cast<sockaddr*>(&peer_addr), &addrlen) != 0) {
             close(peer_fd);
             return outcome;
@@ -975,8 +1065,7 @@ TEST(ShouldDialPeer, IsReciprocal) {
         for (const char* b : fps) {
             if (std::string(a) == b)
                 continue;
-            EXPECT_NE(tether::should_dial_peer(a, b, true), tether::should_dial_peer(b, a, true))
-                << a << " vs " << b;
+            EXPECT_NE(tether::should_dial_peer(a, b, true), tether::should_dial_peer(b, a, true)) << a << " vs " << b;
         }
     }
 }
