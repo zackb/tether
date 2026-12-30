@@ -467,6 +467,30 @@ static void follow_nearby(bluetooth::AirPodsNearby& nearby, const bluetooth::Blu
     nearby.watch(buds.empty() ? std::string{} : adapter->path, buds);
 }
 
+// Connects buds that were just put in, once: a refusal or a failure waits for the next time.
+static void connect_worn_buds(const std::string& address, const AirPodsHandoff& handoff) {
+    auto* bluez = bluetooth::g_bluez;
+    if (!bluez)
+        return;
+    const bluetooth::WearContext context{
+        .connected = bluetooth::find_airpods(bluez->snapshot()) != nullptr,
+        .disconnected_here = bluez->last_disconnect_reason(address) == bluetooth::REASON_LOCAL,
+        .handed_over = handoff.handed_over(),
+        .phone_call = bluetooth::g_bt_connections && bluetooth::call_wants_audio(bluetooth::g_bt_connections->calls()),
+        .adapter_busy = bt_adapter_busy(),
+    };
+    if (const char* refusal = bluetooth::connect_refusal(context)) {
+        debug::log(INFO, "airpods: not connecting the buds: {}", refusal);
+        return;
+    }
+    debug::log(INFO, "airpods: connecting the buds");
+    std::thread([bluez, address] {
+        std::string err;
+        if (!bluetooth::connect_device(*bluez, address, err))
+            debug::log(INFO, "airpods: could not connect the buds: {}", err);
+    }).detach();
+}
+
 static void wire_lan_info(bluetooth::LanInfoService& lan_info, EpollEventLoop& loop, NetworkSuggester& suggester) {
     // bonded phone reads this only when it found no daemon on its network
     lan_info.set_read_handler(
@@ -603,7 +627,9 @@ int main(int argc, char** argv) {
         wire_lan_info(*lan_info, loop, suggester);
         follow_adapter(*lan_info, bluez);
         bluetooth::g_airpods = &airpods;
-        nearby.emplace(bluez);
+        nearby.emplace(bluez, [&loop, &handoff](const std::string& address) {
+            loop.post([address, &handoff] { connect_worn_buds(address, handoff); });
+        });
         follow_nearby(*nearby, bluez);
         g_media = &media;
         media.watch([&handoff](const std::string& player, bool playing) { handoff.on_local_play(player, playing); });
@@ -671,6 +697,7 @@ int main(int argc, char** argv) {
     bluetooth::g_phone_audio = nullptr;
     set_doorbell({}, {});
     lan_info.reset();
+    nearby.reset();
     bluez.stop();
     g_wayland = nullptr;
     g_file_manager = nullptr;

@@ -598,11 +598,15 @@ Around the case there are several a second. While worn they are rare: 3 in 20 s 
 8 s in another run, so silence says nothing.
 
 With `airpods_auto_connect` on and no AirPods connected here, `tetherd` listens for these with a passive
-`AdvertisementMonitor1` on `4C 00 07`, and only logs what it would do: `buds put in, would connect`. A pair counts as put
-in when it goes from no bud worn to any bud worn. The first advert after listening starts only sets the baseline, a
+`AdvertisementMonitor1` on `4C 00 07`, and connects a pair that is put in. A pair counts as put in when it goes from no bud worn to any bud worn. The first advert after listening starts only sets the baseline, a
 signal under -72 dBm is ignored, and two connects are at least 30 s apart. One bud can still report "not worn" after the
 other has reported "worn" (seen 0.3 s apart on 2026-12-28), so the buds count as taken out only after 2 s of "not worn"
 with no "worn" in between.
+
+There is one attempt per wear and no retry. Nothing is connected while the phone has a call (known only with call control
+on) or was handed the buds for one, or while pairing or scanning. After this computer hung up on the buds
+(`Reason.Local`, which also covers switching the adapter off) they are left alone until an advert shows both in the case.
+Audio ownership stays with whoever has it. With several computers in reach, turn this on for one: each would connect.
 
 ### Stem press
 

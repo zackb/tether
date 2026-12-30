@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -43,13 +44,32 @@ namespace tether::bluetooth {
         std::optional<std::chrono::steady_clock::time_point> connect_at_;
     };
 
+    // What else is going on when the buds are put in.
+    struct WearContext {
+        bool connected = false;
+        // This computer hung up on them, and they have not been in the case since.
+        bool disconnected_here = false;
+        // They were given to the phone, and that handoff takes them back itself.
+        bool handed_over = false;
+        bool phone_call = false;
+        // Pairing or scanning.
+        bool adapter_busy = false;
+    };
+
+    // Why buds that were just put in are not connected, for the log; null to connect them.
+    const char* connect_refusal(const WearContext& context);
+
+    // org.bluez.Device1.Disconnected when this computer ended the link.
+    inline constexpr const char* REASON_LOCAL = "org.bluez.Reason.Local";
+
     struct AirPodsNearbyState;
 
-    // Listens passively for AirPods that are not connected here and logs when they would be connected. Only pairs
-    // whose identity key is stored are recognised. Lives on the monitor's thread.
+    // Listens passively for AirPods that are not connected here and reports when they are put in. Only pairs whose
+    // identity key is stored are recognised. Lives on the monitor's thread.
     class AirPodsNearby {
     public:
-        explicit AirPodsNearby(BluezMonitor& monitor);
+        // `on_put_in` gets the pair's address, on the monitor's thread.
+        AirPodsNearby(BluezMonitor& monitor, std::function<void(const std::string& address)> on_put_in);
         ~AirPodsNearby();
 
         AirPodsNearby(const AirPodsNearby&) = delete;

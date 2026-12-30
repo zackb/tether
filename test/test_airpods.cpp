@@ -612,6 +612,15 @@ TEST(AirPods, DoesNotConnectBudsAlreadyWornOrOutOfReach) {
     EXPECT_EQ(unknown.on_advert(true, std::nullopt, start), WearAction::Weak);
 }
 
+TEST(AirPods, ConnectsPutInBudsOnlyWhenNothingElseHasThem) {
+    EXPECT_EQ(connect_refusal({}), nullptr);
+    EXPECT_NE(connect_refusal({.connected = true}), nullptr);
+    EXPECT_NE(connect_refusal({.disconnected_here = true}), nullptr);
+    EXPECT_NE(connect_refusal({.handed_over = true}), nullptr);
+    EXPECT_NE(connect_refusal({.phone_call = true}), nullptr);
+    EXPECT_NE(connect_refusal({.adapter_busy = true}), nullptr);
+}
+
 TEST(AirPods, RepeatsAnUnansweredNotificationRequest) {
     EXPECT_EQ(notification_retry_ms(false, 0), 3000);
     EXPECT_EQ(notification_retry_ms(false, 1), 5000);

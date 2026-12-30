@@ -34,6 +34,9 @@ namespace tether {
         // The BlueZ device set changed: points `airpods` at the connected buds.
         void follow(bluetooth::AirPodsWatcher& airpods);
 
+        // The buds are with the phone until this takes them back, or are on the move.
+        bool handed_over() const;
+
     private:
         struct State;
         std::shared_ptr<State> state_;

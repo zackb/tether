@@ -39,8 +39,23 @@ namespace tether::bluetooth {
         return WearAction::Connect;
     }
 
+    const char* connect_refusal(const WearContext& context) {
+        if (context.connected)
+            return "already connected";
+        if (context.handed_over)
+            return "handed to the phone";
+        if (context.phone_call)
+            return "the phone has a call";
+        if (context.disconnected_here)
+            return "disconnected here, waiting for them to be put away";
+        if (context.adapter_busy)
+            return "pairing or scanning";
+        return nullptr;
+    }
+
     struct AirPodsNearbyState {
         struct Pair {
+            std::string address;
             AirPodsKey key;
             WearTracker tracker;
         };
@@ -50,6 +65,10 @@ namespace tether::bluetooth {
             std::optional<int16_t> rssi;
         };
 
+        explicit AirPodsNearbyState(BluezMonitor& monitor) : monitor(monitor) {}
+
+        BluezMonitor& monitor;
+        std::function<void(const std::string&)> on_put_in;
         GDBusConnection* conn = nullptr;
         guint root_id = 0;
         guint monitor_id = 0;
@@ -200,6 +219,10 @@ namespace tether::bluetooth {
             if (!advert)
                 return;
 
+            // Putting the buds away ends the wait after hanging up on them.
+            if (advert->put_away && state.monitor.last_disconnect_reason(sender.pair->address) == REASON_LOCAL)
+                state.monitor.clear_disconnect_reason(sender.pair->address);
+
             const std::string strength = sender.rssi ? std::to_string(*sender.rssi) + " dBm" : "unknown signal";
             switch (sender.pair->tracker.on_advert(advert->worn, sender.rssi, std::chrono::steady_clock::now())) {
             case WearAction::None:
@@ -209,13 +232,14 @@ namespace tether::bluetooth {
                     INFO, "airpods: found the buds nearby, {} ({})", advert->worn ? "worn" : "not worn", strength);
                 break;
             case WearAction::Connect:
-                debug::log(INFO, "airpods: buds put in, would connect ({})", strength);
+                debug::log(INFO, "airpods: buds put in ({})", strength);
+                state.on_put_in(sender.pair->address);
                 break;
             case WearAction::Weak:
-                debug::log(INFO, "airpods: buds put in, would not connect: too far away ({})", strength);
+                debug::log(INFO, "airpods: buds put in, not connecting: too far away ({})", strength);
                 break;
             case WearAction::TooSoon:
-                debug::log(INFO, "airpods: buds put in, would not connect: too soon after the last time");
+                debug::log(INFO, "airpods: buds put in, not connecting: too soon after the last time");
                 break;
             case WearAction::TakenOut:
                 debug::log(INFO, "airpods: buds taken out ({})", strength);
@@ -293,7 +317,7 @@ namespace tether::bluetooth {
         void start(AirPodsNearbyState& state, const std::string& adapter, const std::vector<std::string>& buds) {
             for (const auto& address : buds)
                 if (const auto key = load_airpods_key(address))
-                    state.pairs.push_back({*key, {}});
+                    state.pairs.push_back({address, *key, {}});
             if (state.pairs.empty()) {
                 debug::log(INFO, "airpods: not listening for the buds nearby until they have connected here once");
                 return;
@@ -323,8 +347,9 @@ namespace tether::bluetooth {
 
     } // namespace
 
-    AirPodsNearby::AirPodsNearby(BluezMonitor& monitor)
-        : monitor_(monitor), state_(std::make_unique<AirPodsNearbyState>()) {
+    AirPodsNearby::AirPodsNearby(BluezMonitor& monitor, std::function<void(const std::string& address)> on_put_in)
+        : monitor_(monitor), state_(std::make_unique<AirPodsNearbyState>(monitor)) {
+        state_->on_put_in = std::move(on_put_in);
         state_->conn = monitor.connection();
         monitor_.invoke_sync([state = state_.get()] {
             state->cancellable = g_cancellable_new();

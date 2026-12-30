@@ -31,6 +31,8 @@ namespace tether {
 
     static constexpr int BT_SCAN_SECONDS = 20;
 
+    bool bt_adapter_busy() { return g_bt_pair_busy || g_bt_scan_busy; }
+
     void run_bt_scan() {
         nlohmann::json event;
         event["command"] = "bt_scan_result";
