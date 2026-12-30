@@ -616,6 +616,7 @@ int main(int argc, char** argv) {
     bluetooth::AirPodsWatcher airpods([&handoff](const bluetooth::AirPodsState& state) { handoff.on_state(state); },
                                       [&handoff](bluetooth::StemPress press) { handoff.on_stem(press); });
     airpods.set_enabled(bt_config.airpods_enabled);
+    airpods.set_auto_connect(bt_config.airpods_auto_connect);
     std::optional<audio::StreamWatch> streams;
 
     // Tells a bonded phone where to dial when mDNS is blocked.

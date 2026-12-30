@@ -1,6 +1,5 @@
 #include "tether/bluetooth/airpods.hpp"
 #include "tether/bluetooth/airpods_keys.hpp"
-#include "tether/bluetooth/config.hpp"
 
 #include <tether/i18n.hpp>
 #include <tether/log.hpp>
@@ -751,6 +750,7 @@ namespace tether::bluetooth {
         bool config_resend_due = false;
         bool stopping = false;
         bool enabled = true;
+        bool auto_connect = false;
 
         int wake_fd = -1;
         std::thread worker;
@@ -758,6 +758,11 @@ namespace tether::bluetooth {
         void wake() {
             const uint64_t one = 1;
             [[maybe_unused]] const ssize_t written = ::write(wake_fd, &one, sizeof(one));
+        }
+
+        bool wants_key() {
+            std::lock_guard<std::mutex> lock(mutex);
+            return auto_connect;
         }
 
         void drain_wake() {
@@ -1105,7 +1110,7 @@ namespace tether::bluetooth {
                 retry_at.reset();
             };
             // The key that recognises these buds while they are not connected is asked for once.
-            bool key_wanted = load_config().airpods_auto_connect && !load_airpods_key(address);
+            bool key_wanted = !load_airpods_key(address);
             bool warned_unlisted = false;
             std::optional<bool> owns;
             // Another host is attached to the buds, this machine is playing through them.
@@ -1127,7 +1132,7 @@ namespace tether::bluetooth {
             while (!retargeted(address)) {
                 const auto now = clock::now();
                 // Not before the buds have reported anything: they drop requests until then.
-                if (key_wanted && state_seen && stage == Stage::Ready) {
+                if (key_wanted && state_seen && stage == Stage::Ready && wants_key()) {
                     key_wanted = false;
                     if (!write_all(fd, REQUEST_KEYS, sizeof(REQUEST_KEYS)))
                         break;
@@ -1580,6 +1585,14 @@ namespace tether::bluetooth {
             if (impl_->enabled == enabled)
                 return;
             impl_->enabled = enabled;
+        }
+        impl_->wake();
+    }
+
+    void AirPodsWatcher::set_auto_connect(bool auto_connect) {
+        {
+            std::lock_guard<std::mutex> lock(impl_->mutex);
+            impl_->auto_connect = auto_connect;
         }
         impl_->wake();
     }

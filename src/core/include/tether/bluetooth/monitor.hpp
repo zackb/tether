@@ -32,6 +32,8 @@ namespace tether::bluetooth {
         // Register with EpollEventLoop::addFd and call drain() from the callback.
         int event_fd() const;
         void drain();
+        // Makes event_fd() readable without a change, to apply a setting that depends on the snapshot.
+        void wake();
 
         BluezObjects snapshot() const;
         Capability capability() const;

@@ -156,6 +156,7 @@ namespace tether {
         status["airpods_enabled"] = config.airpods_enabled;
         status["airpods_pause"] = to_string(config.airpods_pause);
         status["airpods_handoff"] = config.airpods_handoff;
+        status["airpods_auto_connect"] = config.airpods_auto_connect;
         status["lock_on_away"] = config.lock_on_away;
         status["lock_away_seconds"] = config.lock_away_seconds;
         status["yield_when_inactive"] = config.yield_when_inactive;
@@ -188,6 +189,7 @@ namespace tether {
         // AirPods handoff needs the controller to present itself as Apple hardware.
         const auto* adapter = bluetooth::preferred_adapter(objects, bluetooth::g_bluez->preferred_adapter_id());
         status["apple_device_id"] = adapter != nullptr && adapter->presents_as_apple();
+        status["airpods_auto_connect_available"] = adapter != nullptr && adapter->has_adv_monitor_manager;
         return status;
     }
 

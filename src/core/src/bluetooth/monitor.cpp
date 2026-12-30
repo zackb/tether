@@ -519,6 +519,8 @@ namespace tether::bluetooth {
         }
     }
 
+    void BluezMonitor::wake() { impl_->notify(); }
+
     GDBusConnection* BluezMonitor::connection() const { return impl_->conn; }
 
     void BluezMonitor::invoke_sync(const std::function<void()>& fn) {

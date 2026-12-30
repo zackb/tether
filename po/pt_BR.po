@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-26 18:57-0800\n"
+"POT-Creation-Date: 2026-12-29 16:07-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -92,6 +92,14 @@ msgstr "O Tether está gerenciando os AirPods."
 #: src/cli/bt_commands.cpp
 msgid "Tether has released the AirPods channel for another program."
 msgstr "O Tether liberou o canal dos AirPods para outro programa."
+
+#: src/cli/bt_commands.cpp
+msgid "AirPods will connect when they are put in near this computer."
+msgstr "Os AirPods serão conectados quando você os colocar perto deste computador."
+
+#: src/cli/bt_commands.cpp
+msgid "AirPods will not connect on their own."
+msgstr "Os AirPods não serão conectados sozinhos."
 
 #: src/cli/bt_commands.cpp
 msgid ""
@@ -1117,6 +1125,10 @@ msgid ""
 msgstr ""
 "Pausar a reprodução local ao remover um AirPod: never, one-removed, both-"
 "removed."
+
+#: src/cli/options.cpp
+msgid "Connect the AirPods when they are put in near this computer: on or off."
+msgstr "Conectar os AirPods quando você os colocar perto deste computador: on ou off."
 
 #: src/cli/options.cpp
 msgid "Hand the AirPods to the iPhone during a call: on or off."
@@ -2439,6 +2451,18 @@ msgid "Neither bud is in."
 msgstr "Nenhum fone está colocado."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid ""
+"Connect them here once with this on, so Tether can recognize them. If "
+"several computers are nearby, turn it on for only one."
+msgstr "Conecte-os aqui uma vez com esta opção ativada, para que o Tether possa reconhecê-los. Se houver vários computadores por perto, ative-a em apenas um."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid ""
+"Needs BlueZ's experimental features. Run tether --bt-setup to see how to "
+"turn them on."
+msgstr "Requer os recursos experimentais do BlueZ. Execute tether --bt-setup para ver como ativá-los."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "The buds are handed over with Apple's own handoff."
 msgstr "Os AirPods são passados com a transferência da própria Apple."
 
@@ -2832,6 +2856,10 @@ msgid ""
 msgstr ""
 "Pausa o que estiver tocando neste computador e retoma quando os fones "
 "voltarem aos ouvidos. Só é retomada a reprodução que o Tether pausou."
+
+#: src/gtk/devices_view.cpp src/tui/devices.cpp
+msgid "Connect the AirPods when they are put in"
+msgstr "Conectar os AirPods quando você os colocar"
 
 #: src/gtk/devices_view.cpp src/gtk/main.cpp src/tui/calls.cpp
 msgid "Calls"

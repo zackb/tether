@@ -597,11 +597,12 @@ product id, low byte first (`27 20`). Each bud uses its own changing address, wh
 Around the case there are several a second. While worn they are rare: 3 in 20 s with the iPhone playing, and none for
 8 s in another run, so silence says nothing.
 
-With `airpods_auto_connect` on and no AirPods connected here, `tetherd` listens for these with a passive
-`AdvertisementMonitor1` on `4C 00 07`, and connects a pair that is put in. A pair counts as put in when it goes from no bud worn to any bud worn. The first advert after listening starts only sets the baseline, a
-signal under -72 dBm is ignored, and two connects are at least 30 s apart. One bud can still report "not worn" after the
-other has reported "worn" (seen 0.3 s apart on 2026-12-28), so the buds count as taken out only after 2 s of "not worn"
-with no "worn" in between.
+With `tether --bt-airpods-auto-connect on` and no AirPods connected here, `tetherd` listens for these with a passive
+`AdvertisementMonitor1` on `4C 00 07`, and connects a pair that is put in. A pair counts as put in when it goes from no
+bud worn to any bud worn. The first advert after listening starts only sets the baseline, a signal under -72 dBm is
+ignored, and two connects are at least 30 s apart. One bud can still report "not worn" after the other has reported
+"worn" (seen 0.3 s apart on 2026-12-28), so the buds count as taken out only after 2 s of "not worn" with no "worn" in
+between.
 
 There is one attempt per wear and no retry. Nothing is connected while the phone has a call (known only with call control
 on) or was handed the buds for one, or while pairing or scanning. After this computer hung up on the buds
@@ -799,10 +800,10 @@ Kept from before, because they are firmware facts rather than guesses:
 - **An unanswered notification request is repeated**: the buds can ignore the first one and report no battery,
   in-ear state or host list until audio plays. With none of them 3 s after setup, it goes out again every 5 s, six
   times at most (reported by orychalk; seen on Pro 3 on 2026-12-28, answered at the first repeat).
-- **The buds' identity key is asked for once per pair**, only with `airpods_auto_connect` on: `04 00 04 00 30 00 05 00`,
-  answered by `04 00 04 00 31 00 [count]` and `[type] 00 [length] 00 [key]` entries, type `0x01` being the identity key.
-  It recognises the buds' adverts, whose address keeps changing. Stored at mode 0600 in `airpods_keys.json` in the state
-  directory, never logged (from orychalk's notes).
+- **The buds' identity key is asked for once per pair**, only with `--bt-airpods-auto-connect on`:
+  `04 00 04 00 30 00 05 00`, answered by `04 00 04 00 31 00 [count]` and `[type] 00 [length] 00 [key]` entries, type
+  `0x01` being the identity key. It recognises the buds' adverts, whose address keeps changing. Stored at mode 0600 in
+  `airpods_keys.json` in the state directory, never logged (from orychalk's notes).
 
 #### Disconnect handoff
 

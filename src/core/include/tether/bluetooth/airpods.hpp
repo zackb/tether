@@ -302,6 +302,9 @@ namespace tether::bluetooth {
         // this is what lets another AirPods program have it.
         void set_enabled(bool enabled);
 
+        // Whether to fetch the buds' identity key when none is stored for them.
+        void set_auto_connect(bool auto_connect);
+
         // Asks the buds to switch listening mode. Sent on the open channel, and
         // dropped if the channel closes before it goes out; the buds answer with a
         // notification, which is what actually updates the published state.
