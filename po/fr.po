@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-29 16:07-0800\n"
+"POT-Creation-Date: 2027-01-01 14:29-0800\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: French\n"
@@ -96,7 +96,8 @@ msgstr "Tether a libéré le canal des AirPods pour un autre programme."
 
 #: src/cli/bt_commands.cpp
 msgid "AirPods will connect when they are put in near this computer."
-msgstr "Les AirPods se connecteront lorsque vous les mettrez près de cet ordinateur."
+msgstr ""
+"Les AirPods se connecteront lorsque vous les mettrez près de cet ordinateur."
 
 #: src/cli/bt_commands.cpp
 msgid "AirPods will not connect on their own."
@@ -264,7 +265,7 @@ msgid "BR/EDR, notifications live"
 msgstr "BR/EDR, notifications actives"
 
 #: src/cli/bt_commands.cpp src/gtk/devices_view.cpp src/gtk/main.cpp
-#: src/tui/devices.cpp src/tui/notifications.cpp
+#: src/gtk/notifications_view.cpp src/tui/devices.cpp src/tui/notifications.cpp
 msgid "Notifications"
 msgstr "Notifications"
 
@@ -1135,7 +1136,9 @@ msgstr ""
 
 #: src/cli/options.cpp
 msgid "Connect the AirPods when they are put in near this computer: on or off."
-msgstr "Connecter les AirPods lorsque vous les mettez près de cet ordinateur : on ou off."
+msgstr ""
+"Connecter les AirPods lorsque vous les mettez près de cet ordinateur : on ou "
+"off."
 
 #: src/cli/options.cpp
 msgid "Hand the AirPods to the iPhone during a call: on or off."
@@ -2128,7 +2131,7 @@ msgstr ""
 
 #: src/core/src/client.cpp src/core/src/outbox_delivery.cpp
 #: src/gtk/devices_view.cpp src/gtk/messages_view.cpp src/tui/devices.cpp
-#: src/tui/messages.cpp
+#: src/tui/messages.cpp src/tui/notifications.cpp
 msgid "Could not reach the Tether daemon."
 msgstr "Impossible de joindre le démon Tether."
 
@@ -2474,13 +2477,18 @@ msgstr "Aucun écouteur n'est en place."
 msgid ""
 "Connect them here once with this on, so Tether can recognize them. If "
 "several computers are nearby, turn it on for only one."
-msgstr "Connectez-les ici une fois avec cette option activée, pour que Tether puisse les reconnaître. Si plusieurs ordinateurs sont à proximité, ne l'activez que sur un seul."
+msgstr ""
+"Connectez-les ici une fois avec cette option activée, pour que Tether puisse "
+"les reconnaître. Si plusieurs ordinateurs sont à proximité, ne l'activez que "
+"sur un seul."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid ""
 "Needs BlueZ's experimental features. Run tether --bt-setup to see how to "
 "turn them on."
-msgstr "Nécessite les fonctions expérimentales de BlueZ. Lancez tether --bt-setup pour savoir comment les activer."
+msgstr ""
+"Nécessite les fonctions expérimentales de BlueZ. Lancez tether --bt-setup "
+"pour savoir comment les activer."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "The buds are handed over with Apple's own handoff."
@@ -3174,6 +3182,14 @@ msgid "Retry"
 msgstr "Réessayer"
 
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "Clear all notifications?"
+msgstr "Effacer toutes les notifications ?"
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "They are cleared on the iPhone too. This cannot be undone."
+msgstr "Elles sont aussi effacées sur l'iPhone. Cette action est irréversible."
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 #: src/tui/settings.cpp
 #, c++-format
 msgid "Unmute {}"
@@ -3210,6 +3226,10 @@ msgstr "Aucune notification pour l'instant."
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 msgid "Notification mirroring is unavailable."
 msgstr "La duplication des notifications est indisponible."
+
+#: src/gtk/notifications_view.cpp
+msgid "Clear All"
+msgstr "Tout effacer"
 
 #: src/gtk/settings_view.cpp
 msgid "Connected · Tether is shown"
@@ -3675,6 +3695,10 @@ msgstr ""
 #: src/tui/main.cpp
 msgid "tether-tui needs a terminal."
 msgstr "tether-tui a besoin d'un terminal."
+
+#: src/tui/notifications.cpp
+msgid "Clear all on the iPhone"
+msgstr "Tout effacer sur l'iPhone"
 
 #: src/tui/settings.cpp
 #, c++-format

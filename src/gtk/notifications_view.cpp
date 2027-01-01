@@ -18,6 +18,8 @@ namespace tether::ui {
             GtkWidget* status_label = nullptr;
             GtkWidget* list = nullptr;
             GtkWidget* stack = nullptr;
+            GtkWidget* clear_all = nullptr;
+            guint refresh_timer = 0;
             bool visible = false;
             bool ready = false;
             std::set<std::string> muted;
@@ -31,6 +33,46 @@ namespace tether::ui {
             nlohmann::json j;
             j["command"] = "bt_list_notifications";
             daemon_send(j);
+        }
+
+        // Clearing many at notifications at once reports each removal separately
+        void request_notifications_soon() {
+            if (g_notifications.refresh_timer)
+                return;
+            g_notifications.refresh_timer = g_timeout_add(
+                100,
+                +[](gpointer) -> gboolean {
+                    g_notifications.refresh_timer = 0;
+                    if (g_notifications.visible)
+                        request_notifications();
+                    return G_SOURCE_REMOVE;
+                },
+                nullptr);
+        }
+
+        void update_clear_all() {
+            bool dismissable = false;
+            if (const auto it = g_notifications.last.find("notifications"); it != g_notifications.last.end()) {
+                for (const auto& notification : *it)
+                    dismissable = dismissable || notification.value("negative_action", false);
+            }
+            gtk_widget_set_visible(g_notifications.clear_all, dismissable);
+            gtk_widget_set_sensitive(g_notifications.clear_all, g_notifications.ready);
+        }
+
+        void on_clear_all_clicked(GtkButton*, gpointer) {
+            GtkWidget* dialog = gtk_message_dialog_new(GTK_WINDOW(main_window()),
+                                                       GTK_DIALOG_MODAL,
+                                                       GTK_MESSAGE_QUESTION,
+                                                       GTK_BUTTONS_OK_CANCEL,
+                                                       "%s",
+                                                       _("Clear all notifications?"));
+            gtk_message_dialog_format_secondary_text(
+                GTK_MESSAGE_DIALOG(dialog), "%s", _("They are cleared on the iPhone too. This cannot be undone."));
+            const bool confirmed = gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_OK;
+            gtk_widget_destroy(dialog);
+            if (confirmed)
+                daemon_send({{"command", "bt_clear_notifications"}});
         }
 
         // Same per-app icon the desktop popup uses, narrowed to what this
@@ -183,6 +225,7 @@ namespace tether::ui {
                 for (const auto& notification : event["notifications"])
                     gtk_list_box_insert(GTK_LIST_BOX(g_notifications.list), build_row(notification), -1);
             }
+            update_clear_all();
             gtk_widget_show_all(g_notifications.list);
             gtk_stack_set_visible_child_name(GTK_STACK(g_notifications.stack), empty ? "status" : "list");
         }
@@ -219,12 +262,12 @@ namespace tether::ui {
             return true;
         }
         if (command == "bt_notification" || command == "bt_notification_removed") {
-            if (g_notifications.visible)
-                request_notifications();
+            request_notifications_soon();
             return true;
         }
         if (command == "bt_connection_changed") {
             g_notifications.ready = event.value("ancs_ready", false);
+            update_clear_all();
             // The daemon's reason names the actual next step, including the
             // toggle to enable on the phone, so it is shown verbatim.
             const std::string reason = event.value("ancs_reason", "");
@@ -263,7 +306,21 @@ namespace tether::ui {
         gtk_stack_add_named(GTK_STACK(g_notifications.stack), scroll, "list");
 
         gtk_stack_set_visible_child_name(GTK_STACK(g_notifications.stack), "status");
-        return g_notifications.stack;
+
+        g_notifications.clear_all = gtk_button_new_with_label(_("Clear All"));
+        gtk_widget_set_valign(g_notifications.clear_all, GTK_ALIGN_CENTER);
+        // Shown by update_clear_all() once there is something to clear.
+        gtk_widget_set_no_show_all(g_notifications.clear_all, TRUE);
+        g_signal_connect(g_notifications.clear_all, "clicked", G_CALLBACK(on_clear_all_clicked), nullptr);
+
+        GtkWidget* header = page_header(_("Notifications"), "notifications");
+        gtk_box_pack_end(GTK_BOX(header), g_notifications.clear_all, FALSE, FALSE, 0);
+
+        GtkWidget* page = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+        style(page, "tether-page");
+        gtk_box_pack_start(GTK_BOX(page), header, FALSE, FALSE, 0);
+        gtk_box_pack_start(GTK_BOX(page), g_notifications.stack, TRUE, TRUE, 0);
+        return page;
     }
 
 } // namespace tether::ui

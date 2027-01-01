@@ -1330,6 +1330,11 @@ namespace tether::bluetooth {
         return client && client->perform_action(uid, action);
     }
 
+    bool ConnectionManager::clear_notifications() {
+        auto client = state_->ancs();
+        return client && client->clear_all();
+    }
+
     nlohmann::json ConnectionManager::notifications(size_t limit) const {
         nlohmann::json out = nlohmann::json::array();
         auto client = state_->ancs();

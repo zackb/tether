@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-29 16:07-0800\n"
+"POT-Creation-Date: 2027-01-01 14:29-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Korean\n"
@@ -255,7 +255,7 @@ msgid "BR/EDR, notifications live"
 msgstr "BR/EDR, 알림 활성"
 
 #: src/cli/bt_commands.cpp src/gtk/devices_view.cpp src/gtk/main.cpp
-#: src/tui/devices.cpp src/tui/notifications.cpp
+#: src/gtk/notifications_view.cpp src/tui/devices.cpp src/tui/notifications.cpp
 msgid "Notifications"
 msgstr "알림"
 
@@ -2060,7 +2060,7 @@ msgstr ""
 
 #: src/core/src/client.cpp src/core/src/outbox_delivery.cpp
 #: src/gtk/devices_view.cpp src/gtk/messages_view.cpp src/tui/devices.cpp
-#: src/tui/messages.cpp
+#: src/tui/messages.cpp src/tui/notifications.cpp
 msgid "Could not reach the Tether daemon."
 msgstr "Tether 데몬에 연결하지 못했습니다."
 
@@ -2399,13 +2399,17 @@ msgstr "이어버드를 착용하지 않았습니다."
 msgid ""
 "Connect them here once with this on, so Tether can recognize them. If "
 "several computers are nearby, turn it on for only one."
-msgstr "Tether가 인식할 수 있도록 이 설정을 켠 상태로 여기에 한 번 연결하세요. 근처에 컴퓨터가 여러 대 있으면 한 대에서만 켜세요."
+msgstr ""
+"Tether가 인식할 수 있도록 이 설정을 켠 상태로 여기에 한 번 연결하세요. 근처"
+"에 컴퓨터가 여러 대 있으면 한 대에서만 켜세요."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid ""
 "Needs BlueZ's experimental features. Run tether --bt-setup to see how to "
 "turn them on."
-msgstr "BlueZ의 실험적 기능이 필요합니다. 켜는 방법은 tether --bt-setup을 실행해 확인하세요."
+msgstr ""
+"BlueZ의 실험적 기능이 필요합니다. 켜는 방법은 tether --bt-setup을 실행해 확인"
+"하세요."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "The buds are handed over with Apple's own handoff."
@@ -3075,6 +3079,14 @@ msgid "Retry"
 msgstr "다시 시도"
 
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "Clear all notifications?"
+msgstr "모든 알림을 지우시겠습니까?"
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "They are cleared on the iPhone too. This cannot be undone."
+msgstr "iPhone에서도 지워집니다. 이 작업은 되돌릴 수 없습니다."
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 #: src/tui/settings.cpp
 #, c++-format
 msgid "Unmute {}"
@@ -3111,6 +3123,10 @@ msgstr "아직 알림이 없습니다."
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 msgid "Notification mirroring is unavailable."
 msgstr "알림 미러링을 사용할 수 없습니다."
+
+#: src/gtk/notifications_view.cpp
+msgid "Clear All"
+msgstr "모두 지우기"
 
 #: src/gtk/settings_view.cpp
 msgid "Connected · Tether is shown"
@@ -3563,6 +3579,10 @@ msgstr ""
 #: src/tui/main.cpp
 msgid "tether-tui needs a terminal."
 msgstr "tether-tui에는 터미널이 필요합니다."
+
+#: src/tui/notifications.cpp
+msgid "Clear all on the iPhone"
+msgstr "iPhone에서 모두 지우기"
 
 #: src/tui/settings.cpp
 #, c++-format

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-29 16:07-0800\n"
+"POT-Creation-Date: 2027-01-01 14:29-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -95,7 +95,8 @@ msgstr "O Tether liberou o canal dos AirPods para outro programa."
 
 #: src/cli/bt_commands.cpp
 msgid "AirPods will connect when they are put in near this computer."
-msgstr "Os AirPods serão conectados quando você os colocar perto deste computador."
+msgstr ""
+"Os AirPods serão conectados quando você os colocar perto deste computador."
 
 #: src/cli/bt_commands.cpp
 msgid "AirPods will not connect on their own."
@@ -263,7 +264,7 @@ msgid "BR/EDR, notifications live"
 msgstr "BR/EDR, notificações ativas"
 
 #: src/cli/bt_commands.cpp src/gtk/devices_view.cpp src/gtk/main.cpp
-#: src/tui/devices.cpp src/tui/notifications.cpp
+#: src/gtk/notifications_view.cpp src/tui/devices.cpp src/tui/notifications.cpp
 msgid "Notifications"
 msgstr "Notificações"
 
@@ -1128,7 +1129,8 @@ msgstr ""
 
 #: src/cli/options.cpp
 msgid "Connect the AirPods when they are put in near this computer: on or off."
-msgstr "Conectar os AirPods quando você os colocar perto deste computador: on ou off."
+msgstr ""
+"Conectar os AirPods quando você os colocar perto deste computador: on ou off."
 
 #: src/cli/options.cpp
 msgid "Hand the AirPods to the iPhone during a call: on or off."
@@ -2110,7 +2112,7 @@ msgstr ""
 
 #: src/core/src/client.cpp src/core/src/outbox_delivery.cpp
 #: src/gtk/devices_view.cpp src/gtk/messages_view.cpp src/tui/devices.cpp
-#: src/tui/messages.cpp
+#: src/tui/messages.cpp src/tui/notifications.cpp
 msgid "Could not reach the Tether daemon."
 msgstr "Não foi possível alcançar o daemon do Tether."
 
@@ -2454,13 +2456,17 @@ msgstr "Nenhum fone está colocado."
 msgid ""
 "Connect them here once with this on, so Tether can recognize them. If "
 "several computers are nearby, turn it on for only one."
-msgstr "Conecte-os aqui uma vez com esta opção ativada, para que o Tether possa reconhecê-los. Se houver vários computadores por perto, ative-a em apenas um."
+msgstr ""
+"Conecte-os aqui uma vez com esta opção ativada, para que o Tether possa "
+"reconhecê-los. Se houver vários computadores por perto, ative-a em apenas um."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid ""
 "Needs BlueZ's experimental features. Run tether --bt-setup to see how to "
 "turn them on."
-msgstr "Requer os recursos experimentais do BlueZ. Execute tether --bt-setup para ver como ativá-los."
+msgstr ""
+"Requer os recursos experimentais do BlueZ. Execute tether --bt-setup para "
+"ver como ativá-los."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "The buds are handed over with Apple's own handoff."
@@ -3146,6 +3152,14 @@ msgid "Retry"
 msgstr "Tentar novamente"
 
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "Clear all notifications?"
+msgstr "Limpar todas as notificações?"
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "They are cleared on the iPhone too. This cannot be undone."
+msgstr "Elas também são removidas do iPhone. Esta ação não pode ser desfeita."
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 #: src/tui/settings.cpp
 #, c++-format
 msgid "Unmute {}"
@@ -3182,6 +3196,10 @@ msgstr "Ainda não há notificações."
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 msgid "Notification mirroring is unavailable."
 msgstr "O espelhamento de notificações está indisponível."
+
+#: src/gtk/notifications_view.cpp
+msgid "Clear All"
+msgstr "Limpar tudo"
 
 #: src/gtk/settings_view.cpp
 msgid "Connected · Tether is shown"
@@ -3638,6 +3656,10 @@ msgstr ""
 #: src/tui/main.cpp
 msgid "tether-tui needs a terminal."
 msgstr "O tether-tui precisa de um terminal."
+
+#: src/tui/notifications.cpp
+msgid "Clear all on the iPhone"
+msgstr "Limpar tudo no iPhone"
 
 #: src/tui/settings.cpp
 #, c++-format

@@ -356,6 +356,35 @@ TEST(AncsNotifications, DismissingClearsOnThePhoneExceptForCalls) {
     EXPECT_FALSE(clears_on_dismiss(no_action));
 }
 
+TEST(AncsNotifications, ClearableCoversThisSessionExceptLiveCalls) {
+    NotificationRegistry registry;
+    auto store = [&](uint32_t uid, CategoryId category, bool negative) {
+        Notification n;
+        n.uid = uid;
+        n.category = category;
+        n.has_negative_action = negative;
+        n.title = std::to_string(uid);
+        registry.store(n);
+    };
+    registry.begin_session();
+    store(500, CategoryId::Other, true);
+    registry.begin_session();
+    for (uint32_t uid = 1; uid <= 80; ++uid)
+        store(uid, CategoryId::Other, true);
+    store(101, CategoryId::IncomingCall, true);
+    store(102, CategoryId::ActiveCall, true);
+    store(103, CategoryId::Other, false);
+
+    const auto clearable = registry.clearable();
+    ASSERT_EQ(clearable.size(), 80u) << "more than the 50 a client lists";
+    EXPECT_EQ(clearable.front(), 1u);
+    EXPECT_EQ(clearable.back(), 80u);
+
+    EXPECT_EQ(registry.forget_stale(), std::vector<uint32_t>{500});
+    EXPECT_EQ(registry.find(500), nullptr);
+    EXPECT_EQ(registry.size(), 83u);
+}
+
 // MAP already delivers these with read state that stays in sync, so an ANCS
 // popup would be the second copy of the same message.
 TEST(AncsNotifications, SuppressesDesktopPopupsForMessages) {

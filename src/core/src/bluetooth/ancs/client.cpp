@@ -6,6 +6,7 @@
 #include "tether/bluetooth/monitor.hpp"
 #include "tether/log.hpp"
 
+#include <algorithm>
 #include <atomic>
 #include <ctime>
 #include <deque>
@@ -17,6 +18,7 @@ namespace tether::bluetooth::ancs {
     namespace {
 
         constexpr int CALL_TIMEOUT_MS = 10000;
+        constexpr size_t MAX_ACTIONS_PER_DRAIN = 8;
 
     } // namespace
 
@@ -355,6 +357,7 @@ namespace tether::bluetooth::ancs {
         notification_source_path.clear();
         control_point_path.clear();
         data_source_path.clear();
+        pending_actions.clear();
     }
 
     // `subscribed` records that StartNotify once succeeded, and `ready` that iOS once answered on the Data Source.
@@ -402,8 +405,8 @@ namespace tether::bluetooth::ancs {
         if (object_gone) {
             debug::log(INFO,
                        "ancs: the notification subscription is no longer live (characteristics gone), rebuilding it");
-            drop_gatt_paths();
             set_status(false, "Waiting for the iPhone's notification service.");
+            drop_gatt_paths();
             sequencer->reset();
             in_progress.clear();
             backlog.clear();
@@ -460,6 +463,10 @@ namespace tether::bluetooth::ancs {
             in_progress.erase(event.uid);
             backlog.drop(event.uid);
             held_popups.drop(event.uid);
+            {
+                std::lock_guard<std::mutex> lock(inbox);
+                std::erase_if(pending_actions, [&](const Request& action) { return action.uid == event.uid; });
+            }
             if (on_withdraw)
                 on_withdraw(event.uid);
             return;
@@ -730,6 +737,29 @@ namespace tether::bluetooth::ancs {
         return true;
     }
 
+    bool AncsClient::clear_all() {
+        std::vector<uint32_t> stale;
+        {
+            std::lock_guard<std::mutex> registry_lock(state_->registry_mutex);
+            std::lock_guard<std::mutex> inbox_lock(state_->inbox);
+            if (!state_->ready)
+                return false;
+            stale = state_->registry.forget_stale();
+            auto& actions = state_->pending_actions;
+            for (const uint32_t uid : state_->registry.clearable()) {
+                if (std::none_of(actions.begin(), actions.end(), [uid](const Request& a) { return a.uid == uid; }))
+                    actions.push_back(build_action_request(uid, ActionId::Negative));
+            }
+        }
+        if (state_->on_withdraw) {
+            for (const uint32_t uid : stale)
+                state_->on_withdraw(uid);
+        }
+        if (state_->on_inbox)
+            state_->on_inbox();
+        return true;
+    }
+
     void AncsClient::set_inbox_wake(std::function<void()> wake) { state_->on_inbox = std::move(wake); }
 
     void AncsClient::pump(int64_t now) {
@@ -749,7 +779,12 @@ namespace tether::bluetooth::ancs {
             std::lock_guard<std::mutex> lock(inbox);
             source.swap(pending_source);
             data.swap(pending_data);
-            actions.swap(pending_actions);
+            // What is left goes out when the phone reports a removal, or on the next tick.
+            while (!pending_actions.empty() && actions.size() < MAX_ACTIONS_PER_DRAIN &&
+                   sequencer->queued() + actions.size() < MAX_QUEUED_REQUESTS) {
+                actions.push_back(std::move(pending_actions.front()));
+                pending_actions.pop_front();
+            }
         }
 
         for (auto& action : actions)

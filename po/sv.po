@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-29 16:07-0800\n"
+"POT-Creation-Date: 2027-01-01 14:29-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Swedish\n"
@@ -262,7 +262,7 @@ msgid "BR/EDR, notifications live"
 msgstr "BR/EDR, aviseringar aktiva"
 
 #: src/cli/bt_commands.cpp src/gtk/devices_view.cpp src/gtk/main.cpp
-#: src/tui/devices.cpp src/tui/notifications.cpp
+#: src/gtk/notifications_view.cpp src/tui/devices.cpp src/tui/notifications.cpp
 msgid "Notifications"
 msgstr "Aviseringar"
 
@@ -2086,7 +2086,7 @@ msgstr ""
 
 #: src/core/src/client.cpp src/core/src/outbox_delivery.cpp
 #: src/gtk/devices_view.cpp src/gtk/messages_view.cpp src/tui/devices.cpp
-#: src/tui/messages.cpp
+#: src/tui/messages.cpp src/tui/notifications.cpp
 msgid "Could not reach the Tether daemon."
 msgstr "Kunde inte nå Tether-demonen."
 
@@ -2428,13 +2428,17 @@ msgstr "Ingen propp sitter i."
 msgid ""
 "Connect them here once with this on, so Tether can recognize them. If "
 "several computers are nearby, turn it on for only one."
-msgstr "Anslut dem här en gång med detta på, så att Tether kan känna igen dem. Finns det flera datorer i närheten, slå på det på bara en."
+msgstr ""
+"Anslut dem här en gång med detta på, så att Tether kan känna igen dem. Finns "
+"det flera datorer i närheten, slå på det på bara en."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid ""
 "Needs BlueZ's experimental features. Run tether --bt-setup to see how to "
 "turn them on."
-msgstr "Kräver BlueZ experimentella funktioner. Kör tether --bt-setup för att se hur du slår på dem."
+msgstr ""
+"Kräver BlueZ experimentella funktioner. Kör tether --bt-setup för att se hur "
+"du slår på dem."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "The buds are handed over with Apple's own handoff."
@@ -3114,6 +3118,14 @@ msgid "Retry"
 msgstr "Försök igen"
 
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "Clear all notifications?"
+msgstr "Rensa alla aviseringar?"
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "They are cleared on the iPhone too. This cannot be undone."
+msgstr "De rensas även på iPhone. Detta kan inte ångras."
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 #: src/tui/settings.cpp
 #, c++-format
 msgid "Unmute {}"
@@ -3150,6 +3162,10 @@ msgstr "Inga aviseringar ännu."
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 msgid "Notification mirroring is unavailable."
 msgstr "Spegling av aviseringar är otillgänglig."
+
+#: src/gtk/notifications_view.cpp
+msgid "Clear All"
+msgstr "Rensa alla"
 
 #: src/gtk/settings_view.cpp
 msgid "Connected · Tether is shown"
@@ -3606,6 +3622,10 @@ msgstr ""
 #: src/tui/main.cpp
 msgid "tether-tui needs a terminal."
 msgstr "tether-tui behöver en terminal."
+
+#: src/tui/notifications.cpp
+msgid "Clear all on the iPhone"
+msgstr "Rensa alla på iPhone"
 
 #: src/tui/settings.cpp
 #, c++-format

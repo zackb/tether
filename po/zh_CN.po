@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-29 16:07-0800\n"
+"POT-Creation-Date: 2027-01-01 14:29-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Simplified Chinese\n"
@@ -249,7 +249,7 @@ msgid "BR/EDR, notifications live"
 msgstr "BR/EDR，通知已启用"
 
 #: src/cli/bt_commands.cpp src/gtk/devices_view.cpp src/gtk/main.cpp
-#: src/tui/devices.cpp src/tui/notifications.cpp
+#: src/gtk/notifications_view.cpp src/tui/devices.cpp src/tui/notifications.cpp
 msgid "Notifications"
 msgstr "通知"
 
@@ -1999,7 +1999,7 @@ msgstr ""
 
 #: src/core/src/client.cpp src/core/src/outbox_delivery.cpp
 #: src/gtk/devices_view.cpp src/gtk/messages_view.cpp src/tui/devices.cpp
-#: src/tui/messages.cpp
+#: src/tui/messages.cpp src/tui/notifications.cpp
 msgid "Could not reach the Tether daemon."
 msgstr "无法连接到 Tether 守护进程。"
 
@@ -2335,7 +2335,9 @@ msgstr "未佩戴耳机。"
 msgid ""
 "Connect them here once with this on, so Tether can recognize them. If "
 "several computers are nearby, turn it on for only one."
-msgstr "请在开启此选项的情况下在这里连接一次，以便 Tether 识别它们。如果附近有多台电脑，请只在其中一台上开启。"
+msgstr ""
+"请在开启此选项的情况下在这里连接一次，以便 Tether 识别它们。如果附近有多台电"
+"脑，请只在其中一台上开启。"
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid ""
@@ -3001,6 +3003,14 @@ msgid "Retry"
 msgstr "重试"
 
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "Clear all notifications?"
+msgstr "清除所有通知？"
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "They are cleared on the iPhone too. This cannot be undone."
+msgstr "iPhone 上的通知也会被清除。此操作无法撤销。"
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 #: src/tui/settings.cpp
 #, c++-format
 msgid "Unmute {}"
@@ -3037,6 +3047,10 @@ msgstr "暂无通知。"
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 msgid "Notification mirroring is unavailable."
 msgstr "通知镜像不可用。"
+
+#: src/gtk/notifications_view.cpp
+msgid "Clear All"
+msgstr "全部清除"
 
 #: src/gtk/settings_view.cpp
 msgid "Connected · Tether is shown"
@@ -3475,6 +3489,10 @@ msgstr ""
 #: src/tui/main.cpp
 msgid "tether-tui needs a terminal."
 msgstr "tether-tui 需要在终端中运行。"
+
+#: src/tui/notifications.cpp
+msgid "Clear all on the iPhone"
+msgstr "在 iPhone 上全部清除"
 
 #: src/tui/settings.cpp
 #, c++-format

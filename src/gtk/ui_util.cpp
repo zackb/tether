@@ -45,6 +45,7 @@ namespace tether::ui {
 .tether-nav-item:checked { background-color: alpha(@theme_selected_bg_color, 0.20); color: @theme_fg_color; font-weight: bold; }
 .tether-app headerbar { min-height: 42px; box-shadow: none; border-bottom: 1px solid mix(@theme_bg_color, @theme_fg_color, 0.08); }
 .tether-page-header { padding: 22px 24px; border-bottom: 1px solid alpha(@theme_fg_color, 0.08); }
+.tether-page-header button { margin: -6px 0; }
 .tether-page-title { font-size: 16.5pt; font-weight: bold; }
 .tether-hero-title { font-size: 17.25pt; font-weight: bold; }
 .tether-hero-icon { color: @theme_selected_bg_color; background-color: alpha(@theme_selected_bg_color, 0.10); border-radius: 20px; padding: 18px; }

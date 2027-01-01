@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-29 16:07-0800\n"
+"POT-Creation-Date: 2027-01-01 14:29-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Czech\n"
@@ -261,7 +261,7 @@ msgid "BR/EDR, notifications live"
 msgstr "BR/EDR, oznámení aktivní"
 
 #: src/cli/bt_commands.cpp src/gtk/devices_view.cpp src/gtk/main.cpp
-#: src/tui/devices.cpp src/tui/notifications.cpp
+#: src/gtk/notifications_view.cpp src/tui/devices.cpp src/tui/notifications.cpp
 msgid "Notifications"
 msgstr "Oznámení"
 
@@ -1121,7 +1121,8 @@ msgstr ""
 
 #: src/cli/options.cpp
 msgid "Connect the AirPods when they are put in near this computer: on or off."
-msgstr "Připojit AirPods, když si je nasadíte poblíž tohoto počítače: on nebo off."
+msgstr ""
+"Připojit AirPods, když si je nasadíte poblíž tohoto počítače: on nebo off."
 
 #: src/cli/options.cpp
 msgid "Hand the AirPods to the iPhone during a call: on or off."
@@ -2087,7 +2088,7 @@ msgstr ""
 
 #: src/core/src/client.cpp src/core/src/outbox_delivery.cpp
 #: src/gtk/devices_view.cpp src/gtk/messages_view.cpp src/tui/devices.cpp
-#: src/tui/messages.cpp
+#: src/tui/messages.cpp src/tui/notifications.cpp
 msgid "Could not reach the Tether daemon."
 msgstr "Nepodařilo se spojit s démonem Tether."
 
@@ -2434,13 +2435,17 @@ msgstr "Žádné sluchátko není v uchu."
 msgid ""
 "Connect them here once with this on, so Tether can recognize them. If "
 "several computers are nearby, turn it on for only one."
-msgstr "Jednou je sem připojte se zapnutou touto volbou, aby je Tether dokázal rozpoznat. Pokud je poblíž více počítačů, zapněte ji jen na jednom."
+msgstr ""
+"Jednou je sem připojte se zapnutou touto volbou, aby je Tether dokázal "
+"rozpoznat. Pokud je poblíž více počítačů, zapněte ji jen na jednom."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid ""
 "Needs BlueZ's experimental features. Run tether --bt-setup to see how to "
 "turn them on."
-msgstr "Vyžaduje experimentální funkce BlueZ. Jak je zapnout, zjistíte příkazem tether --bt-setup."
+msgstr ""
+"Vyžaduje experimentální funkce BlueZ. Jak je zapnout, zjistíte příkazem "
+"tether --bt-setup."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "The buds are handed over with Apple's own handoff."
@@ -3119,6 +3124,14 @@ msgid "Retry"
 msgstr "Zkusit znovu"
 
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "Clear all notifications?"
+msgstr "Vymazat všechna oznámení?"
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "They are cleared on the iPhone too. This cannot be undone."
+msgstr "Vymažou se i na iPhonu. Tuto akci nelze vrátit zpět."
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 #: src/tui/settings.cpp
 #, c++-format
 msgid "Unmute {}"
@@ -3155,6 +3168,10 @@ msgstr "Zatím žádná oznámení."
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 msgid "Notification mirroring is unavailable."
 msgstr "Zrcadlení oznámení není dostupné."
+
+#: src/gtk/notifications_view.cpp
+msgid "Clear All"
+msgstr "Vymazat vše"
 
 #: src/gtk/settings_view.cpp
 msgid "Connected · Tether is shown"
@@ -3607,6 +3624,10 @@ msgstr ""
 #: src/tui/main.cpp
 msgid "tether-tui needs a terminal."
 msgstr "tether-tui potřebuje terminál."
+
+#: src/tui/notifications.cpp
+msgid "Clear all on the iPhone"
+msgstr "Vymazat vše na iPhonu"
 
 #: src/tui/settings.cpp
 #, c++-format
