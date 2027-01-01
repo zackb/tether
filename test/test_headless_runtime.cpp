@@ -693,6 +693,7 @@ namespace {
             {cmd("set_desktop_popups"), "OK"},
             {cmd("set_popup_previews"), "OK"},
             {cmd("set_dismiss_clears_phone"), "OK"},
+            {cmd("set_mark_read_on_phone"), "OK"},
             {cmd("set_clipboard_auto_share"), "OK"},
             {cmd("set_lan_scope", {{"scope", "trusted"}}), "OK"},
             {cmd("trust_network", {{"key", "if:none"}}), "OK"},
@@ -780,6 +781,7 @@ namespace {
                  Setting{"set_clipboard_auto_share", "clipboard_auto_share", true},
                  Setting{"set_desktop_popups", "desktop_popups_enabled", true},
                  Setting{"set_dismiss_clears_phone", "dismiss_clears_phone", true},
+                 Setting{"set_mark_read_on_phone", "mark_read_on_phone", true},
                  Setting{"set_hide_unknown_senders", "hide_unknown_senders", false},
                  Setting{"set_popup_previews", "popup_previews_enabled", true},
              }) {

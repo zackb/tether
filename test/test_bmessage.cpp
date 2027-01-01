@@ -292,6 +292,33 @@ TEST(MessageStore, MarkReadIsIdempotentAndReportsChange) {
     EXPECT_FALSE(store.set_read("unknown", true));
 }
 
+// The phone lists only its newest messages; the rest of a conversation follows one it lists as read.
+TEST(MessageStore, ListedReadSettlesOlderUnlistedInItsThread) {
+    MessageStore store;
+    store.add(make("old", "tel:+1111", 100));
+    store.add(make("old-listed", "tel:+1111", 150));
+    store.add(make("read", "tel:+1111", 200, /*read=*/true));
+    store.add(make("newer", "tel:+1111", 300));
+    store.add(make("elsewhere", "tel:+2222", 100));
+
+    EXPECT_TRUE(store.mark_read_before_listed({}).empty());
+    EXPECT_EQ(store.mark_read_before_listed({"old-listed", "read", "unknown"}), std::vector<std::string>{"old"});
+    EXPECT_TRUE(store.find("old")->read);
+    EXPECT_FALSE(store.find("old-listed")->read) << "the phone's own flag wins";
+    EXPECT_FALSE(store.find("newer")->read);
+    EXPECT_FALSE(store.find("elsewhere")->read);
+}
+
+TEST(MessageStore, UnreadOrSentListingSettlesNothing) {
+    MessageStore store;
+    store.add(make("old", "tel:+1111", 100));
+    store.add(make("unread", "tel:+1111", 200));
+    store.add(make("sent", "tel:+1111", 300, /*read=*/true, /*outgoing=*/true));
+
+    EXPECT_TRUE(store.mark_read_before_listed({"unread", "sent"}).empty());
+    EXPECT_FALSE(store.find("old")->read);
+}
+
 TEST(MessageStore, MessagesAreOldestFirstAndLimited) {
     MessageStore store;
     for (int i = 0; i < 10; ++i)

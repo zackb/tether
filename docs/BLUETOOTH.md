@@ -3883,8 +3883,8 @@ produces a P-256 key and a dual bond for the reporter.
 
 Asked to remove messages deleted on the phone. Not possible on a live session:
 
-- The inbox listing is a recent window, not the mailbox. With `MaxCount` 200 it returned 10
-  messages covering ~16 hours while the journal held 150 going back weeks. A message missing from
+- The inbox listing is the newest 10 messages (see 2027-01-01), not the mailbox. With `MaxCount` 200 it
+  returned 10 covering ~16 hours while the journal held 150 going back weeks. A message missing from
   a listing says nothing about whether the phone still has it.
 - A message deleted on the iPhone stayed in the listing of the same MAP session for 80 s and more
   (4 re-lists, handle unchanged).
@@ -4463,3 +4463,30 @@ decline or hang up.
 - **Queued actions end with the session**, since the next one reuses the UIDs.
 
 Unchecked on hardware.
+
+### 2027-01-01 - The iPhone reports read state for its newest 10 messages only (#454)
+
+Texts read on the phone while away stayed unread here after the reconnect. Listing `inbox` on a live session
+(iPhone, BlueZ 5.88):
+
+| Options | Result |
+| --- | --- |
+| `MaxCount` 200 | 10 messages |
+| `Offset` 10 | 0 |
+| `PeriodBegin` / `PeriodEnd` outside the window | The same 10, filter ignored |
+| `Read` false, with an older conversation marked unread on the phone | 0 |
+
+A message pushed out by 10 newer ones can no longer be looked up.
+
+- **Read changes from a listing are now journaled and broadcast** as `bt_message_read`. Before, they only changed
+  memory, so an open window kept its badge and a restart could bring it back.
+- **A listed message that is read also settles older, unlisted ones in its thread**, since opening a conversation on
+  the phone reads all of it. A message still listed as unread is left alone.
+- **A quiet conversation with nothing in the newest 10 stays unread until opened here.** Its state is unknown, and
+  absence from a listing proves nothing (#272).
+- **The phone's flag only ever clears a badge.** A text opened on the phone was still unread minutes later in the
+  same MAP session: in the listing, after `UpdateInbox`, and as `STATUS:UNREAD` in its bMessage. Following that flag
+  brought back badges already cleared here. The cost: "Mark as Unread" on the phone is not mirrored.
+- **`mark_read_on_phone`** off stops every `Message1.Read` write. Opening a conversation still clears it here.
+
+Unchecked on hardware: whether a new MAP session reports the read, and the reconnect itself.

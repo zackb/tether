@@ -128,7 +128,7 @@ namespace tether::bluetooth {
     MessageStore& message_store();
     std::mutex& message_store_mutex();
 
-    // Marks a message as read locally and on the phone (when MAP is up)
+    // Marks a message as read locally and on the phone (when MAP is up and mark_read_on_phone() is on)
     // Returns false only when the handle is unknown.
     bool mark_message_read(const std::string& handle, bool read, std::string& err_out, bool* synced_out = nullptr);
 

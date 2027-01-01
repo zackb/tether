@@ -442,6 +442,7 @@ static void apply_config(const bluetooth::Config& config) {
     set_desktop_popups_enabled(config.desktop_popups_enabled);
     set_popup_previews_enabled(config.popup_previews_enabled);
     set_dismiss_clears_phone(config.dismiss_clears_phone);
+    set_mark_read_on_phone(config.mark_read_on_phone);
     set_clipboard_auto_share(config.clipboard_auto_share);
 }
 

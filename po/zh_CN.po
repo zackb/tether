@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2027-01-01 14:29-0800\n"
+"POT-Creation-Date: 2027-01-01 14:45-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Simplified Chinese\n"
@@ -3274,6 +3274,14 @@ msgid ""
 "Threads from numbers not in your contacts are hidden. Codes still pop up and "
 "autofill."
 msgstr "与不在通讯录中的号码的会话将被隐藏。验证码仍会弹出提示并自动填充。"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Mark messages read on the iPhone"
+msgstr "在 iPhone 上将信息标为已读"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Opening a conversation here or copying a code marks it read there. Off leaves that to the iPhone."
+msgstr "在此处打开对话或复制验证码时，iPhone 上也会标为已读。关闭后由 iPhone 自行决定。"
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid ""

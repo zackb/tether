@@ -7,6 +7,7 @@
 #include <map>
 #include <nlohmann/json.hpp>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -77,6 +78,10 @@ namespace tether::bluetooth {
         // Returns false when the handle is unknown or the state already matched,
         // so an echo of our own change does not loop.
         bool set_read(const std::string& handle, bool read);
+
+        // Opening a conversation on the phone reads all of it, so a listed message that is read there settles the
+        // older ones in its thread that are no longer listed. Returns the handles this marked read.
+        std::vector<std::string> mark_read_before_listed(const std::set<std::string>& listed);
 
         const Message* find(const std::string& handle) const;
 

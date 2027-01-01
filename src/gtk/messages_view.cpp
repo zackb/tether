@@ -1064,8 +1064,7 @@ namespace tether::ui {
             return true;
         }
         if (command == "bt_message_read") {
-            if (g_messages.visible)
-                request_threads();
+            request_threads();
             return true;
         }
         if (command == "bt_solicit_result") {

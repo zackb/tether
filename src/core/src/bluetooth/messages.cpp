@@ -147,6 +147,29 @@ namespace tether::bluetooth {
         return true;
     }
 
+    std::vector<std::string> MessageStore::mark_read_before_listed(const std::set<std::string>& listed) {
+        std::map<std::string, int64_t> read_up_to;
+        for (const auto& handle : listed) {
+            const Message* message = find(handle);
+            if (!message || message->outgoing || !message->read || message->thread_key.empty())
+                continue;
+            auto& newest = read_up_to[message->thread_key];
+            newest = std::max(newest, message->timestamp);
+        }
+
+        std::vector<std::string> marked;
+        for (auto& [handle, message] : by_handle_) {
+            if (message.read || message.outgoing || listed.contains(handle))
+                continue;
+            const auto at = read_up_to.find(message.thread_key);
+            if (at == read_up_to.end() || message.timestamp >= at->second)
+                continue;
+            message.read = true;
+            marked.push_back(handle);
+        }
+        return marked;
+    }
+
     const Message* MessageStore::find(const std::string& handle) const {
         auto it = by_handle_.find(handle);
         return it == by_handle_.end() ? nullptr : &it->second;

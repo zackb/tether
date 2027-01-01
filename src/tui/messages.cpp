@@ -244,8 +244,7 @@ namespace tether::tui {
                     return true;
                 }
                 if (command == "bt_message_read") {
-                    if (visible_)
-                        request_threads();
+                    request_threads();
                     return true;
                 }
                 if (command == "bt_solicit_result") {

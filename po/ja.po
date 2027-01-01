@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2027-01-01 14:29-0800\n"
+"POT-Creation-Date: 2027-01-01 14:45-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Japanese\n"
@@ -3411,6 +3411,14 @@ msgid ""
 msgstr ""
 "連絡先にない番号とのスレッドは非表示になります。コードは引き続き通知され、自"
 "動入力されます。"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Mark messages read on the iPhone"
+msgstr "iPhone でメッセージを既読にする"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Opening a conversation here or copying a code marks it read there. Off leaves that to the iPhone."
+msgstr "ここで会話を開くかコードをコピーすると、iPhone でも既読になります。オフにすると既読の管理は iPhone に任せます。"
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid ""

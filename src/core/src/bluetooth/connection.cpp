@@ -27,6 +27,7 @@
 #include <ctime>
 #include <functional>
 #include <mutex>
+#include <set>
 #include <thread>
 
 namespace tether::bluetooth {
@@ -255,7 +256,9 @@ namespace tether::bluetooth {
 
         const auto session = current_map_session();
 
-        if (session && !object_path.empty()) {
+        if (!mark_read_on_phone()) {
+            debug::log(DEBUG, "bluetooth: {} marked read on this computer only", handle);
+        } else if (session && !object_path.empty()) {
             std::string sync_err;
             if (session->set_read(object_path, read, sync_err)) {
                 if (synced_out)
@@ -515,9 +518,11 @@ namespace tether::bluetooth {
         // Lists the inbox and the sent folder. False when the phone did not answer.
         bool list_folders(MapSession& session, std::vector<MapListing>& listings);
         // The newest listed messages not in the store, pointing into `listings`; the rest only have their read
-        // state refreshed. On a new session, `newest_known` is the newest message held before it.
+        // state refreshed, and are added to `changed` when the phone has read them. On a new session,
+        // `newest_known` is the newest message held before it.
         std::vector<UnseenMessage> find_unseen(const std::vector<MapListing>& listings,
-                                               std::optional<int64_t>& newest_known) const;
+                                               std::optional<int64_t>& newest_known,
+                                               std::set<std::string>& changed) const;
         void sync_contacts();
         void sync_call_history();
         nlohmann::json call_history_json() const;
@@ -710,7 +715,8 @@ namespace tether::bluetooth {
     }
 
     std::vector<UnseenMessage> ConnectionState::find_unseen(const std::vector<MapListing>& listings,
-                                                            std::optional<int64_t>& newest_known) const {
+                                                            std::optional<int64_t>& newest_known,
+                                                            std::set<std::string>& changed) const {
         std::vector<UnseenMessage> unseen;
         {
             std::lock_guard<std::mutex> lock(g_messages_mutex);
@@ -732,7 +738,9 @@ namespace tether::bluetooth {
                     continue;
                 }
                 g_messages.add(message);
-                g_messages.set_read(message.handle, message.read);
+                // Only ever clears: the phone can still list a message as unread after it was read here or there.
+                if (message.read && g_messages.set_read(message.handle, true))
+                    changed.insert(message.handle);
             }
         }
 
@@ -763,7 +771,8 @@ namespace tether::bluetooth {
     }
 
     // Adds the messages to the store and returns the ones that were new to it.
-    static std::vector<Message> file_messages(std::vector<UnseenMessage>& unseen, int64_t listed_at) {
+    static std::vector<Message>
+        file_messages(std::vector<UnseenMessage>& unseen, int64_t listed_at, std::set<std::string>& changed) {
         std::vector<Message> fresh;
         std::lock_guard<std::mutex> lock(g_messages_mutex);
         for (auto& [message, source] : unseen) {
@@ -782,10 +791,24 @@ namespace tether::bluetooth {
             assign_group_thread(message, listed_at);
             if (g_messages.add(message))
                 fresh.push_back(message);
-            else
-                g_messages.set_read(message.handle, message.read);
+            else if (message.read && g_messages.set_read(message.handle, true))
+                changed.insert(message.handle);
         }
         return fresh;
+    }
+
+    // Saves messages the phone has read and tells the clients about them.
+    static void publish_read_changes(const std::set<std::string>& changed) {
+        if (changed.empty())
+            return;
+        {
+            std::lock_guard<std::mutex> lock(g_messages_mutex);
+            for (const auto& handle : changed)
+                if (const Message* message = g_messages.find(handle))
+                    g_journal.append(*message);
+        }
+        broadcast_local_event(
+            {{"command", "bt_message_read"}, {"handles", changed}, {"read", true}, {"success", true}});
     }
 
     // Pulls the inbox and folds it into the store, announcing anything new.
@@ -805,9 +828,19 @@ namespace tether::bluetooth {
             return;
 
         std::optional<int64_t> newest_known;
-        auto unseen = find_unseen(listings, newest_known);
+        std::set<std::string> changed;
+        auto unseen = find_unseen(listings, newest_known, changed);
         fetch_bodies(*session, unseen);
-        const auto fresh = file_messages(unseen, listed_at);
+        const auto fresh = file_messages(unseen, listed_at, changed);
+        {
+            std::set<std::string> listed;
+            for (const auto& listing : listings)
+                listed.insert(map_handle_from_path(listing.handle));
+            std::lock_guard<std::mutex> lock(g_messages_mutex);
+            const auto marked = g_messages.mark_read_before_listed(listed);
+            changed.insert(marked.begin(), marked.end());
+        }
+        publish_read_changes(changed);
 
         const bool backfill = map_session_backfill;
         map_session_backfill = false;
