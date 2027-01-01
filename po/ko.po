@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2027-01-01 14:29-0800\n"
+"POT-Creation-Date: 2027-01-01 14:45-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Korean\n"
@@ -3360,6 +3360,14 @@ msgid ""
 msgstr ""
 "연락처에 없는 번호와의 대화는 숨겨집니다. 코드는 계속 알림으로 표시되고 자동 "
 "입력됩니다."
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Mark messages read on the iPhone"
+msgstr "iPhone에서 메시지를 읽음으로 표시"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Opening a conversation here or copying a code marks it read there. Off leaves that to the iPhone."
+msgstr "여기에서 대화를 열거나 코드를 복사하면 iPhone에서도 읽음으로 표시됩니다. 끄면 읽음 상태를 iPhone에 맡깁니다."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid ""

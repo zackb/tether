@@ -29,6 +29,12 @@ namespace tether {
 
     void set_dismiss_clears_phone(bool enabled) { g_dismiss_clears_phone.store(enabled); }
 
+    static std::atomic<bool> g_mark_read_on_phone{true};
+
+    bool mark_read_on_phone() { return g_mark_read_on_phone.load(); }
+
+    void set_mark_read_on_phone(bool enabled) { g_mark_read_on_phone.store(enabled); }
+
     static std::atomic<bool> g_clipboard_auto_share{true};
 
     bool clipboard_auto_share() { return g_clipboard_auto_share.load(); }

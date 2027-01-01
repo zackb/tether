@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2027-01-01 14:29-0800\n"
+"POT-Creation-Date: 2027-01-01 14:45-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Turkish\n"
@@ -3405,6 +3405,14 @@ msgid ""
 msgstr ""
 "Kişilerinizde olmayan numaralarla olan yazışmalar gizlenir. Kodlar yine de "
 "bildirim olarak görünür ve otomatik doldurulur."
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Mark messages read on the iPhone"
+msgstr "Mesajları iPhone'da okundu olarak işaretle"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Opening a conversation here or copying a code marks it read there. Off leaves that to the iPhone."
+msgstr "Burada bir sohbeti açmak veya bir kodu kopyalamak onları orada okundu olarak işaretler. Kapalıyken bu iPhone'a bırakılır."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid ""

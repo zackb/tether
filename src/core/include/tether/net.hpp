@@ -127,6 +127,10 @@ namespace tether {
     void set_dismiss_clears_phone(bool enabled);
     bool dismiss_clears_phone();
 
+    // Whether reading a message here marks it read on the iPhone.
+    void set_mark_read_on_phone(bool enabled);
+    bool mark_read_on_phone();
+
     // Adds or removes an iPhone app from the popup mute list and pushes bt_status.
     void set_app_muted(const std::string& app_id, const std::string& app_name, bool muted);
 

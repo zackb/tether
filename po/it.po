@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2027-01-01 14:29-0800\n"
+"POT-Creation-Date: 2027-01-01 14:45-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Italian\n"
@@ -3448,6 +3448,14 @@ msgid ""
 msgstr ""
 "Le conversazioni con numeri non presenti nei contatti vengono nascoste. I "
 "codici compaiono comunque e vengono compilati automaticamente."
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Mark messages read on the iPhone"
+msgstr "Segna i messaggi come letti sull'iPhone"
+
+#: src/gtk/settings_view.cpp src/tui/settings.cpp
+msgid "Opening a conversation here or copying a code marks it read there. Off leaves that to the iPhone."
+msgstr "Aprire una conversazione qui o copiare un codice li segna come letti anche lì. Se disattivato, se ne occupa l'iPhone."
 
 #: src/gtk/settings_view.cpp src/tui/settings.cpp
 msgid ""

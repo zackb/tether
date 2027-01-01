@@ -89,6 +89,7 @@ TEST(BluetoothConfig, RoundTrips) {
     config.desktop_popups_enabled = false;
     config.popup_previews_enabled = false;
     config.dismiss_clears_phone = false;
+    config.mark_read_on_phone = false;
     config.clipboard_auto_share = false;
     config.lock_on_away = true;
     config.lock_away_seconds = 45;
@@ -120,6 +121,7 @@ TEST(BluetoothConfig, DefaultsToAncsEnabled) {
     EXPECT_TRUE(config.popup_previews_enabled);
     // On by default, as macOS and KDE Connect do, and as #358 shipped it.
     EXPECT_TRUE(config.dismiss_clears_phone);
+    EXPECT_TRUE(config.mark_read_on_phone);
     EXPECT_TRUE(config.clipboard_auto_share);
     // AirPods are not managed until asked: the channel takes one client per machine.
     EXPECT_FALSE(config.airpods_enabled);
