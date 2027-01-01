@@ -129,6 +129,10 @@ namespace tether::bluetooth::ancs {
         // Applies a display name resolved after the notifications were stored.
         void rename_app(const std::string& app_id, const std::string& name);
         const Notification* find(uint32_t uid) const;
+        // UIDs from this session that dismissing would clear on the phone.
+        std::vector<uint32_t> clearable() const;
+        // Drops notifications from earlier sessions, whose UIDs the phone no longer knows. Returns their UIDs.
+        std::vector<uint32_t> forget_stale();
         // Newest first.
         std::vector<Notification> recent(size_t limit = 50) const;
 

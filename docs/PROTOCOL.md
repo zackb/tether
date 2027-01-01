@@ -739,6 +739,13 @@ retained or replayed. See `BLUETOOTH.md` for the on-disk format.
 ANCS offers positive and negative actions only — there is no free-text reply on a mirrored
 notification. Answers with `bt_notification_action_result`.
 
+#### `bt_clear_notifications` (Client -> Daemon, broadcast)
+**Payload**: `{"command": "bt_clear_notifications"}`
+Dismisses every notification the daemon holds on the iPhone, including those past the
+`bt_list_notifications` limit. Incoming and active calls are left alone. Answers with one
+`bt_notification_action_result` without a `uid`; `success` means the dismissals were queued.
+Each one is confirmed by its own `bt_notification_removed`.
+
 #### `bt_mute_app` (Client -> Daemon, broadcast)
 **Payload**: `{"command": "bt_mute_app", "app_id": "org.whispersystems.signal", "app_name": "Signal", "muted": true}`
 Stops or restores desktop popups for one iPhone app, keyed on its ANCS bundle id. Muted apps

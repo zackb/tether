@@ -70,6 +70,9 @@ namespace tether::bluetooth::ancs {
         // Queues a notification's positive or negative action. ANCS offers only these two.
         bool perform_action(uint32_t uid, ActionId action);
 
+        // Queues a dismissal for every retained notification except live calls. False when the phone cannot take them.
+        bool clear_all();
+
         // Newest first. Safe from any thread.
         std::vector<Notification> recent_notifications(size_t limit = 50) const;
 

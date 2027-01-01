@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether 0.3.12\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-29 16:07-0800\n"
+"POT-Creation-Date: 2027-01-01 14:29-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -237,7 +237,7 @@ msgid "BR/EDR, notifications live"
 msgstr ""
 
 #: src/cli/bt_commands.cpp src/gtk/devices_view.cpp src/gtk/main.cpp
-#: src/tui/devices.cpp src/tui/notifications.cpp
+#: src/gtk/notifications_view.cpp src/tui/devices.cpp src/tui/notifications.cpp
 msgid "Notifications"
 msgstr ""
 
@@ -1867,7 +1867,7 @@ msgstr ""
 
 #: src/core/src/client.cpp src/core/src/outbox_delivery.cpp
 #: src/gtk/devices_view.cpp src/gtk/messages_view.cpp src/tui/devices.cpp
-#: src/tui/messages.cpp
+#: src/tui/messages.cpp src/tui/notifications.cpp
 msgid "Could not reach the Tether daemon."
 msgstr ""
 
@@ -2837,6 +2837,14 @@ msgid "Retry"
 msgstr ""
 
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "Clear all notifications?"
+msgstr ""
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "They are cleared on the iPhone too. This cannot be undone."
+msgstr ""
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 #: src/tui/settings.cpp
 #, c++-format
 msgid "Unmute {}"
@@ -2872,6 +2880,10 @@ msgstr ""
 
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 msgid "Notification mirroring is unavailable."
+msgstr ""
+
+#: src/gtk/notifications_view.cpp
+msgid "Clear All"
 msgstr ""
 
 #: src/gtk/settings_view.cpp
@@ -3306,6 +3318,10 @@ msgstr ""
 
 #: src/tui/main.cpp
 msgid "tether-tui needs a terminal."
+msgstr ""
+
+#: src/tui/notifications.cpp
+msgid "Clear all on the iPhone"
 msgstr ""
 
 #: src/tui/settings.cpp

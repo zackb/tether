@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-29 16:07-0800\n"
+"POT-Creation-Date: 2027-01-01 14:29-0800\n"
 "PO-Revision-Date: 2026-08-22\n"
 "Last-Translator: Tether project\n"
 "Language-Team: German\n"
@@ -96,7 +96,9 @@ msgstr "Tether hat den AirPods-Kanal für ein anderes Programm freigegeben."
 
 #: src/cli/bt_commands.cpp
 msgid "AirPods will connect when they are put in near this computer."
-msgstr "Die AirPods werden verbunden, wenn sie in der Nähe dieses Computers eingesetzt werden."
+msgstr ""
+"Die AirPods werden verbunden, wenn sie in der Nähe dieses Computers "
+"eingesetzt werden."
 
 #: src/cli/bt_commands.cpp
 msgid "AirPods will not connect on their own."
@@ -264,7 +266,7 @@ msgid "BR/EDR, notifications live"
 msgstr "BR/EDR, Mitteilungen aktiv"
 
 #: src/cli/bt_commands.cpp src/gtk/devices_view.cpp src/gtk/main.cpp
-#: src/tui/devices.cpp src/tui/notifications.cpp
+#: src/gtk/notifications_view.cpp src/tui/devices.cpp src/tui/notifications.cpp
 msgid "Notifications"
 msgstr "Mitteilungen"
 
@@ -1136,7 +1138,9 @@ msgstr ""
 
 #: src/cli/options.cpp
 msgid "Connect the AirPods when they are put in near this computer: on or off."
-msgstr "AirPods verbinden, wenn sie in der Nähe dieses Computers eingesetzt werden: on oder off."
+msgstr ""
+"AirPods verbinden, wenn sie in der Nähe dieses Computers eingesetzt werden: "
+"on oder off."
 
 #: src/cli/options.cpp
 msgid "Hand the AirPods to the iPhone during a call: on or off."
@@ -2141,7 +2145,7 @@ msgstr ""
 
 #: src/core/src/client.cpp src/core/src/outbox_delivery.cpp
 #: src/gtk/devices_view.cpp src/gtk/messages_view.cpp src/tui/devices.cpp
-#: src/tui/messages.cpp
+#: src/tui/messages.cpp src/tui/notifications.cpp
 msgid "Could not reach the Tether daemon."
 msgstr "Der Tether-Daemon war nicht erreichbar."
 
@@ -2486,13 +2490,18 @@ msgstr "Kein Hörer ist eingesetzt."
 msgid ""
 "Connect them here once with this on, so Tether can recognize them. If "
 "several computers are nearby, turn it on for only one."
-msgstr "Verbinden Sie sie einmal mit diesem Computer, während diese Option aktiv ist, damit Tether sie erkennt. Sind mehrere Computer in der Nähe, aktivieren Sie sie nur auf einem."
+msgstr ""
+"Verbinden Sie sie einmal mit diesem Computer, während diese Option aktiv "
+"ist, damit Tether sie erkennt. Sind mehrere Computer in der Nähe, aktivieren "
+"Sie sie nur auf einem."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid ""
 "Needs BlueZ's experimental features. Run tether --bt-setup to see how to "
 "turn them on."
-msgstr "Benötigt die experimentellen Funktionen von BlueZ. tether --bt-setup zeigt, wie sie eingeschaltet werden."
+msgstr ""
+"Benötigt die experimentellen Funktionen von BlueZ. tether --bt-setup zeigt, "
+"wie sie eingeschaltet werden."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "The buds are handed over with Apple's own handoff."
@@ -3190,6 +3199,16 @@ msgid "Retry"
 msgstr "Erneut versuchen"
 
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "Clear all notifications?"
+msgstr "Alle Mitteilungen löschen?"
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "They are cleared on the iPhone too. This cannot be undone."
+msgstr ""
+"Sie werden auch auf dem iPhone gelöscht. Dies kann nicht rückgängig gemacht "
+"werden."
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 #: src/tui/settings.cpp
 #, c++-format
 msgid "Unmute {}"
@@ -3226,6 +3245,10 @@ msgstr "Noch keine Mitteilungen."
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 msgid "Notification mirroring is unavailable."
 msgstr "Die Spiegelung von Mitteilungen ist nicht verfügbar."
+
+#: src/gtk/notifications_view.cpp
+msgid "Clear All"
+msgstr "Alle löschen"
 
 #: src/gtk/settings_view.cpp
 msgid "Connected · Tether is shown"
@@ -3687,6 +3710,10 @@ msgstr ""
 #: src/tui/main.cpp
 msgid "tether-tui needs a terminal."
 msgstr "tether-tui benötigt ein Terminal."
+
+#: src/tui/notifications.cpp
+msgid "Clear all on the iPhone"
+msgstr "Alle auf dem iPhone löschen"
 
 #: src/tui/settings.cpp
 #, c++-format

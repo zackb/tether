@@ -19,6 +19,7 @@ namespace {
 
     std::vector<uint8_t> answer() {
         std::vector<uint8_t> packet = {0x04, 0x00, 0x04, 0x00, 0x31, 0x00, 0x02};
+        packet.reserve(47);
         packet.insert(packet.end(), {0x04, 0x00, 0x10, 0x00});
         packet.insert(packet.end(), 16, 0xaa);
         packet.insert(packet.end(), {0x01, 0x00, 0x10, 0x00});

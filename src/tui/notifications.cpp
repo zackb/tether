@@ -65,6 +65,14 @@ namespace tether::tui {
                 if (dismissable) {
                     const uint32_t uid = n->value("uid", static_cast<uint32_t>(0));
                     rows.push_back(action_row(_("Dismiss on the iPhone"), [this, uid] { dismiss(uid); }));
+                    rows.push_back(action_row(_("Clear all on the iPhone"), [] {
+                        app::confirm(std::string(_("Clear all notifications?")) + "\n" +
+                                         _("They are cleared on the iPhone too. This cannot be undone."),
+                                     [] {
+                                         if (!app::send({{"command", "bt_clear_notifications"}}))
+                                             app::status(_("Could not reach the Tether daemon."));
+                                     });
+                    }));
                 }
                 if (mutable_app) {
                     const std::string app_name = n->value("app_name", app_id);

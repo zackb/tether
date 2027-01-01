@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-29 16:07-0800\n"
+"POT-Creation-Date: 2027-01-01 14:29-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Polish\n"
@@ -267,7 +267,7 @@ msgid "BR/EDR, notifications live"
 msgstr "BR/EDR, powiadomienia aktywne"
 
 #: src/cli/bt_commands.cpp src/gtk/devices_view.cpp src/gtk/main.cpp
-#: src/tui/devices.cpp src/tui/notifications.cpp
+#: src/gtk/notifications_view.cpp src/tui/devices.cpp src/tui/notifications.cpp
 msgid "Notifications"
 msgstr "Powiadomienia"
 
@@ -2112,7 +2112,7 @@ msgstr ""
 
 #: src/core/src/client.cpp src/core/src/outbox_delivery.cpp
 #: src/gtk/devices_view.cpp src/gtk/messages_view.cpp src/tui/devices.cpp
-#: src/tui/messages.cpp
+#: src/tui/messages.cpp src/tui/notifications.cpp
 msgid "Could not reach the Tether daemon."
 msgstr "Nie udało się połączyć z demonem Tether."
 
@@ -2459,13 +2459,17 @@ msgstr "Żadna słuchawka nie jest w uchu."
 msgid ""
 "Connect them here once with this on, so Tether can recognize them. If "
 "several computers are nearby, turn it on for only one."
-msgstr "Połącz je tutaj raz przy włączonej tej opcji, aby Tether mógł je rozpoznać. Jeśli w pobliżu jest kilka komputerów, włącz ją tylko na jednym."
+msgstr ""
+"Połącz je tutaj raz przy włączonej tej opcji, aby Tether mógł je rozpoznać. "
+"Jeśli w pobliżu jest kilka komputerów, włącz ją tylko na jednym."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid ""
 "Needs BlueZ's experimental features. Run tether --bt-setup to see how to "
 "turn them on."
-msgstr "Wymaga eksperymentalnych funkcji BlueZ. Uruchom tether --bt-setup, aby zobaczyć, jak je włączyć."
+msgstr ""
+"Wymaga eksperymentalnych funkcji BlueZ. Uruchom tether --bt-setup, aby "
+"zobaczyć, jak je włączyć."
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "The buds are handed over with Apple's own handoff."
@@ -3149,6 +3153,14 @@ msgid "Retry"
 msgstr "Ponów"
 
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "Clear all notifications?"
+msgstr "Wyczyścić wszystkie powiadomienia?"
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "They are cleared on the iPhone too. This cannot be undone."
+msgstr "Zostaną usunięte także z iPhone’a. Tej operacji nie można cofnąć."
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 #: src/tui/settings.cpp
 #, c++-format
 msgid "Unmute {}"
@@ -3185,6 +3197,10 @@ msgstr "Nie ma jeszcze powiadomień."
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 msgid "Notification mirroring is unavailable."
 msgstr "Kopiowanie powiadomień jest niedostępne."
+
+#: src/gtk/notifications_view.cpp
+msgid "Clear All"
+msgstr "Wyczyść wszystko"
 
 #: src/gtk/settings_view.cpp
 msgid "Connected · Tether is shown"
@@ -3643,6 +3659,10 @@ msgstr ""
 #: src/tui/main.cpp
 msgid "tether-tui needs a terminal."
 msgstr "tether-tui wymaga terminala."
+
+#: src/tui/notifications.cpp
+msgid "Clear all on the iPhone"
+msgstr "Wyczyść wszystko na iPhonie"
 
 #: src/tui/settings.cpp
 #, c++-format

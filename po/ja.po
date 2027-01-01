@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: tether\n"
 "Report-Msgid-Bugs-To: zack@bartel.com\n"
-"POT-Creation-Date: 2026-12-29 16:07-0800\n"
+"POT-Creation-Date: 2027-01-01 14:29-0800\n"
 "PO-Revision-Date: 2026-08-23\n"
 "Last-Translator: Tether project\n"
 "Language-Team: Japanese\n"
@@ -256,7 +256,7 @@ msgid "BR/EDR, notifications live"
 msgstr "BR/EDR、通知は有効"
 
 #: src/cli/bt_commands.cpp src/gtk/devices_view.cpp src/gtk/main.cpp
-#: src/tui/devices.cpp src/tui/notifications.cpp
+#: src/gtk/notifications_view.cpp src/tui/devices.cpp src/tui/notifications.cpp
 msgid "Notifications"
 msgstr "通知"
 
@@ -1118,7 +1118,9 @@ msgstr ""
 
 #: src/cli/options.cpp
 msgid "Connect the AirPods when they are put in near this computer: on or off."
-msgstr "このコンピューターの近くで AirPods を装着したときに接続します: on または off。"
+msgstr ""
+"このコンピューターの近くで AirPods を装着したときに接続します: on または "
+"off。"
 
 #: src/cli/options.cpp
 msgid "Hand the AirPods to the iPhone during a call: on or off."
@@ -2094,7 +2096,7 @@ msgstr ""
 
 #: src/core/src/client.cpp src/core/src/outbox_delivery.cpp
 #: src/gtk/devices_view.cpp src/gtk/messages_view.cpp src/tui/devices.cpp
-#: src/tui/messages.cpp
+#: src/tui/messages.cpp src/tui/notifications.cpp
 msgid "Could not reach the Tether daemon."
 msgstr "Tether デーモンに接続できませんでした。"
 
@@ -2435,13 +2437,17 @@ msgstr "イヤホンを装着していません。"
 msgid ""
 "Connect them here once with this on, so Tether can recognize them. If "
 "several computers are nearby, turn it on for only one."
-msgstr "Tether が認識できるように、この設定をオンにした状態で一度ここに接続してください。近くに複数のコンピューターがある場合は、1 台だけでオンにしてください。"
+msgstr ""
+"Tether が認識できるように、この設定をオンにした状態で一度ここに接続してくださ"
+"い。近くに複数のコンピューターがある場合は、1 台だけでオンにしてください。"
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid ""
 "Needs BlueZ's experimental features. Run tether --bt-setup to see how to "
 "turn them on."
-msgstr "BlueZ の実験的機能が必要です。有効にする方法は tether --bt-setup を実行して確認してください。"
+msgstr ""
+"BlueZ の実験的機能が必要です。有効にする方法は tether --bt-setup を実行して確"
+"認してください。"
 
 #: src/gtk/devices_view.cpp src/tui/devices.cpp
 msgid "The buds are handed over with Apple's own handoff."
@@ -3119,6 +3125,14 @@ msgid "Retry"
 msgstr "再試行"
 
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "Clear all notifications?"
+msgstr "すべての通知を消去しますか?"
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
+msgid "They are cleared on the iPhone too. This cannot be undone."
+msgstr "iPhone でも消去されます。この操作は取り消せません。"
+
+#: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 #: src/tui/settings.cpp
 #, c++-format
 msgid "Unmute {}"
@@ -3155,6 +3169,10 @@ msgstr "まだ通知はありません。"
 #: src/gtk/notifications_view.cpp src/tui/notifications.cpp
 msgid "Notification mirroring is unavailable."
 msgstr "通知のミラーリングは利用できません。"
+
+#: src/gtk/notifications_view.cpp
+msgid "Clear All"
+msgstr "すべて消去"
 
 #: src/gtk/settings_view.cpp
 msgid "Connected · Tether is shown"
@@ -3612,6 +3630,10 @@ msgstr ""
 #: src/tui/main.cpp
 msgid "tether-tui needs a terminal."
 msgstr "tether-tui には端末が必要です。"
+
+#: src/tui/notifications.cpp
+msgid "Clear all on the iPhone"
+msgstr "iPhone ですべて消去"
 
 #: src/tui/settings.cpp
 #, c++-format

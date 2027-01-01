@@ -715,6 +715,7 @@ namespace {
             {cmd("bt_list_notifications"), "bt_notifications"},
             {cmd("bt_notification_action", {{"uid", 1}}), "OK"},
             {cmd("bt_notification_action"), "OK"},
+            {cmd("bt_clear_notifications"), "OK"},
             {cmd("bt_connection"), "bt_connection_changed"},
             {cmd("bt_diagnostics"), "bt_diagnostics"},
             {cmd("clipboard_set", {{"content", "x"}}), "OK"},

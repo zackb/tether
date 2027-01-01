@@ -63,6 +63,26 @@ namespace tether::bluetooth::ancs {
         order_.erase(std::remove(order_.begin(), order_.end(), uid), order_.end());
     }
 
+    std::vector<uint32_t> NotificationRegistry::clearable() const {
+        std::vector<uint32_t> out;
+        for (const auto& [uid, notification] : notifications_) {
+            if (notification.session == session_ && clears_on_dismiss(notification))
+                out.push_back(uid);
+        }
+        return out;
+    }
+
+    std::vector<uint32_t> NotificationRegistry::forget_stale() {
+        std::vector<uint32_t> out;
+        for (const auto& [uid, notification] : notifications_) {
+            if (notification.session != session_)
+                out.push_back(uid);
+        }
+        for (const uint32_t uid : out)
+            forget(uid);
+        return out;
+    }
+
     void NotificationRegistry::begin_session() {
         seen_.clear();
         ++session_;

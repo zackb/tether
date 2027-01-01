@@ -78,6 +78,9 @@ namespace tether::bluetooth {
         // Invokes a mirrored notification's action.
         bool perform_notification_action(uint32_t uid, ancs::ActionId action);
 
+        // Dismisses every mirrored notification on the iPhone except live calls.
+        bool clear_notifications();
+
         // Enables call control.
         void set_call_handler(CallsFn on_calls);
         void set_calls_enabled(bool enabled);

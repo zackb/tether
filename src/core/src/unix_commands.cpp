@@ -435,6 +435,13 @@ namespace tether {
             return Reply::Ok;
         }
 
+        Reply bt_clear_notifications(const Request&) {
+            broadcast_local_event(
+                {{"command", "bt_notification_action_result"},
+                 {"success", bluetooth::g_bt_connections && bluetooth::g_bt_connections->clear_notifications()}});
+            return Reply::Ok;
+        }
+
         // --- Calls ---
 
         Reply bt_list_calls(const Request& request) {
@@ -662,6 +669,7 @@ namespace tether {
                 {"bt_send_message", {bt_send_message, {"thread", "body"}}},
                 {"bt_list_notifications", {bt_list_notifications}},
                 {"bt_notification_action", {bt_notification_action, {"uid"}}},
+                {"bt_clear_notifications", {bt_clear_notifications}},
 
                 {"bt_list_calls", {bt_list_calls}},
                 {"bt_list_call_history", {bt_list_call_history}},

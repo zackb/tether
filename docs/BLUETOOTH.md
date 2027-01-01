@@ -4451,3 +4451,15 @@ requests from the same person arrived as "... asked to get the app ...".
 - **Otherwise the message reads "View this message on your iPhone".** The journal keeps the original character.
 
 Not settled: which app posts that notification. The log now names it on a match, and records a miss.
+
+### 2027-01-01 - Clearing every notification is one action per UID
+
+ANCS has no bulk command: the control point takes `PerformNotificationAction` for a single UID. `bt_clear_notifications`
+queues the negative action for everything held from this session, except incoming and active calls, where it would
+decline or hang up.
+
+- **Paced.** Each action is a blocking `WriteValue`, so at most 8 go out per drain. The phone's `Removed` event wakes
+  the next batch, and the one-second tick covers a batch that gets none.
+- **Queued actions end with the session**, since the next one reuses the UIDs.
+
+Unchecked on hardware.
