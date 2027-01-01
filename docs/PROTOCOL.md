@@ -666,12 +666,11 @@ encrypted and only `tetherd` holds the key.
 Writes through to the phone over OBEX, so it answers asynchronously with a
 `bt_message_read` event carrying `handles`, `read`, `success` and, on failure, `message`.
 
-The same event arrives unprompted when a message's read state changed on the phone.
+The same event arrives unprompted when messages were read on the phone.
 
 #### `set_mark_read_on_phone` (Client -> Daemon, broadcast)
 **Payload**: `{"command": "set_mark_read_on_phone", "enabled": false}`
-Persisted, on by default. Off, `bt_mark_read` never writes to the phone: a message the phone still
-lists keeps the phone's state, and any other is marked read on this computer only. Answered with a
+Persisted, on by default. Off, `bt_mark_read` marks messages read on this computer only. Answered with a
 `bt_status` broadcast; reported there as `mark_read_on_phone`.
 
 #### `bt_send_message` (Client -> Daemon, broadcast)

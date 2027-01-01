@@ -244,8 +244,6 @@ namespace tether::tui {
                     return true;
                 }
                 if (command == "bt_message_read") {
-                    for (const auto& handle : event.value("handles", std::vector<std::string>{}))
-                        marked_read_.erase(handle);
                     request_threads();
                     return true;
                 }

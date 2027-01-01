@@ -4481,9 +4481,12 @@ A message pushed out by 10 newer ones can no longer be looked up.
 - **Read changes from a listing are now journaled and broadcast** as `bt_message_read`. Before, they only changed
   memory, so an open window kept its badge and a restart could bring it back.
 - **A listed message that is read also settles older, unlisted ones in its thread**, since opening a conversation on
-  the phone reads all of it. A listed message always keeps the phone's own flag.
+  the phone reads all of it. A message still listed as unread is left alone.
 - **A quiet conversation with nothing in the newest 10 stays unread until opened here.** Its state is unknown, and
   absence from a listing proves nothing (#272).
-- **`mark_read_on_phone`** off stops every `Message1.Read` write.
+- **The phone's flag only ever clears a badge.** A text opened on the phone was still unread minutes later in the
+  same MAP session: in the listing, after `UpdateInbox`, and as `STATUS:UNREAD` in its bMessage. Following that flag
+  brought back badges already cleared here. The cost: "Mark as Unread" on the phone is not mirrored.
+- **`mark_read_on_phone`** off stops every `Message1.Read` write. Opening a conversation still clears it here.
 
-Unchecked on hardware: the reconnect itself, and the setting.
+Unchecked on hardware: whether a new MAP session reports the read, and the reconnect itself.
